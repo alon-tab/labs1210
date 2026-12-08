@@ -4,20 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>חוק אוהם | מעבדות 1210</title>
-<meta name="description" content="מעבדה וירטואלית לשיעור 10 — חוק אוהם: סוללה ונגד, סליידרים, מד זרם, גרף I-V חי ומצב הסתר ערך.">
+<meta name="description" content="מעבדה וירטואלית לשיעור 10 — חוק אוהם: סוללה ונגד, סליידרים, מד זרם, גרף I-V חי, הדגמת קצר חשמלי ומצב הסתר ערך.">
 <style>
 :root{
   --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
-  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.72);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.78);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --art:#28457e;--artop:.06;
 }
 html.dark{
   --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
-  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.72);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.78);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --art:#7ea6f8;--artop:.075;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
   font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
-.wrap{max-width:680px;margin:0 auto;padding:0 14px 70px}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
@@ -25,34 +35,42 @@ body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,v
 .ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
   font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
 .ibtn:active{transform:scale(.93)}
-/* tabs */
 .tabs{display:flex;gap:6px;margin:14px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
 .tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:700;
   padding:10px 2px;cursor:pointer;transition:background .2s,color .2s}
 .tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
-/* cards */
 .card{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px}
 .card h3{margin:0 0 8px;font-size:18px;font-weight:800}
 .card p{margin:0 0 10px}
 .muted{color:var(--muted)}
+/* collapsible */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0;font-size:16.5px}
+details.card summary .chev{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .25s;font-size:13px}
+details.card[open] summary .chev{transform:rotate(180deg)}
+details.card .body{padding:0 16px 16px}
 .eq{direction:ltr;text-align:center;font-size:22px;font-weight:800;margin:10px 0;letter-spacing:1px}
 .eq small{font-size:13px;font-weight:400;color:var(--muted)}
 .tri{display:flex;justify-content:center;margin:12px 0}
 table.units{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
 table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-align:center}
 table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
-/* sliders */
 .sl{margin:16px 0 4px}
 .sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
 .sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
-/* readouts */
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
 .read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr}
 .read .v.hidden-val{color:var(--amber)}
-/* hide mode */
+.shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
+  padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
+.shortwarn.show{display:block}
+.shortwarn small{display:block;font-weight:400;color:var(--fg);margin-top:5px}
 .hiderow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .hiderow button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;font:inherit;font-size:13.5px;
   font-weight:700;padding:7px 14px;cursor:pointer}
@@ -64,21 +82,19 @@ input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:point
 .fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px}
 .fb.ok{background:var(--okbg);color:var(--ok)}
 .fb.bad{background:var(--badbg);color:var(--bad)}
-/* graph */
 canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
-/* investigation */
 .inv-q{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
 .inv-q .q{font-weight:700;font-size:15.5px}
 .inv-q .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .inv-q .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
 .inv-q .ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:14.5px}
-/* practice */
-.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
 .lvl button{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;
   font-size:14px;padding:12px 4px;cursor:pointer}
 .lvl button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
 .lvl button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lvlnote{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
 .qcard{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px}
 .qtext{font-size:16.5px;font-weight:700;line-height:1.6;margin-bottom:14px;white-space:pre-line}
 .opts{display:flex;flex-direction:column;gap:8px}
@@ -97,9 +113,36 @@ canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;backgrou
 .score b{color:var(--ok)}
 [hidden]{display:none!important}
 svg text{user-select:none}
+/* desktop layout */
+@media(min-width:920px){
+  .wrap{max-width:1060px}
+  .labgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .labgrid .card{margin-bottom:0}
+  .tabs{max-width:560px;margin:16px auto}
+  #tab-explain{max-width:760px;margin:0 auto}
+  #tab-investigate{max-width:760px;margin:0 auto}
+  #tab-practice{max-width:760px;margin:0 auto}
+  .eq{font-size:24px}
+}
 </style>
 </head>
 <body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
 <div class="wrap">
   <div class="bar">
     <div class="title"><a class="ibtn" href="index.html" style="height:36px">←</a><span class="n">שיעור 10 · חוק אוהם</span></div>
@@ -115,106 +158,119 @@ svg text{user-select:none}
 
   <!-- הסבר -->
   <section id="tab-explain">
-    <div class="card">
-      <h3>מה אומר חוק אוהם?</h3>
-      <p>במעגל חשמלי פשוט, הזרם הזורם דרך נגד <b>נמצא ביחס ישר</b> למתח שמופעל עליו, <b>וביחס הפוך</b> להתנגדות שלו.</p>
-      <div class="eq">I = V / R <small>&nbsp;&nbsp;זרם = מתח חלקי התנגדות</small></div>
-      <div class="tri">
-        <svg width="150" height="130" viewBox="0 0 150 130">
-          <polygon points="75,6 144,122 6,122" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-          <line x1="34" y1="76" x2="116" y2="76" stroke="var(--accent)" stroke-width="2"/>
-          <line x1="75" y1="76" x2="75" y2="122" stroke="var(--accent)" stroke-width="2"/>
-          <text x="75" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)">V</text>
-          <text x="52" y="110" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)">I</text>
-          <text x="98" y="110" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)">R</text>
-        </svg>
+    <details class="card" open>
+      <summary><h3>מה אומר חוק אוהם?</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>במעגל חשמלי פשוט, הזרם הזורם דרך נגד <b>נמצא ביחס ישר</b> למתח שמופעל עליו, <b>וביחס הפוך</b> להתנגדות שלו.</p>
+        <div class="eq">I = V / R <small>&nbsp;&nbsp;זרם = מתח חלקי התנגדות</small></div>
+        <div class="tri">
+          <svg width="150" height="130" viewBox="0 0 150 130">
+            <polygon points="75,6 144,122 6,122" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+            <line x1="34" y1="76" x2="116" y2="76" stroke="var(--accent)" stroke-width="2"/>
+            <line x1="75" y1="76" x2="75" y2="122" stroke="var(--accent)" stroke-width="2"/>
+            <text x="75" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)">V</text>
+            <text x="52" y="110" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)">I</text>
+            <text x="98" y="110" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)">R</text>
+          </svg>
+        </div>
+        <p class="muted">משולש אוהם: מכסים את הגודל שמחפשים — V = I·R, I = V/R, R = V/I.</p>
       </div>
-      <p class="muted">משולש אוהם: מכסים את הגודל שמחפשים — V = I·R, I = V/R, R = V/I.</p>
-    </div>
-    <div class="card">
-      <h3>הגדלים והיחידות</h3>
-      <table class="units">
-        <tr><th>גודל</th><th>סימול</th><th>יחידה</th><th>סימול יחידה</th></tr>
-        <tr><td>מתח</td><td>V</td><td>וולט</td><td>V</td></tr>
-        <tr><td>זרם</td><td>I</td><td>אמפר</td><td>A</td></tr>
-        <tr><td>התנגדות</td><td>R</td><td>אוהם</td><td>Ω</td></tr>
-      </table>
-      <p>דוגמה: סוללה של <b>12V</b> מחוברת לנגד של <b>6Ω</b> — הזרם במעגל יהיה I = 12/6 = <b>2A</b>.</p>
-    </div>
-    <div class="card">
-      <h3>היחס בין זרם למתח</h3>
-      <p>כשמודדים זרם במתחים שונים על אותו נגד ומשרטטים גרף I כתלות ב-V, מקבלים <b>קו ישר שעובר דרך הראשית</b>.</p>
-      <p>שיפוע הקו הוא <b>1/R</b>: ככל שהנגד קטן יותר, הקו תלול יותר — אותו מתח מניע זרם גדול יותר. בלשונית <b>פרמטרים</b> אפשר לראות את זה קורה בזמן אמת.</p>
-    </div>
+    </details>
+    <details class="card">
+      <summary><h3>הגדלים והיחידות</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <table class="units">
+          <tr><th>גודל</th><th>סימול</th><th>יחידה</th><th>סימול יחידה</th></tr>
+          <tr><td>מתח</td><td>V</td><td>וולט</td><td>V</td></tr>
+          <tr><td>זרם</td><td>I</td><td>אמפר</td><td>A</td></tr>
+          <tr><td>התנגדות</td><td>R</td><td>אוהם</td><td>Ω</td></tr>
+        </table>
+        <p>דוגמה: סוללה של <b>12V</b> מחוברת לנגד של <b>6Ω</b> — הזרם במעגל יהיה I = 12/6 = <b>2A</b>.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>היחס בין זרם למתח</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>כשמודדים זרם במתחים שונים על אותו נגד ומשרטטים גרף I כתלות ב-V, מקבלים <b>קו ישר שעובר דרך הראשית</b>.</p>
+        <p>שיפוע הקו הוא <b>1/R</b>: ככל שהנגד קטן יותר, הקו תלול יותר — אותו מתח מניע זרם גדול יותר. בלשונית <b>פרמטרים</b> אפשר לראות את זה קורה בזמן אמת.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>קצר חשמלי והתנגדות פנימית</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>אם ההתנגדות החיצונית יורדת לאפס (<b>קצר חשמלי</b>), הנוסחה I = V/R הייתה נותנת זרם אינסופי — ובמציאות זה לא קורה.</p>
+        <p>לכל סוללה אמיתית יש <b>התנגדות פנימית</b> קטנה, r, והזרם בפועל הוא <b>I = V / (R + r)</b>. בקצר, הזרם מוגבל ל-V/r והסוללה עצמה מתחממת.</p>
+        <p class="muted">במעבדה כאן הסוללה כוללת התנגדות פנימית r = 1Ω — הורד את R לאפס בלשונית פרמטרים וראה מה קורה. בתרגילים בלשונית תרגול מניחים סוללה אידאלית (r זניחה).</p>
+      </div>
+    </details>
   </section>
 
   <!-- פרמטרים (המעבדה) -->
   <section id="tab-lab" hidden>
-    <div class="card" style="padding:12px 10px">
-      <svg id="circuit" viewBox="0 0 400 260" style="width:100%;display:block">
-        <!-- wires -->
-        <path id="wirePath" d="M 70 50 L 330 50 L 330 210 L 70 210 Z" fill="none" stroke="var(--wire)" stroke-width="3.5"/>
-        <!-- resistor -->
-        <rect x="160" y="34" width="80" height="32" rx="5" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
-        <text x="200" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="var(--fg)" id="rLabel">R</text>
-        <!-- battery -->
-        <line x1="58" y1="118" x2="82" y2="118" stroke="var(--fg)" stroke-width="9"/>
-        <line x1="64" y1="142" x2="76" y2="142" stroke="var(--fg)" stroke-width="3.5"/>
-        <text x="102" y="110" font-size="13" font-weight="700" fill="var(--fg)" id="bLabel">V</text>
-        <text x="45" y="112" font-size="14" fill="var(--muted)">−</text>
-        <text x="45" y="150" font-size="14" fill="var(--muted)">+</text>
-        <!-- ammeter -->
-        <circle cx="330" cy="130" r="24" fill="var(--card)" stroke="var(--amber)" stroke-width="2.5"/>
-        <text x="330" y="136" text-anchor="middle" font-size="17" font-weight="800" fill="var(--amber)">A</text>
-        <!-- current direction arrows -->
-        <g fill="var(--muted)" font-size="12">
-          <text x="268" y="44" id="arr1">▶</text>
-          <text x="318" y="185" transform="rotate(90 322 180)" id="arr2">▶</text>
-        </g>
-        <text x="200" y="246" text-anchor="middle" font-size="12" fill="var(--muted)">כיוון הזרם המקובל (מההדק החיובי)</text>
-        <g id="electrons" fill="var(--amber)"></g>
-      </svg>
-      <div class="caption">האלקטרונים נעים מהר יותר ככל שהזרם גדול יותר</div>
-    </div>
-
-    <div class="card">
-      <div class="sl">
-        <div class="row"><span>מתח הסוללה V</span><span class="val" id="vVal"></span></div>
-        <input type="range" id="vSlider" min="0" max="24" step="0.5" value="12">
+    <div class="labgrid">
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <svg id="circuit" viewBox="0 0 400 260" style="width:100%;display:block">
+            <path id="wirePath" d="M 70 50 L 330 50 L 330 210 L 70 210 Z" fill="none" stroke="var(--wire)" stroke-width="3.5"/>
+            <rect x="160" y="34" width="80" height="32" rx="5" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+            <text x="200" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="var(--fg)" id="rLabel">R</text>
+            <line x1="58" y1="118" x2="82" y2="118" stroke="var(--fg)" stroke-width="9"/>
+            <line x1="64" y1="142" x2="76" y2="142" stroke="var(--fg)" stroke-width="3.5"/>
+            <text x="102" y="110" font-size="13" font-weight="700" fill="var(--fg)" id="bLabel">V</text>
+            <text x="45" y="112" font-size="14" fill="var(--muted)">−</text>
+            <text x="45" y="150" font-size="14" fill="var(--muted)">+</text>
+            <circle cx="330" cy="130" r="24" fill="var(--card)" stroke="var(--amber)" stroke-width="2.5"/>
+            <text x="330" y="136" text-anchor="middle" font-size="17" font-weight="800" fill="var(--amber)">A</text>
+            <g fill="var(--muted)" font-size="12">
+              <text x="268" y="44">▶</text>
+              <text x="318" y="185" transform="rotate(90 322 180)">▶</text>
+            </g>
+            <text x="200" y="246" text-anchor="middle" font-size="12" fill="var(--muted)">כיוון הזרם המקובל (מההדק החיובי) · סוללה עם התנגדות פנימית r = 1Ω</text>
+            <g id="electrons" fill="var(--amber)"></g>
+          </svg>
+          <div class="caption">האלקטרונים נעים מהר יותר ככל שהזרם גדול יותר</div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="sl">
+            <div class="row"><span>מתח הסוללה V</span><span class="val" id="vVal"></span></div>
+            <input type="range" id="vSlider" min="0" max="24" step="0.5" value="12">
+          </div>
+          <div class="sl">
+            <div class="row"><span>התנגדות הנגד R</span><span class="val" id="rVal"></span></div>
+            <input type="range" id="rSlider" min="0" max="1000" step="1" value="100">
+          </div>
+          <div class="reads">
+            <div class="read"><div class="k">מתח</div><div class="v" id="outV"></div></div>
+            <div class="read"><div class="k">זרם</div><div class="v" id="outI"></div></div>
+            <div class="read"><div class="k">התנגדות</div><div class="v" id="outR"></div></div>
+          </div>
+          <div style="text-align:center;font-size:14px" class="muted">הספק בנגד: <b id="outP" style="color:var(--fg);direction:ltr;unicode-bidi:isolate"></b><span id="outPint"></span></div>
+          <div class="shortwarn" id="shortWarn">⚠ קצר חשמלי! הנגד מקוצר (R = 0) — הזרם מוגבל רק על ידי ההתנגדות הפנימית של הסוללה.<small id="shortInfo"></small></div>
+        </div>
       </div>
-      <div class="sl">
-        <div class="row"><span>התנגדות הנגד R</span><span class="val" id="rVal"></span></div>
-        <input type="range" id="rSlider" min="10" max="1000" step="10" value="100">
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <h3>גרף I–V חי</h3>
+          <canvas class="graph" id="ivGraph" width="640" height="420"></canvas>
+          <div class="caption">הקו מייצג את המעגל הנוכחי — שיפועו 1/(R+r). הנקודה היא מצב המעגל עכשיו.</div>
+        </div>
+        <div class="card">
+          <h3>מצב «הסתר ערך»</h3>
+          <p class="muted">המעבדה מסתירה אחד משלושת הגדלים. חשב אותו בעזרת חוק אוהם, הזן תשובה ובדוק.</p>
+          <div class="hiderow" id="hideRow">
+            <button data-h="V">הסתר V</button>
+            <button data-h="I">הסתר I</button>
+            <button data-h="R">הסתר R</button>
+            <button data-h="rand">אקראי 🎲</button>
+            <button data-h="none" class="on">ללא הסתרה</button>
+          </div>
+          <div class="guess" id="guessRow" hidden>
+            <input id="guessInput" type="number" inputmode="decimal" placeholder="התשובה שלך">
+            <button id="guessCheck">בדיקה</button>
+          </div>
+          <div class="fb" id="guessFb" hidden></div>
+        </div>
       </div>
-      <div class="reads">
-        <div class="read"><div class="k">מתח</div><div class="v" id="outV"></div></div>
-        <div class="read"><div class="k">זרם</div><div class="v" id="outI"></div></div>
-        <div class="read"><div class="k">התנגדות</div><div class="v" id="outR"></div></div>
-      </div>
-      <div style="text-align:center;font-size:14px" class="muted">הספק הנורסק בנגד: <b id="outP" style="color:var(--fg);direction:ltr;unicode-bidi:isolate"></b></div>
-    </div>
-
-    <div class="card">
-      <h3>גרף I–V חי</h3>
-      <canvas class="graph" id="ivGraph" width="640" height="420"></canvas>
-      <div class="caption">הקו מייצג את הנגד הנוכחי — שיפועו 1/R. הנקודה היא מצב המעגל עכשיו.</div>
-    </div>
-
-    <div class="card">
-      <h3>מצב «הסתר ערך»</h3>
-      <p class="muted">המעבדה מסתירה אחד משלושת הגדלים. חשב אותו בעזרת חוק אוהם, הזן תשובה ובדוק.</p>
-      <div class="hiderow" id="hideRow">
-        <button data-h="V">הסתר V</button>
-        <button data-h="I">הסתר I</button>
-        <button data-h="R">הסתר R</button>
-        <button data-h="rand">אקראי 🎲</button>
-        <button data-h="none" class="on">ללא הסתרה</button>
-      </div>
-      <div class="guess" id="guessRow" hidden>
-        <input id="guessInput" type="number" inputmode="decimal" placeholder="התשובה שלך">
-        <button id="guessCheck">בדיקה</button>
-      </div>
-      <div class="fb" id="guessFb" hidden></div>
     </div>
   </section>
 
@@ -232,8 +288,9 @@ svg text{user-select:none}
       <button data-l="2">רמה 2<small>חישוב</small></button>
       <button data-l="3">רמה 3<small>בעיה מורכבת</small></button>
     </div>
-    <div class="score">נכונות: <b id="scOk">0</b> · ניסיונות: <span id="scAll">0</span></div>
-    <div class="qcard">
+    <div class="lvlnote">מבחן עצמי של 10 שאלות עם ציון מסכם · כל גרסה חדשה מייצרת שאלות חדשות · בתרגילים מניחים סוללה אידאלית (I = V/R)</div>
+    <div class="score"><span id="qProg">שאלה 1 מתוך 10</span> · נכונות: <b id="scOk">0</b></div>
+    <div class="qcard" id="qCard">
       <div class="qtext" id="qText"></div>
       <div class="opts" id="qOpts"></div>
       <div class="numrow" id="qNum" hidden>
@@ -243,14 +300,22 @@ svg text{user-select:none}
       <div class="fb" id="qFb" hidden></div>
       <div class="qbtns">
         <button class="primary" id="qCheck">בדיקה</button>
-        <button class="ghost" id="qNew">שאלה חדשה</button>
+        <button class="ghost" id="qNext" hidden>שאלה הבאה ←</button>
       </div>
+    </div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">סיימת את הגרסה</div>
+      <div style="font-size:52px;font-weight:800;margin:6px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
+      <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
+      <div class="qbtns">
+        <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:10px">כל גרסה מייצרת 10 שאלות חדשות במסגרת הקוד</div>
     </div>
   </section>
 </div>
 
 <script>
-/* ---------- theme ---------- */
 const html=document.documentElement;
 function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}if(window.__ready)drawGraph()}
 (function(){const p=new URLSearchParams(location.search).get('theme');
@@ -259,7 +324,6 @@ function setTheme(d){html.classList.toggle('dark',d);document.getElementById('th
  setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
 document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
 
-/* ---------- tabs ---------- */
 const tabBtns=[...document.querySelectorAll('.tabs button')];
 function showTab(name){
  tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
@@ -269,17 +333,19 @@ function showTab(name){
 tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
 /* ---------- circuit state ---------- */
+const RINT=1; // internal resistance of the battery, ohms
 const S={V:12,R:100,hide:'none'};
 const vS=document.getElementById('vSlider'),rS=document.getElementById('rSlider');
 const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
-function fmtI(i){return i>=1?fmt(i)+' A':fmt(i*1000,0)+' mA'}
-function fmtR(r){return r>=1000?fmt(r/1000)+' kΩ':fmt(r,0)+' Ω'}
+const fmtI=i=>i>=1?fmt(i)+' A':fmt(i*1000,0)+' mA';
+const fmtR=r=>r>=1000?fmt(r/1000)+' kΩ':fmt(r,0)+' Ω';
+const cur=()=>S.V/(S.R+RINT);
 
 function refresh(){
  S.V=+vS.value;S.R=+rS.value;
- const I=S.V/S.R,P=S.V*I;
+ const I=cur(),PR=I*I*S.R,Pint=I*I*RINT;
  document.getElementById('vVal').textContent=fmt(S.V)+' V';
- document.getElementById('rVal').textContent=fmtR(S.R);
+ document.getElementById('rVal').textContent=S.R===0?'0 Ω — קצר!':fmtR(S.R);
  const oV=document.getElementById('outV'),oI=document.getElementById('outI'),oR=document.getElementById('outR');
  oV.textContent=S.hide==='V'?'?':fmt(S.V)+' V';
  oI.textContent=S.hide==='I'?'?':fmtI(I);
@@ -288,7 +354,11 @@ function refresh(){
  if(S.hide==='V')oV.classList.add('hidden-val');
  if(S.hide==='I')oI.classList.add('hidden-val');
  if(S.hide==='R')oR.classList.add('hidden-val');
- document.getElementById('outP').textContent=fmt(P)+' W';
+ document.getElementById('outP').textContent=fmt(PR)+' W';
+ document.getElementById('outPint').textContent=S.R===0?' · הספק שמתבזבז כחום בתוך הסוללה: '+fmt(Pint)+' W':'';
+ const sw=document.getElementById('shortWarn');
+ sw.classList.toggle('show',S.R===0);
+ if(S.R===0)document.getElementById('shortInfo').textContent='I = V / r = '+fmt(S.V)+' / '+RINT+' = '+fmt(I)+' A. במציאות הסוללה מתחממת ומתרוקנת מהר — לכן לא מקצרים סוללה.';
  document.getElementById('rLabel').textContent='R = '+fmtR(S.R);
  document.getElementById('bLabel').textContent=fmt(S.V)+'V';
  electronSpeed=I;
@@ -299,8 +369,7 @@ rS.oninput=()=>{refresh();clearGuess()};
 
 /* ---------- electrons animation ---------- */
 const NS='http://www.w3.org/2000/svg';
-const pts=[[70,50],[330,50],[330,210],[70,210]]; // loop corners (clockwise current: + terminal bottom -> up is reversed; conventional current leaves + at bottom, goes right along bottom, up right side, left along top through resistor, down left into -)
-const segs=[[ [70,210],[330,210] ],[ [330,210],[330,50] ],[ [330,50],[70,50] ],[ [70,50],[70,210] ]]; // conventional current direction
+const segs=[[[70,210],[330,210]],[[330,210],[330,50]],[[330,50],[70,50]],[[70,50],[70,210]]];
 const segLen=segs.map(s=>Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1]));
 const totalLen=segLen.reduce((a,b)=>a+b,0);
 const NE=16;let electronSpeed=0,ephase=0;
@@ -314,7 +383,7 @@ let last=performance.now();
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!document.getElementById('tab-lab').hidden){
-  const speed=Math.min(2.4,electronSpeed)/2.4; // normalize: 2.4A max
+  const speed=Math.min(2.4,electronSpeed)/2.4;
   ephase+=dt*(8+speed*120);
   for(let i=0;i<NE;i++){const[x,y]=posAt(ephase+i*totalLen/NE);dots[i].setAttribute('cx',x);dots[i].setAttribute('cy',y);
    dots[i].setAttribute('opacity',S.V<=0?0.15:0.95)}
@@ -325,36 +394,36 @@ requestAnimationFrame(tick);
 
 /* ---------- I-V graph ---------- */
 const cv=document.getElementById('ivGraph'),ctx=cv.getContext('2d');
-const GX={min:0,max:24},GY={min:0,max:2.5};
+const GX={min:0,max:24};
 function css(v){return getComputedStyle(html).getPropertyValue(v).trim()}
+function niceMax(v){const steps=[.5,1,2,2.5,5,10,15,25,50];for(const s of steps)if(v<=s)return s;return 50}
 function drawGraph(){
  if(!window.__ready)return;
  if(document.getElementById('tab-lab').hidden)return;
  const W=cv.width,H=cv.height,padL=64,padR=26,padT=26,padB=54;
+ const slope=1/(S.R+RINT);
+ const GYmax=niceMax(Math.max(2.5,slope*GX.max*1.08));
  ctx.clearRect(0,0,W,H);
  const px=v=>padL+(v-GX.min)/(GX.max-GX.min)*(W-padL-padR);
- const py=v=>H-padB-(v-GY.min)/(GY.max-GY.min)*(H-padT-padB);
+ const py=v=>H-padB-v/GYmax*(H-padT-padB);
  ctx.strokeStyle=css('--line');ctx.fillStyle=css('--muted');ctx.lineWidth=1;ctx.font='20px Arial';ctx.textAlign='center';
  for(let v=0;v<=24;v+=4){ctx.beginPath();ctx.moveTo(px(v),padT);ctx.lineTo(px(v),H-padB);ctx.stroke();ctx.fillText(v,px(v),H-padB+26)}
  ctx.textAlign='left';
- for(let i=0;i<=2.5;i+=0.5){ctx.beginPath();ctx.moveTo(padL,py(i));ctx.lineTo(W-padR,py(i));ctx.stroke();ctx.fillText(i.toFixed(1),8,py(i)+6)}
+ for(let i=0;i<=5;i++){const gv=GYmax*i/5;ctx.beginPath();ctx.moveTo(padL,py(gv));ctx.lineTo(W-padR,py(gv));ctx.stroke();ctx.fillText(fmt(gv),8,py(gv)+6)}
  ctx.textAlign='center';ctx.fillText('V (ולט)',(W)/2,H-8);
  ctx.save();ctx.translate(16,(H)/2);ctx.rotate(-Math.PI/2);ctx.fillText('I (אמפר)',0,0);ctx.restore();
- // line slope 1/R
- const slope=1/S.R; // A per V
- let x2=GX.max,y2=slope*GX.max;if(y2>GY.max){y2=GY.max;x2=GY.max/slope}
+ let x2=GX.max,y2=slope*GX.max;if(y2>GYmax){y2=GYmax;x2=GYmax/slope}
  ctx.strokeStyle=css('--accent');ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(px(0),py(0));ctx.lineTo(px(x2),py(y2));ctx.stroke();
- // current point
- const I=S.V/S.R;
- if(I<=GY.max+.001){
-  ctx.fillStyle=css('--amber');ctx.beginPath();ctx.arc(px(S.V),py(Math.min(I,GY.max)),9,0,7);ctx.fill();
+ const I=cur();
+ if(I<=GYmax+.001){
+  ctx.fillStyle=css('--amber');ctx.beginPath();ctx.arc(px(S.V),py(Math.min(I,GYmax)),9,0,7);ctx.fill();
   ctx.strokeStyle=css('--amber');ctx.lineWidth=1.5;ctx.setLineDash([6,5]);
-  ctx.beginPath();ctx.moveTo(px(S.V),py(Math.min(I,GY.max)));ctx.lineTo(px(S.V),py(0));ctx.stroke();
-  ctx.beginPath();ctx.moveTo(px(S.V),py(Math.min(I,GY.max)));ctx.lineTo(px(0),py(Math.min(I,GY.max)));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(px(S.V),py(Math.min(I,GYmax)));ctx.lineTo(px(S.V),py(0));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(px(S.V),py(Math.min(I,GYmax)));ctx.lineTo(px(0),py(Math.min(I,GYmax)));ctx.stroke();
   ctx.setLineDash([]);
  }
  ctx.fillStyle=css('--accent');ctx.textAlign='right';
- ctx.fillText('R = '+fmtR(S.R)+'   (שיפוע = 1/R)',W-padR-6,padT+8);
+ ctx.fillText('R = '+fmtR(S.R)+'   (שיפוע = 1/(R+r))',W-padR-6,padT+8);
 }
 
 /* ---------- hide mode ---------- */
@@ -368,25 +437,27 @@ document.getElementById('hideRow').addEventListener('click',e=>{
 });
 document.getElementById('guessCheck').onclick=()=>{
  const g=parseFloat(guessInput.value);if(isNaN(g))return;
- const I=S.V/S.R;let ans,unit;
+ const I=cur();let ans,unit;
  if(S.hide==='V'){ans=S.V;unit='V'}else if(S.hide==='I'){ans=I;unit='A'}else{ans=S.R;unit='Ω'}
  const ok=Math.abs(g-ans)<=Math.max(.02*ans,.01);
  guessFb.hidden=false;guessFb.className='fb '+(ok?'ok':'bad');
- guessFb.textContent=ok?`נכון! ${S.hide} = ${fmt(ans)} ${unit} ✅`:`לא נכון. הערך הנכון: ${S.hide} = ${fmt(ans)} ${unit} (בדוק את הנוסחה: V=I·R, I=V/R, R=V/I)`;
+ guessFb.textContent=ok?`נכון! ${S.hide} = ${fmt(ans)} ${unit} ✅`:`לא נכון. הערך הנכון: ${S.hide} = ${fmt(ans)} ${unit} (זכור: I = V/(R+r) עם r = 1Ω)`;
 };
 
 /* ---------- investigation ---------- */
 const INV=[
  {q:'מה יקרה לזרם אם נכפיל את המתח, וההתנגדות לא תשתנה?',set:{V:24,R:100},
-  a:'הזרם יוכפל. ב-V=24V ו-R=100Ω מתקבל I=0.24A במקום 0.12A. זרם ומתח ביחס ישר: I = V/R.'},
+  a:'הזרם יוכפל בקירוב. ב-V=24V ו-R=100Ω מתקבל I≈0.238A במקום ≈0.119A. זרם ומתח ביחס ישר.'},
  {q:'מה יקרה לזרם אם נכפיל את ההתנגדות, והמתח יישאר 12V?',set:{V:12,R:200},
-  a:'הזרם יקטן פי שתיים: I = 12/200 = 60mA. זרם והתנגדות ביחס הפוך.'},
+  a:'הזרם יקטן פי שתיים בקירוב: I = 12/201 ≈ 60mA. זרם והתנגדות ביחס הפוך.'},
  {q:'איזה נגד תלול יותר בגרף I–V: 50Ω או 500Ω? בדוק בגרף.',set:{V:12,R:50},
-  a:'נגד של 50Ω. השיפוע הוא 1/R, ולכן נגד קטן נותן קו תלול — הרבה זרם על כל וולט. החזר ל-R=500Ω וראה שהקו כמעט שטוח.'},
- {q:'מצא ניסויית: איזו התנגדות נותנת זרם של בדיוק 0.5A כשהמתח 12V?',set:{V:12,R:24},
-  a:'R = V/I = 12/0.5 = 24Ω. גרר את סליידר ההתנגדות עד שמד הזרם מראה 0.5A — תגיע ל-24Ω.'},
+  a:'נגד של 50Ω. השיפוע הוא 1/(R+r), ולכן נגד קטן נותן קו תלול — הרבה זרם על כל וולט. החזר ל-R=500Ω וראה שהקו כמעט שטוח.'},
+ {q:'מצא ניסויית: איזו התנגדות נותנת זרם של בדיוק 0.5A כשהמתח 12V?',set:{V:12,R:23},
+  a:'I = V/(R+r) ולכן R = V/I − r = 12/0.5 − 1 = 23Ω. גרר את סליידר ההתנגדות ל-23Ω ומד הזרם יראה 0.5A.'},
  {q:'מה קורה לנקודה על הגרף כשמורידים את המתח ל-0?',set:{V:0,R:100},
-  a:'הזרם יורד ל-0 והנקודה נוחתת על הראשית. בלי מתח אין «דחיפה» לאלקטרונים, והאלקטרונים באנימציה כמעט נעצרים.'}
+  a:'הזרם יורד ל-0 והנקודה נוחתת על הראשית. בלי מתח אין «דחיפה» לאלקטרונים, והאלקטרונים באנימציה כמעט נעצרים.'},
+ {q:'הורד את R לאפס — קצר חשמלי. למה הזרם לא אינסופי?',set:{V:12,R:0},
+  a:'כי לסוללה יש התנגדות פנימית r = 1Ω: I = V/(R+r) = 12/1 = 12A. כל ההספק (144W) הופך לחום בתוך הסוללה — בגלל זה קצר מסוכן ומרוקן סוללה. נסה V=24V וראה 24A.'}
 ];
 const invList=document.getElementById('invList');
 INV.forEach((it,i)=>{
@@ -399,10 +470,13 @@ INV.forEach((it,i)=>{
  invList.appendChild(d);
 });
 
-/* ---------- practice ---------- */
-let lvl=1,scOk=0,scAll=0,cur=null;
+/* ---------- practice: 10-question self-test ---------- */
+const QUIZ_N=10;
+let lvl=1,qIdx=0,qScore=0,answered=false,curQ=null;
 const qText=document.getElementById('qText'),qOpts=document.getElementById('qOpts'),qNum=document.getElementById('qNum'),
- qInput=document.getElementById('qInput'),qUnit=document.getElementById('qUnit'),qFb=document.getElementById('qFb');
+ qInput=document.getElementById('qInput'),qUnit=document.getElementById('qUnit'),qFb=document.getElementById('qFb'),
+ qCheck=document.getElementById('qCheck'),qNext=document.getElementById('qNext'),
+ qCard=document.getElementById('qCard'),sumCard=document.getElementById('sumCard');
 const pick=a=>a[Math.random()*a.length|0];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -414,56 +488,67 @@ const MC1=[
  {q:'אם המתח עולה וההתנגדות קבועה, מה יקרה לזרם?',o:['יעלה','ירד','לא ישתנה','יתאפס תמיד']},
  {q:'אם ההתנגדות עולה והמתח קבוע, מה יקרה לזרם?',o:['ירד','יעלה','לא ישתנה','יכפול את עצמו']},
  {q:'מה מייצג שיפוע הקו בגרף I–V של נגד?',o:['1/R','R','V','ההספק']},
- {q:'מהו הזרם במעגל שבו המתח 0V?',o:['0A','תלוי בנגד','אינסופי','1A']}
+ {q:'מה מגביל את הזרם בקצר חשמלי (R = 0)?',o:['ההתנגדות הפנימית של הסוללה','שום דבר — הזרם אינסופי','המתח מתאפס','הנגד מתחמם']}
 ];
 const niceVR=[[12,6],[12,4],[12,3],[24,6],[24,8],[24,12],[9,3],[6,2],[12,2],[20,10],[9,30],[24,100],[12,120],[5,25]];
 function genQ(){
  qFb.hidden=true;qOpts.innerHTML='';qNum.hidden=false;qOpts.hidden=true;qInput.value='';
- if(lvl===1){
-  const m=pick(MC1);cur={ans:m.o[0]};
+ if(lvl===1){qCheck.hidden=true;
+  const m=pick(MC1);curQ={ans:m.o[0]};
   qText.textContent=m.q;qNum.hidden=true;qOpts.hidden=false;
   shuffle(m.o).forEach(o=>{const b=document.createElement('button');b.textContent=o;
-   b.onclick=()=>{scAll++;const ok=o===cur.ans;if(ok)scOk++;
-    [...qOpts.children].forEach(x=>{if(x.textContent===cur.ans)x.classList.add('right')});
+   b.onclick=()=>{if(answered)return;answered=true;const ok=o===curQ.ans;if(ok)qScore++;
+    [...qOpts.children].forEach(x=>{if(x.textContent===curQ.ans)x.classList.add('right')});
     if(!ok)b.classList.add('wrong');
     qFb.hidden=false;qFb.className='fb '+(ok?'ok':'bad');qFb.textContent=ok?'נכון! ✅':'לא נכון — התשובה מסומנת בירוק.';
-    updScore()};qOpts.appendChild(b)});
+    qCheck.hidden=true;qNext.hidden=false;updProg()};qOpts.appendChild(b)});
  }else if(lvl===2){
   const[V,R]=pick(niceVR),I=V/R;const kind=pick(['I','R','V']);
-  if(kind==='I'){cur={ans:I,txt:`במעגל מחובר נגד של R = ${fmt(R)} Ω לסוללה של V = ${fmt(V)} V.\nחשב את הזרם I במעגל.`,unit:'A'}}
-  else if(kind==='R'){cur={ans:R,txt:`דרך נגד זורם זרם של I = ${fmt(I)} A כשמחובר אליו מתח של V = ${fmt(V)} V.\nחשב את ההתנגדות R.`,unit:'Ω'}}
-  else{cur={ans:V,txt:`זרם של I = ${fmt(I)} A זורם דרך נגד של R = ${fmt(R)} Ω.\nחשב את המתח V על הנגד.`,unit:'V'}}
-  qText.textContent=cur.txt;qUnit.textContent=cur.unit;
+  if(kind==='I'){curQ={ans:I,txt:`במעגל מחובר נגד של R = ${fmt(R)} Ω לסוללה של V = ${fmt(V)} V.\nחשב את הזרם I במעגל.`,unit:'A'}}
+  else if(kind==='R'){curQ={ans:R,txt:`דרך נגד זורם זרם של I = ${fmt(I)} A כשמחובר אליו מתח של V = ${fmt(V)} V.\nחשב את ההתנגדות R.`,unit:'Ω'}}
+  else{curQ={ans:V,txt:`זרם של I = ${fmt(I)} A זורם דרך נגד של R = ${fmt(R)} Ω.\nחשב את המתח V על הנגד.`,unit:'V'}}
+  qText.textContent=curQ.txt;qUnit.textContent=curQ.unit;
  }else{
   const t=pick(['power','twostep','ratio']);
-  if(t==='power'){const[V,R]=pick(niceVR);const I=V/R,P=V*I;
-   cur={ans:P,txt:`נגד של R = ${fmt(R)} Ω מחובר למתח של V = ${fmt(V)} V.\nחשב קודם את הזרם, ואז את ההספק P = V·I הנורק בנגד.`,unit:'W'}}
-  else if(t==='twostep'){const[V,R]=pick(niceVR);const V2=V*2,I2=V2/R;
-   cur={ans:I2,txt:`נגד של R = ${fmt(R)} Ω מחובר למתח ${fmt(V)} V.\nמכפילים את המתח ל-${fmt(V2)} V. מה יהיה הזרם החדש?`,unit:'A'}}
-  else{const[V,R]=pick(niceVR);const I=V/R;
-   cur={ans:I,txt:`במדידות על נגד לא ידוע נמדד זרם ${fmt(I/2)} A במתח ${fmt(V/2)} V.\nמה יהיה הזרם כשהמתח יוגבר ל-${fmt(V)} V?`,unit:'A'}}
-  qText.textContent=cur.txt;qUnit.textContent=cur.unit;
+  if(t==='power'){const[V,R]=pick(niceVR);
+   curQ={ans:V*(V/R),txt:`נגד של R = ${fmt(R)} Ω מחובר למתח של V = ${fmt(V)} V.\nחשב קודם את הזרם, ואז את ההספק P = V·I הנורק בנגד.`,unit:'W'}}
+  else if(t==='twostep'){const[V,R]=pick(niceVR);const V2=V*2;
+   curQ={ans:V2/R,txt:`נגד של R = ${fmt(R)} Ω מחובר למתח ${fmt(V)} V.\nמכפילים את המתח ל-${fmt(V2)} V. מה יהיה הזרם החדש?`,unit:'A'}}
+  else{const[V,R]=pick(niceVR);
+   curQ={ans:V/R,txt:`במדידות על נגד לא ידוע נמדד זרם ${fmt(V/R/2)} A במתח ${fmt(V/2)} V.\nמה יהיה הזרם כשהמתח יוגבר ל-${fmt(V)} V?`,unit:'A'}}
+  qText.textContent=curQ.txt;qUnit.textContent=curQ.unit;
  }
 }
-function updScore(){document.getElementById('scOk').textContent=scOk;document.getElementById('scAll').textContent=scAll}
-document.getElementById('qCheck').onclick=()=>{
- if(lvl===1)return; // MC checks on click
- const g=parseFloat(qInput.value);if(isNaN(g)||!cur)return;
- scAll++;const ok=Math.abs(g-cur.ans)<=Math.max(.02*Math.abs(cur.ans),.01);if(ok)scOk++;
+function finishQuiz(){
+ qCard.hidden=true;sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=qScore;
+ const s=qScore;
+ document.getElementById('sumFb').textContent=
+  s>=9?'מצוין! שליטה מלאה בחוק אוהם ⚡':
+  s>=7?'טוב מאוד — כדאי להציץ בשאלות שפספסת':
+  s>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
+}
+function startQuiz(){qIdx=0;qScore=0;qCard.hidden=false;sumCard.hidden=true;genQ()}
+qCheck.onclick=()=>{
+ if(lvl===1||answered)return;
+ const g=parseFloat(qInput.value);if(isNaN(g)||!curQ)return;
+ answered=true;const ok=Math.abs(g-curQ.ans)<=Math.max(.02*Math.abs(curQ.ans),.01);if(ok)qScore++;
  qFb.hidden=false;qFb.className='fb '+(ok?'ok':'bad');
- qFb.textContent=ok?`נכון! ${fmt(cur.ans)} ${cur.unit} ✅`:`לא נכון. התשובה: ${fmt(cur.ans)} ${cur.unit}`;
- updScore();
+ qFb.textContent=ok?`נכון! ${fmt(curQ.ans)} ${curQ.unit} ✅`:`לא נכון. התשובה: ${fmt(curQ.ans)} ${curQ.unit}`;
+ qCheck.hidden=true;qNext.hidden=false;updProg();
 };
-document.getElementById('qNew').onclick=genQ;
+qNext.onclick=()=>{qIdx++;if(qIdx>=QUIZ_N)finishQuiz();else genQ()};
+document.getElementById('sumNew').onclick=startQuiz;
 document.getElementById('lvlRow').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));
- lvl=+b.dataset.l;genQ();
+ lvl=+b.dataset.l;startQuiz();
 });
-qInput.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('qCheck').click()});
+qInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!qCheck.hidden)qCheck.click()});
 
 window.__ready=true;
-refresh();genQ();
+refresh();startQuiz();
 {const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
 </script>
 </body>
