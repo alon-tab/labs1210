@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מעבדות 1210 | אלקטרוניקה</title>
+<meta name="description" content="מעבדות וירטואליות לקורס 1210 אלקטרוניקה: סימולציות, חקירה ותרגול לכל נושא בסילבוס.">
+<style>
+:root{
+  --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
+  --ok:#15803d;--okbg:#e5f6ec;--soon:#94a3b8;--glass:rgba(255,255,255,.72);--shadow:0 6px 24px rgba(23,43,99,.10);
+}
+html.dark{
+  --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
+  --ok:#4ade80;--okbg:#14301f;--soon:#64748b;--glass:rgba(20,29,50,.72);--shadow:0 6px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.5 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px 60px}
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px}
+.bar .title .bolt{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:var(--shadow)}
+.tbtn{width:40px;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.tbtn:active{transform:scale(.92)}
+/* hero */
+.hero{text-align:center;padding:30px 8px 22px}
+.hero h1{margin:0 0 6px;font-size:29px;font-weight:800;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--muted);font-size:15px}
+.hero .chip{display:inline-block;margin-top:12px;padding:5px 14px;border-radius:99px;border:1px solid var(--line);
+  background:var(--card);color:var(--muted);font-size:12.5px}
+/* chapter buttons */
+.grid{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.chap{display:flex;align-items:center;gap:14px;width:100%;text-align:right;border:1px solid var(--line);border-radius:20px;
+  background:var(--card);padding:16px 16px;cursor:pointer;color:var(--fg);box-shadow:var(--shadow);
+  font:inherit;transition:transform .12s,border-color .2s}
+.chap:active{transform:scale(.975)}
+.chap .ic{flex:none;width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:27px;
+  background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.chap .tx{flex:1;min-width:0}
+.chap .nm{font-size:18px;font-weight:700}
+.chap .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.chap .prog{flex:none;text-align:center}
+.chap .prog .n{font-size:15px;font-weight:800;color:var(--accent)}
+.chap .prog .l{font-size:11px;color:var(--muted)}
+.chap .arrow{flex:none;color:var(--muted);font-size:20px}
+/* formula button */
+.formula-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:right;border-radius:20px;padding:16px;
+  cursor:pointer;font:inherit;color:#fff;border:0;margin-top:18px;
+  background:linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 8px 26px rgba(245,158,11,.35);transition:transform .12s}
+html.dark .formula-btn{background:linear-gradient(135deg,#92400e,#d97706)}
+.formula-btn:active{transform:scale(.975)}
+.formula-btn .ic{flex:none;width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:28px}
+.formula-btn .nm{font-size:18px;font-weight:800}
+.formula-btn .sub{font-size:13px;opacity:.92;margin-top:2px}
+/* chapter view */
+.back{display:inline-flex;align-items:center;gap:6px;margin:16px 0 4px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);font:inherit;font-size:14.5px;cursor:pointer}
+.chead{padding:14px 4px 16px}
+.chead h2{margin:0;font-size:24px;font-weight:800;display:flex;align-items:center;gap:10px}
+.chead p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.topic{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);border-radius:16px;background:var(--card);
+  padding:13px 14px;margin-bottom:10px;color:var(--fg);font:inherit;text-align:right;box-shadow:var(--shadow)}
+a.topic{text-decoration:none;cursor:pointer;transition:transform .12s}
+a.topic:active{transform:scale(.975)}
+.topic .num{flex:none;min-width:44px;height:34px;padding:0 6px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);
+  color:var(--accent);font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center}
+.topic .nm{flex:1;font-size:16px;font-weight:600}
+.topic .st{flex:none;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:99px}
+.st.go{background:var(--okbg);color:var(--ok)}
+.st.soon{background:color-mix(in srgb,var(--soon) 18%,transparent);color:var(--soon)}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:34px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><span class="bolt">⚡</span><span>מעבדות 1210</span></div>
+    <button class="tbtn" id="themeBtn" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+
+  <!-- main view -->
+  <div id="homeView">
+    <div class="hero">
+      <h1>מעבדות וירטואליות באלקטרוניקה</h1>
+      <p>סימולציות, חקירה ותרגול לכל נושא בסילבוס קורס 1210</p>
+      <span class="chip">בחר נושא ראשי כדי לראות את תתי־הנושאים שלו</span>
+    </div>
+    <div class="grid" id="chapGrid"></div>
+    <a class="formula-btn" href="formulas.html" style="text-decoration:none">
+      <span class="ic">∑</span>
+      <span>
+        <div class="nm">נוסחאון</div>
+        <div class="sub">כל הנוסחאות של הקורס בכתיב מתמטי, מסודר לפי נושאים</div>
+      </span>
+    </a>
+    <div class="foot">נבנה לפי סילבוס קורס 1210 — אלקטרוניקה (הכשרה ראשונית, שלב 7)</div>
+  </div>
+
+  <!-- chapter view -->
+  <div id="chapView" hidden>
+    <button class="back" id="backBtn">→ חזרה לדף הראשי</button>
+    <div class="chead"><h2 id="cTitle"></h2><p id="cSub"></p></div>
+    <div id="topicList"></div>
+  </div>
+</div>
+
+<script>
+const CHAPTERS=[
+ {id:"tora",icon:"🔋",name:"תורת החשמל",range:"שיעורים 7–19",topics:[
+  [7,"מטען, שדה וכוח חשמלי"],[8,"זרם חשמלי"],[9,"התנגדות חשמלית"],[10,"חוק אוהם","ohm.html"],
+  [11,"מרכיבי מעגל חשמלי"],[12,"מקדמי יחידות"],[13,"חוקי קירכהוף"],[14,"סוגי מעגלים"],
+  [15,"הספק ונצילות"],[16,"קיבול"],[17,"השראות"],[18,"זרם חילופין"],[19,"היגב, עכבה ותדר תהודה"]]},
+ {id:"bdika",icon:"🧰",name:"ציוד בדיקה",range:"שיעורים 22–25, 52–54",topics:[
+  [22,"בטיחות במעבדה"],[23,"ספק כוח"],[24,"רב מודד"],[25,"תרגול ציוד בדיקה"],
+  [52,"מחולל אותות"],[53,"משקף תנודות"],[54,"תרגול ציוד בדיקה — חלק ב'"]]},
+ {id:"analog",icon:"📈",name:"אלקטרוניקה תקבילית",range:"שיעורים 27–34",topics:[
+  [27,"האות התקבילי וסוגיו"],[28,"רעש"],[29,"מסננים"],[30,"מגבר שרת"],
+  [31,"דיודת צורן"],[32,"דיודת זנר"],[33,"LED ופוטודיודה"],[34,"טרנזיסטור דו־נושא"]]},
+ {id:"digital",icon:"🔢",name:"אלקטרוניקה ספרתית",range:"שיעורים 37–49",topics:[
+  [37,"בסיסים"],[38,"מעבר בין בסיסים"],[39,"צופן BCD"],[40,"האות הספרתי"],[41,"מגבר משווה"],
+  [42,"ממירי אותות"],[43,"יסודות הלוגיקה"],[44,"שערים לוגיים"],[45,"דלגלגים"],[46,"אוגרים"],
+  [47,"מונים"],[48,"רבי רטט"],[49,"משפחות לוגיות"]]},
+ {id:"comp",icon:"💻",name:"מחשבים ותקשורת",range:"שיעורים 56–62",topics:[
+  [56,"מבנה כללי של מחשב"],[57,"יחידת הזיכרון"],[58,"גישה לזיכרון"],[59,"מבוא לתקשורת"],
+  [60,"אפנון"],[61,"תרשימי זרימה"],[62,"דפי נתונים"]]},
+ {id:"exams",icon:"📝",name:"מבחנים וחזרות",range:"שיעורים 20–66",topics:[
+  ["20–21","מבחן תורת החשמל וחזרה"],[26,"מבחן ציוד בדיקה — חלק א'"],["35–36","מבחן אלקטרוניקה תקבילית וחזרה"],
+  ["50–51","מבחן אלקטרוניקה ספרתית וחזרה"],[55,"מבחן ציוד בדיקה — חלק ב'"],[63,"מבחן מחשבים ותקשורת"],
+  ["64–66","מבחן מסכם וחזרות"]]}
+];
+
+/* theme */
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+
+/* routing */
+const homeView=document.getElementById('homeView'),chapView=document.getElementById('chapView');
+function renderHome(){
+ const g=document.getElementById('chapGrid');g.innerHTML='';
+ for(const c of CHAPTERS){
+  const built=c.topics.filter(t=>t[2]).length;
+  const b=document.createElement('button');b.className='chap';
+  b.innerHTML=`<span class="ic">${c.icon}</span><span class="tx"><div class="nm">${c.name}</div><div class="sub">${c.range} · ${c.topics.length} תתי־נושאים</div></span>
+   <span class="prog"><div class="n">${built}/${c.topics.length}</div><div class="l">מעבדות</div></span><span class="arrow">‹</span>`;
+  b.onclick=()=>{location.hash='#/'+c.id};
+  g.appendChild(b);
+ }
+}
+function renderChap(id){
+ const c=CHAPTERS.find(x=>x.id===id);if(!c){location.hash='';return}
+ document.getElementById('cTitle').innerHTML=`${c.icon} ${c.name}`;
+ document.getElementById('cSub').textContent=c.range+' · בחר תת־נושא';
+ const l=document.getElementById('topicList');l.innerHTML='';
+ for(const t of c.topics){
+  const el=t[2]?document.createElement('a'):document.createElement('div');
+  el.className='topic';if(t[2])el.href=t[2];
+  el.innerHTML=`<span class="num">${t[0]}</span><span class="nm">${t[1]}</span>`+
+   (t[2]?'<span class="st go">כניסה למעבדה</span>':'<span class="st soon">בקרוב</span>');
+  l.appendChild(el);
+ }
+ homeView.hidden=true;chapView.hidden=false;scrollTo(0,0);
+}
+function route(){
+ const m=location.hash.match(/^#\/(\w+)/);
+ if(m){renderChap(m[1])}else{homeView.hidden=false;chapView.hidden=true}
+}
+addEventListener('hashchange',route);
+document.getElementById('backBtn').onclick=()=>{location.hash=''};
+renderHome();route();
+</script>
+</body>
+</html>
