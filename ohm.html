@@ -563,7 +563,7 @@ function numOpts(ans,unit,cands){
 function askMC(text,opts){
  answered=false;qFb.hidden=true;qOpts.innerHTML='';qNext.hidden=true;updProg();
  qText.textContent=text;
- opts.forEach(o=>{const b=document.createElement('button');b.textContent=o.t;
+ opts.forEach(o=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
   b.onclick=()=>{if(answered)return;answered=true;if(o.ok)qScore++;
    [...qOpts.children].forEach((x,i)=>{if(opts[i].ok)x.classList.add('right')});
    if(!o.ok)b.classList.add('wrong');
