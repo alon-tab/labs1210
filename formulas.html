@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>נוסחאון | מעבדות 1210</title>
 <meta name="description" content="נוסחאון קורס 1210 אלקטרוניקה — כל הנוסחאות בכתיב מתמטי, מסודר לפי נושאי הסילבוס.">
-<script>
-window.MathJax={tex:{inlineMath:[['\\(','\\)']]},chtml:{scale:1.05}};
-</script>
-<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
 :root{
   --accent:#b45309;--amber:#f59e0b;--bg:#faf7f2;--bg2:#f3ece2;--fg:#23203a;--card:#ffffff;--line:#e2d9cb;--muted:#7a7263;
@@ -58,6 +54,22 @@ table.px th{background:color-mix(in srgb,var(--amber) 14%,transparent)}
   h2.sec{break-after:avoid}
   .f,.px{break-inside:avoid}
 }
+/* math notation (offline, no CDN) */
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+.m .u{font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;font-style:italic}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em;line-height:1.25}
+.frac>span:last-child{padding:0 .3em;line-height:1.25}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.sqrt{display:inline-flex;align-items:stretch;font-style:italic}
+.sqrt .rad{font-size:1.05em;align-self:flex-end}
+.sqrt .radc{border-top:1.6px solid currentColor;padding:0 .2em;margin-top:.1em}
+.sp0{display:inline-block;width:.18em}.sp1{display:inline-block;width:.3em}.sp2{display:inline-block;width:1.8em}
+/* prominent back button */
+.backbtn{flex:none;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),#92400e);color:#fff;border-radius:99px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:var(--shadow)}
+html.dark .backbtn{background:linear-gradient(135deg,#d97706,#b45309)}
+.backbtn .arw{font-size:17px;line-height:1}
+.cat{width:72px;height:72px;object-fit:contain;display:block;margin:10px auto 0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
 </style>
 </head>
 <body>
@@ -79,60 +91,63 @@ table.px th{background:color-mix(in srgb,var(--amber) 14%,transparent)}
 </div>
 <div class="wrap">
   <div class="bar">
-    <div class="title"><a class="ibtn" href="index.html" style="height:36px">←</a><span>∑ נוסחאון 1210</span></div>
+    <div class="title"><a class="backbtn" href="index.html"><span class="arw">→</span> דף הבית</a><span>∑ נוסחאון 1210</span></div>
     <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
   </div>
-  <div class="hero"><h1>נוסחאון הקורס</h1><p>כל הנוסחאות לפי נושאי הסילבוס, בכתיב מתמטי</p></div>
+  <div class="hero"><h1>נוסחאון הקורס</h1><p>כל הנוסחאות לפי נושאי הסילבוס, בכתיב מתמטי</p><img class="cat" data-cat alt="חתול המעבדה"></div>
 
   <h2 class="sec"><span class="dot"></span>תורת החשמל</h2>
-  <div class="f"><div class="lbl">זרם חשמלי <small>— מטען ליחידת זמן</small></div><div class="math">\[ I=\frac{Q}{t} \]</div></div>
-  <div class="f"><div class="lbl">התנגדות מוליך <small>— תלויה באורך, שטח חתך וחומר</small></div><div class="math">\[ R=\rho\,\frac{L}{A} \]</div></div>
-  <div class="f"><div class="lbl">חוק אוהם</div><div class="math">\[ V=I\cdot R \qquad I=\frac{V}{R} \qquad R=\frac{V}{I} \]</div></div>
-  <div class="f"><div class="lbl">חוקי קירכהוף <small>— זרמים בצומת, מתחים במסלול סגור</small></div><div class="math">\[ \sum I=0 \qquad \sum V=0 \]</div></div>
-  <div class="f"><div class="lbl">נגדים בטור</div><div class="math">\[ R_{eq}=R_1+R_2+\dots+R_n \]</div></div>
-  <div class="f"><div class="lbl">נגדים במקביל</div><div class="math">\[ \frac{1}{R_{eq}}=\frac{1}{R_1}+\frac{1}{R_2}+\dots+\frac{1}{R_n} \]</div></div>
-  <div class="f"><div class="lbl">הספק חשמלי</div><div class="math">\[ P=V\cdot I=I^{2}R=\frac{V^{2}}{R} \]</div></div>
-  <div class="f"><div class="lbl">אנרגיה ונצילות</div><div class="math">\[ W=P\cdot t \qquad \eta=\frac{P_{out}}{P_{in}} \]</div></div>
-  <div class="f"><div class="lbl">קבל <small>— קיבול וקבוע זמן טעינה</small></div><div class="math">\[ C=\frac{Q}{V} \qquad \tau=R\,C \]</div></div>
-  <div class="f"><div class="lbl">סליל <small>— קבוע זמן</small></div><div class="math">\[ \tau=\frac{L}{R} \]</div></div>
-  <div class="f"><div class="lbl">זרם חילופין <small>— מחזור, תדר וערכים</small></div><div class="math">\[ T=\frac{1}{f} \qquad V_{pp}=2V_{p} \qquad V_{rms}=\frac{V_{p}}{\sqrt{2}} \]</div></div>
-  <div class="f"><div class="lbl">היגב אינדוקטיבי וקיבלי</div><div class="math">\[ X_{L}=2\pi f L \qquad X_{C}=\frac{1}{2\pi f C} \]</div></div>
-  <div class="f"><div class="lbl">עכבה במעגל RLC טורי</div><div class="math">\[ Z=\sqrt{R^{2}+\left(X_{L}-X_{C}\right)^{2}} \]</div></div>
-  <div class="f"><div class="lbl">תדר תהודה</div><div class="math">\[ f_{0}=\frac{1}{2\pi\sqrt{LC}} \]</div></div>
+  <div class="f"><div class="lbl">זרם חשמלי <small>— מטען ליחידת זמן</small></div><div class="math"><span class="m">I=<span class="frac"><span>Q</span><span>t</span></span></span></div></div>
+  <div class="f"><div class="lbl">התנגדות מוליך <small>— תלויה באורך, שטח חתך וחומר</small></div><div class="math"><span class="m">R=ρ<span class="sp0"></span><span class="frac"><span>L</span><span>A</span></span></span></div></div>
+  <div class="f"><div class="lbl">חוק אוהם</div><div class="math"><span class="m">V=I· R <span class="sp2"></span> I=<span class="frac"><span>V</span><span>R</span></span> <span class="sp2"></span> R=<span class="frac"><span>V</span><span>I</span></span></span></div></div>
+  <div class="f"><div class="lbl">חוקי קירכהוף <small>— זרמים בצומת, מתחים במסלול סגור</small></div><div class="math"><span class="m">∑ I=0 <span class="sp2"></span> ∑ V=0</span></div></div>
+  <div class="f"><div class="lbl">נגדים בטור</div><div class="math"><span class="m">R<sub>eq</sub>=R<sub>1</sub>+R<sub>2</sub>+…+R<sub>n</sub></span></div></div>
+  <div class="f"><div class="lbl">נגדים במקביל</div><div class="math"><span class="m"><span class="frac"><span>1</span><span>R<sub>eq</sub></span></span>=<span class="frac"><span>1</span><span>R<sub>1</sub></span></span>+<span class="frac"><span>1</span><span>R<sub>2</sub></span></span>+…+<span class="frac"><span>1</span><span>R<sub>n</sub></span></span></span></div></div>
+  <div class="f"><div class="lbl">הספק חשמלי</div><div class="math"><span class="m">P=V· I=I<sup>2</sup>R=<span class="frac"><span>V<sup>2</sup></span><span>R</span></span></span></div></div>
+  <div class="f"><div class="lbl">אנרגיה ונצילות</div><div class="math"><span class="m">W=P· t <span class="sp2"></span> η=<span class="frac"><span>P<sub>out</sub></span><span>P<sub>in</sub></span></span></span></div></div>
+  <div class="f"><div class="lbl">קבל <small>— קיבול וקבוע זמן טעינה</small></div><div class="math"><span class="m">C=<span class="frac"><span>Q</span><span>V</span></span> <span class="sp2"></span> τ=R<span class="sp0"></span>C</span></div></div>
+  <div class="f"><div class="lbl">סליל <small>— קבוע זמן</small></div><div class="math"><span class="m">τ=<span class="frac"><span>L</span><span>R</span></span></span></div></div>
+  <div class="f"><div class="lbl">זרם חילופין <small>— מחזור, תדר וערכים</small></div><div class="math"><span class="m">T=<span class="frac"><span>1</span><span>f</span></span> <span class="sp2"></span> V<sub>pp</sub>=2V<sub>p</sub> <span class="sp2"></span> V<sub>rms</sub>=<span class="frac"><span>V<sub>p</sub></span><span><span class="sqrt"><span class="rad">√</span><span class="radc">2</span></span></span></span></span></div></div>
+  <div class="f"><div class="lbl">היגב אינדוקטיבי וקיבלי</div><div class="math"><span class="m">X<sub>L</sub>=2π f L <span class="sp2"></span> X<sub>C</sub>=<span class="frac"><span>1</span><span>2π f C</span></span></span></div></div>
+  <div class="f"><div class="lbl">עכבה במעגל RLC טורי</div><div class="math"><span class="m">Z=<span class="sqrt"><span class="rad">√</span><span class="radc">R<sup>2</sup>+(X<sub>L</sub>-X<sub>C</sub>)<sup>2</sup></span></span></span></div></div>
+  <div class="f"><div class="lbl">תדר תהודה</div><div class="math"><span class="m">f<sub>0</sub>=<span class="frac"><span>1</span><span>2π<span class="sqrt"><span class="rad">√</span><span class="radc">LC</span></span></span></span></span></div></div>
 
   <h2 class="sec"><span class="dot"></span>מקדמי יחידות</h2>
   <table class="px">
     <tr><th>קידומת</th><th>סימול</th><th>ערך</th></tr>
-    <tr><td>פיקו</td><td>p</td><td>\(10^{-12}\)</td></tr>
-    <tr><td>ננו</td><td>n</td><td>\(10^{-9}\)</td></tr>
-    <tr><td>מיקרו</td><td>µ</td><td>\(10^{-6}\)</td></tr>
-    <tr><td>מילי</td><td>m</td><td>\(10^{-3}\)</td></tr>
-    <tr><td>קילו</td><td>k</td><td>\(10^{3}\)</td></tr>
-    <tr><td>מגה</td><td>M</td><td>\(10^{6}\)</td></tr>
-    <tr><td>גיגה</td><td>G</td><td>\(10^{9}\)</td></tr>
+    <tr><td>פיקו</td><td>p</td><td><span class="m">10<sup>-12</sup></span></td></tr>
+    <tr><td>ננו</td><td>n</td><td><span class="m">10<sup>-9</sup></span></td></tr>
+    <tr><td>מיקרו</td><td>µ</td><td><span class="m">10<sup>-6</sup></span></td></tr>
+    <tr><td>מילי</td><td>m</td><td><span class="m">10<sup>-3</sup></span></td></tr>
+    <tr><td>קילו</td><td>k</td><td><span class="m">10<sup>3</sup></span></td></tr>
+    <tr><td>מגה</td><td>M</td><td><span class="m">10<sup>6</sup></span></td></tr>
+    <tr><td>גיגה</td><td>G</td><td><span class="m">10<sup>9</sup></span></td></tr>
   </table>
 
   <h2 class="sec"><span class="dot"></span>אלקטרוניקה תקבילית</h2>
-  <div class="f"><div class="lbl">הגבר בדציבלים</div><div class="math">\[ G\,[\mathrm{dB}]=20\log_{10}\!\frac{V_{out}}{V_{in}}=10\log_{10}\!\frac{P_{out}}{P_{in}} \]</div></div>
-  <div class="f"><div class="lbl">יחס אות לרעש</div><div class="math">\[ \mathrm{SNR}\,[\mathrm{dB}]=10\log_{10}\!\frac{P_{signal}}{P_{noise}} \]</div></div>
-  <div class="f"><div class="lbl">מסנן RC <small>— תדר חיתוך</small></div><div class="math">\[ f_{c}=\frac{1}{2\pi R C} \]</div></div>
-  <div class="f"><div class="lbl">מגבר שרת הופך</div><div class="math">\[ A_{v}=-\frac{R_{f}}{R_{in}} \]</div></div>
-  <div class="f"><div class="lbl">מגבר שרת לא־הופך</div><div class="math">\[ A_{v}=1+\frac{R_{f}}{R_{1}} \]</div></div>
-  <div class="f"><div class="lbl">נגד מגביל ל־LED</div><div class="math">\[ R=\frac{V_{s}-V_{f}}{I} \]</div></div>
-  <div class="f"><div class="lbl">טרנזיסטור דו־נושא <small>— ספק הזרם</small></div><div class="math">\[ \beta=\frac{I_{C}}{I_{B}} \qquad I_{C}=\beta\, I_{B} \qquad I_{E}=I_{C}+I_{B} \]</div></div>
+  <div class="f"><div class="lbl">הגבר בדציבלים</div><div class="math"><span class="m">G<span class="sp0"></span>[<span class="u">dB</span>]=20log<sub>10</sub><span class="frac"><span>V<sub>out</sub></span><span>V<sub>in</sub></span></span>=10log<sub>10</sub><span class="frac"><span>P<sub>out</sub></span><span>P<sub>in</sub></span></span></span></div></div>
+  <div class="f"><div class="lbl">יחס אות לרעש</div><div class="math"><span class="m"><span class="u">SNR</span><span class="sp0"></span>[<span class="u">dB</span>]=10log<sub>10</sub><span class="frac"><span>P<sub>signal</sub></span><span>P<sub>noise</sub></span></span></span></div></div>
+  <div class="f"><div class="lbl">מסנן RC <small>— תדר חיתוך</small></div><div class="math"><span class="m">f<sub>c</sub>=<span class="frac"><span>1</span><span>2π R C</span></span></span></div></div>
+  <div class="f"><div class="lbl">מגבר שרת הופך</div><div class="math"><span class="m">A<sub>v</sub>=-<span class="frac"><span>R<sub>f</sub></span><span>R<sub>in</sub></span></span></span></div></div>
+  <div class="f"><div class="lbl">מגבר שרת לא־הופך</div><div class="math"><span class="m">A<sub>v</sub>=1+<span class="frac"><span>R<sub>f</sub></span><span>R<sub>1</sub></span></span></span></div></div>
+  <div class="f"><div class="lbl">נגד מגביל ל־LED</div><div class="math"><span class="m">R=<span class="frac"><span>V<sub>s</sub>-V<sub>f</sub></span><span>I</span></span></span></div></div>
+  <div class="f"><div class="lbl">טרנזיסטור דו־נושא <small>— ספק הזרם</small></div><div class="math"><span class="m">β=<span class="frac"><span>I<sub>C</sub></span><span>I<sub>B</sub></span></span> <span class="sp2"></span> I<sub>C</sub>=β<span class="sp0"></span> I<sub>B</sub> <span class="sp2"></span> I<sub>E</sub>=I<sub>C</sub>+I<sub>B</sub></span></div></div>
 
   <h2 class="sec"><span class="dot"></span>אלקטרוניקה ספרתית</h2>
-  <div class="f"><div class="lbl">ערך מספר בבסיס b</div><div class="math">\[ N=\sum_{i} d_{i}\, b^{\,i} \]</div></div>
-  <div class="f"><div class="lbl">מחזור עבודה <small>— Duty Cycle</small></div><div class="math">\[ D=\frac{t_{H}}{T}\times 100\% \]</div></div>
-  <div class="f"><div class="lbl">צעד קוונטיזציה <small>— ממיר A/D ו־D/A</small></div><div class="math">\[ \Delta=\frac{V_{ref}}{2^{n}} \]</div></div>
+  <div class="f"><div class="lbl">ערך מספר בבסיס b</div><div class="math"><span class="m">N=∑<sub>i</sub> d<sub>i</sub><span class="sp0"></span> b<sup><span class="sp0"></span>i</sup></span></div></div>
+  <div class="f"><div class="lbl">מחזור עבודה <small>— Duty Cycle</small></div><div class="math"><span class="m">D=<span class="frac"><span>t<sub>H</sub></span><span>T</span></span>× 100%</span></div></div>
+  <div class="f"><div class="lbl">צעד קוונטיזציה <small>— ממיר A/D ו־D/A</small></div><div class="math"><span class="m">Δ=<span class="frac"><span>V<sub>ref</sub></span><span>2<sup>n</sup></span></span></span></div></div>
 
   <h2 class="sec"><span class="dot"></span>מחשבים ותקשורת</h2>
-  <div class="f"><div class="lbl">קיבול זיכרון <small>— n קווי כתובת, רוחב w סיביות</small></div><div class="math">\[ \mathrm{capacity}=2^{n}\times w \;\;[\mathrm{bit}] \]</div></div>
-  <div class="f"><div class="lbl">מחזור שעון</div><div class="math">\[ T=\frac{1}{f} \]</div></div>
+  <div class="f"><div class="lbl">קיבול זיכרון <small>— n קווי כתובת, רוחב w סיביות</small></div><div class="math"><span class="m"><span class="u">capacity</span>=2<sup>n</sup>× w <span class="sp1"></span><span class="sp1"></span>[<span class="u">bit</span>]</span></div></div>
+  <div class="f"><div class="lbl">מחזור שעון</div><div class="math"><span class="m">T=<span class="frac"><span>1</span><span>f</span></span></span></div></div>
 
   <div class="note">הנוסחאון מסודר לפי פרקי סילבוס קורס 1210 · נבנה במעבדות 1210</div>
 </div>
+<script src="mascot.js"></script>
 <script>
+if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
+else document.querySelectorAll('img[data-cat]').forEach(i=>i.style.display='none');
 const html=document.documentElement;
 function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}}
 (function(){const p=new URLSearchParams(location.search).get('theme');
