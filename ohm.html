@@ -308,7 +308,7 @@ html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#05
         <div class="card" style="margin-bottom:14px">
           <h3>גרף I–V חי</h3>
           <canvas class="graph" id="ivGraph" width="640" height="420"></canvas>
-          <div class="caption">הקו מייצג את המעגל הנוכחי — שיפועו 1/(R+r). הנקודה היא מצב המעגל עכשיו.</div>
+          <div class="caption">הקו מייצג את המעגל הנוכחי — שיפועו <span class="m">1/(R+r)</span>. הנקודה היא מצב המעגל עכשיו.</div>
         </div>
         <div class="card" style="text-align:center">
           <img class="cat big" data-cat alt="חתול המעבדה" style="margin:0 auto">
@@ -477,7 +477,7 @@ function drawGraph(){
  const sy=niceStep(GYmax/5);
  for(let gv=0;gv<=GYmax+1e-9;gv+=sy){ctx.beginPath();ctx.moveTo(padL,py(gv));ctx.lineTo(W-padR,py(gv));ctx.stroke();ctx.fillText(fmt(gv),8,py(gv)+6)}
  ctx.textAlign='center';ctx.fillText('V (ולט)',(W)/2,H-8);
- ctx.save();ctx.translate(16,(H)/2);ctx.rotate(-Math.PI/2);ctx.fillText('I (אמפר)',0,0);ctx.restore();
+ ctx.textAlign='left';ctx.fillText('I (אמפר)',8,padT-8);
  let x2=GXmax,y2=slope*GXmax;if(y2>GYmax){y2=GYmax;x2=GYmax/slope}
  ctx.strokeStyle=css('--accent');ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(px(0),py(0));ctx.lineTo(px(x2),py(y2));ctx.stroke();
  const I=cur();
@@ -489,7 +489,14 @@ function drawGraph(){
   ctx.setLineDash([]);
  }
  ctx.fillStyle=css('--accent');ctx.textAlign='right';
- ctx.fillText('R = '+fmtR(R)+'   (שיפוע = 1/(R+r))',W-padR-6,padT+8);
+ const segR='R = '+fmtR(R);
+ ctx.direction='ltr';ctx.fillText(segR,W-padR-6,padT+8);
+ const wR=ctx.measureText(segR).width;
+ const segS='שיפוע =';
+ ctx.direction='rtl';ctx.fillText(segS,W-padR-6-wR-16,padT+8);
+ const wS=ctx.measureText(segS).width;
+ ctx.direction='ltr';ctx.fillText('1/(R+r)',W-padR-6-wR-16-wS-4,padT+8);
+ ctx.direction='inherit';
 }
 
 
