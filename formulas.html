@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>נוסחאון | מעבדות 1210</title>
+<meta name="description" content="נוסחאון קורס 1210 אלקטרוניקה — כל הנוסחאות בכתיב מתמטי, מסודר לפי נושאי הסילבוס.">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']]},chtml:{scale:1.05}};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{
+  --accent:#b45309;--amber:#f59e0b;--bg:#faf7f2;--bg2:#f3ece2;--fg:#23203a;--card:#ffffff;--line:#e2d9cb;--muted:#7a7263;
+  --glass:rgba(255,255,255,.75);--shadow:0 6px 24px rgba(90,70,20,.10);
+}
+html.dark{
+  --accent:#fbbf24;--amber:#fbbf24;--bg:#141210;--bg2:#1e1a14;--fg:#f2ecdf;--card:#221d16;--line:#453a28;--muted:#a89a80;
+  --glass:rgba(30,25,17,.75);--shadow:0 6px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px 70px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;text-decoration:none;transition:transform .1s}
+.ibtn:active{transform:scale(.93)}
+.hero{text-align:center;padding:24px 8px 8px}
+.hero h1{margin:0;font-size:26px;font-weight:800}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:14px}
+h2.sec{font-size:19px;font-weight:800;margin:26px 2px 10px;display:flex;align-items:center;gap:8px}
+h2.sec .dot{width:10px;height:10px;border-radius:50%;background:var(--amber)}
+.f{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);
+  padding:12px 14px;margin-bottom:10px}
+.f .lbl{font-weight:700;font-size:14.5px}
+.f .lbl small{color:var(--muted);font-weight:400}
+.f .math{direction:ltr;text-align:center;margin:6px 0 2px;overflow-x:auto}
+table.px{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+table.px th,table.px td{border:1px solid var(--line);padding:7px 5px;text-align:center}
+table.px th{background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.note{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><a class="ibtn" href="index.html" style="height:36px">←</a><span>∑ נוסחאון 1210</span></div>
+    <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+  <div class="hero"><h1>נוסחאון הקורס</h1><p>כל הנוסחאות לפי נושאי הסילבוס, בכתיב מתמטי</p></div>
+
+  <h2 class="sec"><span class="dot"></span>תורת החשמל</h2>
+  <div class="f"><div class="lbl">זרם חשמלי <small>— מטען ליחידת זמן</small></div><div class="math">\[ I=\frac{Q}{t} \]</div></div>
+  <div class="f"><div class="lbl">התנגדות מוליך <small>— תלויה באורך, שטח חתך וחומר</small></div><div class="math">\[ R=\rho\,\frac{L}{A} \]</div></div>
+  <div class="f"><div class="lbl">חוק אוהם</div><div class="math">\[ V=I\cdot R \qquad I=\frac{V}{R} \qquad R=\frac{V}{I} \]</div></div>
+  <div class="f"><div class="lbl">חוקי קירכהוף <small>— זרמים בצומת, מתחים במסלול סגור</small></div><div class="math">\[ \sum I=0 \qquad \sum V=0 \]</div></div>
+  <div class="f"><div class="lbl">נגדים בטור</div><div class="math">\[ R_{eq}=R_1+R_2+\dots+R_n \]</div></div>
+  <div class="f"><div class="lbl">נגדים במקביל</div><div class="math">\[ \frac{1}{R_{eq}}=\frac{1}{R_1}+\frac{1}{R_2}+\dots+\frac{1}{R_n} \]</div></div>
+  <div class="f"><div class="lbl">הספק חשמלי</div><div class="math">\[ P=V\cdot I=I^{2}R=\frac{V^{2}}{R} \]</div></div>
+  <div class="f"><div class="lbl">אנרגיה ונצילות</div><div class="math">\[ W=P\cdot t \qquad \eta=\frac{P_{out}}{P_{in}} \]</div></div>
+  <div class="f"><div class="lbl">קבל <small>— קיבול וקבוע זמן טעינה</small></div><div class="math">\[ C=\frac{Q}{V} \qquad \tau=R\,C \]</div></div>
+  <div class="f"><div class="lbl">סליל <small>— קבוע זמן</small></div><div class="math">\[ \tau=\frac{L}{R} \]</div></div>
+  <div class="f"><div class="lbl">זרם חילופין <small>— מחזור, תדר וערכים</small></div><div class="math">\[ T=\frac{1}{f} \qquad V_{pp}=2V_{p} \qquad V_{rms}=\frac{V_{p}}{\sqrt{2}} \]</div></div>
+  <div class="f"><div class="lbl">היגב אינדוקטיבי וקיבלי</div><div class="math">\[ X_{L}=2\pi f L \qquad X_{C}=\frac{1}{2\pi f C} \]</div></div>
+  <div class="f"><div class="lbl">עכבה במעגל RLC טורי</div><div class="math">\[ Z=\sqrt{R^{2}+\left(X_{L}-X_{C}\right)^{2}} \]</div></div>
+  <div class="f"><div class="lbl">תדר תהודה</div><div class="math">\[ f_{0}=\frac{1}{2\pi\sqrt{LC}} \]</div></div>
+
+  <h2 class="sec"><span class="dot"></span>מקדמי יחידות</h2>
+  <table class="px">
+    <tr><th>קידומת</th><th>סימול</th><th>ערך</th></tr>
+    <tr><td>פיקו</td><td>p</td><td>\(10^{-12}\)</td></tr>
+    <tr><td>ננו</td><td>n</td><td>\(10^{-9}\)</td></tr>
+    <tr><td>מיקרו</td><td>µ</td><td>\(10^{-6}\)</td></tr>
+    <tr><td>מילי</td><td>m</td><td>\(10^{-3}\)</td></tr>
+    <tr><td>קילו</td><td>k</td><td>\(10^{3}\)</td></tr>
+    <tr><td>מגה</td><td>M</td><td>\(10^{6}\)</td></tr>
+    <tr><td>גיגה</td><td>G</td><td>\(10^{9}\)</td></tr>
+  </table>
+
+  <h2 class="sec"><span class="dot"></span>אלקטרוניקה תקבילית</h2>
+  <div class="f"><div class="lbl">הגבר בדציבלים</div><div class="math">\[ G\,[\mathrm{dB}]=20\log_{10}\!\frac{V_{out}}{V_{in}}=10\log_{10}\!\frac{P_{out}}{P_{in}} \]</div></div>
+  <div class="f"><div class="lbl">יחס אות לרעש</div><div class="math">\[ \mathrm{SNR}\,[\mathrm{dB}]=10\log_{10}\!\frac{P_{signal}}{P_{noise}} \]</div></div>
+  <div class="f"><div class="lbl">מסנן RC <small>— תדר חיתוך</small></div><div class="math">\[ f_{c}=\frac{1}{2\pi R C} \]</div></div>
+  <div class="f"><div class="lbl">מגבר שרת הופך</div><div class="math">\[ A_{v}=-\frac{R_{f}}{R_{in}} \]</div></div>
+  <div class="f"><div class="lbl">מגבר שרת לא־הופך</div><div class="math">\[ A_{v}=1+\frac{R_{f}}{R_{1}} \]</div></div>
+  <div class="f"><div class="lbl">נגד מגביל ל־LED</div><div class="math">\[ R=\frac{V_{s}-V_{f}}{I} \]</div></div>
+  <div class="f"><div class="lbl">טרנזיסטור דו־נושא <small>— ספק הזרם</small></div><div class="math">\[ \beta=\frac{I_{C}}{I_{B}} \qquad I_{C}=\beta\, I_{B} \qquad I_{E}=I_{C}+I_{B} \]</div></div>
+
+  <h2 class="sec"><span class="dot"></span>אלקטרוניקה ספרתית</h2>
+  <div class="f"><div class="lbl">ערך מספר בבסיס b</div><div class="math">\[ N=\sum_{i} d_{i}\, b^{\,i} \]</div></div>
+  <div class="f"><div class="lbl">מחזור עבודה <small>— Duty Cycle</small></div><div class="math">\[ D=\frac{t_{H}}{T}\times 100\% \]</div></div>
+  <div class="f"><div class="lbl">צעד קוונטיזציה <small>— ממיר A/D ו־D/A</small></div><div class="math">\[ \Delta=\frac{V_{ref}}{2^{n}} \]</div></div>
+
+  <h2 class="sec"><span class="dot"></span>מחשבים ותקשורת</h2>
+  <div class="f"><div class="lbl">קיבול זיכרון <small>— n קווי כתובת, רוחב w סיביות</small></div><div class="math">\[ \mathrm{capacity}=2^{n}\times w \;\;[\mathrm{bit}] \]</div></div>
+  <div class="f"><div class="lbl">מחזור שעון</div><div class="math">\[ T=\frac{1}{f} \]</div></div>
+
+  <div class="note">הנוסחאון מסודר לפי פרקי סילבוס קורס 1210 · נבנה במעבדות 1210</div>
+</div>
+<script>
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+</script>
+</body>
+</html>
