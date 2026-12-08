@@ -12,16 +12,24 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']]},chtml:{scale:1.05}};
 <style>
 :root{
   --accent:#b45309;--amber:#f59e0b;--bg:#faf7f2;--bg2:#f3ece2;--fg:#23203a;--card:#ffffff;--line:#e2d9cb;--muted:#7a7263;
-  --glass:rgba(255,255,255,.75);--shadow:0 6px 24px rgba(90,70,20,.10);
+  --glass:rgba(255,255,255,.75);--shadow:0 6px 24px rgba(90,70,20,.10);--art:#8a6a2f;--artop:.07;
 }
 html.dark{
   --accent:#fbbf24;--amber:#fbbf24;--bg:#141210;--bg2:#1e1a14;--fg:#f2ecdf;--card:#221d16;--line:#453a28;--muted:#a89a80;
-  --glass:rgba(30,25,17,.75);--shadow:0 6px 24px rgba(0,0,0,.4);
+  --glass:rgba(30,25,17,.75);--shadow:0 6px 24px rgba(0,0,0,.4);--art:#e8b85c;--artop:.08;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
   font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
-.wrap{max-width:680px;margin:0 auto;padding:0 14px 70px}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .bar .title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
@@ -42,9 +50,33 @@ table.px{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--c
 table.px th,table.px td{border:1px solid var(--line);padding:7px 5px;text-align:center}
 table.px th{background:color-mix(in srgb,var(--amber) 14%,transparent)}
 .note{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+@media(min-width:920px){
+  .wrap{max-width:1060px;padding:0 24px 80px;columns:2;column-gap:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .hero h1{font-size:36px}
+  .bar,.hero{column-span:all}
+  h2.sec{break-after:avoid}
+  .f,.px{break-inside:avoid}
+}
 </style>
 </head>
 <body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
 <div class="wrap">
   <div class="bar">
     <div class="title"><a class="ibtn" href="index.html" style="height:36px">←</a><span>∑ נוסחאון 1210</span></div>
