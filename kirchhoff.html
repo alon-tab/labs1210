@@ -60,12 +60,12 @@ table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-
 table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .sl{margin:16px 0 4px}
 .sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
-.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
-.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .read .v.hidden-val{color:var(--amber)}
 .shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
   padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
@@ -365,25 +365,31 @@ function refresh(){
  outI.textContent=fmt(I)+' A';outV1.textContent=fmt(V1)+' V';outV2.textContent=fmt(V2)+' V';
  drawLoop();
 }
-function wire13(c,x1,y1,x2,y2,ink){c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+let lastJ=0,t13=0;
+/* flow ported from Yaakov's voltcat (VC.flow): positions from accumulated time, dot count scales with current */
+function flow13(c,pts,n,speed,t,dir,col1,col2){
+ let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}
+ c.fillStyle=col1;c.strokeStyle=col2;c.lineWidth=1;
+ for(let k=0;k<n;k++){let u=((k/n)+(dir||1)*t*speed)%1;if(u<0)u+=1;let d=u*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}
+  const f=seg[i]?d/seg[i]:0,x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;c.beginPath();c.arc(x,y,4.5,0,7);c.fill();c.stroke()}
+}
+function wire13(c,x1,y1,x2,y2,ink,w){c.strokeStyle=ink;c.lineWidth=w||3;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
 function drawJunc(ts){
  const cv=document.getElementById('junc');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+ const dtJ=lastJ?Math.min(0.1,(ts-lastJ)/1000):0;lastJ=ts;t13+=dtJ;
  c.clearRect(0,0,W,H);
  const ink=cssv('--fg'),mut=cssv('--muted'),amb=cssv('--amber'),acc=cssv('--accent');
  const jx=320,jy=150;
- // wires: in from left, out up-right and down-right
- wire13(c,60,jy,jx,jy,ink);wire13(c,jx,jy,W-80,60,ink);wire13(c,jx,jy,W-80,240,ink);
+ // wires: width grows with current; in from left, out up-right and down-right
+ const w13=v=>2+Math.abs(v)*1.1;
+ wire13(c,60,jy,jx,jy,ink,w13(S13.i2+S13.i3));wire13(c,jx,jy,W-80,60,ink,w13(S13.i2));wire13(c,jx,jy,W-80,240,ink,w13(S13.i3));
  // junction dot
  c.fillStyle=ink;c.beginPath();c.arc(jx,jy,7,0,7);c.fill();
- // flowing dots, speed proportional to current
- const flows=[[dotsA,60,jy,jx,jy,S13.i2+S13.i3],[dotsB,jx,jy,W-80,60,S13.i2],[dotsC,jx,jy,W-80,240,S13.i3]];
- for(const [arr,x1,y1,x2,y2,cur] of flows){
-  const sp=0.002+cur*0.0012;
-  for(let i=0;i<arr.length;i++){
-   arr[i]+=sp;if(arr[i]>1)arr[i]-=1;
-   const x=x1+arr[i]*(x2-x1),y=y1+arr[i]*(y2-y1);
-   c.fillStyle=amb;c.beginPath();c.arc(x,y,4.5,0,7);c.fill();
-  }
+ // flowing dots, one per ~0.5 A, steady speed (voltcat model)
+ const flows=[[60,jy,jx,jy,S13.i2+S13.i3],[jx,jy,W-80,60,S13.i2],[jx,jy,W-80,240,S13.i3]];
+ for(const [x1,y1,x2,y2,cur] of flows){
+  const n=Math.max(1,Math.round(cur*2));
+  flow13(c,[[x1,y1],[x2,y2]],n,.15,t13,1,amb,ink);
  }
  // arrows + labels
  c.fillStyle=acc;c.font='bold 16px system-ui';c.textAlign='center';
