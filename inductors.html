@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>השראות | מעבדות 1210</title>
+<meta name="description" content="מעבדה וירטואלית לשיעור 17 — השראות: הגדרת סליל, טעינת סליל (RL), סלילים בטור ובמקביל, ומבחן עצמי.">
+<style>
+:root{
+  --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
+  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.78);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --art:#28457e;--artop:.06;
+}
+html.dark{
+  --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
+  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.78);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --art:#7ea6f8;--artop:.075;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
+.bar .title .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
+.ibtn:active{transform:scale(.93)}
+.tabs{display:flex;gap:6px;margin:14px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:700;
+  padding:10px 2px;cursor:pointer;transition:background .2s,color .2s}
+.tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.card p{margin:0 0 10px}
+.muted{color:var(--muted)}
+/* collapsible */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0;font-size:16.5px}
+details.card summary .chev{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .25s;font-size:13px}
+details.card[open] summary .chev{transform:rotate(180deg)}
+details.card .body{padding:0 16px 16px}
+.eq{direction:ltr;text-align:center;font-size:22px;font-weight:800;margin:10px 0;letter-spacing:1px}
+.eq small{font-size:13px;font-weight:400;color:var(--muted)}
+.tri{display:flex;justify-content:center;margin:12px 0}
+table.units{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sl{margin:16px 0 4px}
+.sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
+input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v.hidden-val{color:var(--amber)}
+.shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
+  padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
+.shortwarn.show{display:block}
+.shortwarn small{display:block;font-weight:400;color:var(--fg);margin-top:5px}
+.hiderow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hiderow button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;font:inherit;font-size:13.5px;
+  font-weight:700;padding:7px 14px;cursor:pointer}
+.hiderow button.on{background:color-mix(in srgb,var(--amber) 22%,transparent);border-color:var(--amber);color:var(--amber)}
+.guess{display:flex;gap:8px;align-items:center;margin-top:10px}
+.guess input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:17px;padding:10px 12px;direction:ltr;text-align:center}
+.guess button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.7}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.sol{background:var(--bg);border:1px solid var(--line);color:var(--fg);font-weight:400}
+.qitem{margin-bottom:14px}
+.qitem .qnum{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.opts button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+.inv-q{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.inv-q .q{font-weight:700;font-size:15.5px}
+.inv-q .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.inv-q .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+.inv-q .ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:14.5px}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.lvl button{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;
+  font-size:14px;padding:12px 4px;cursor:pointer}
+.lvl button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.lvl button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lvlnote{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.qcard{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px}
+.qtext{font-size:16.5px;font-weight:700;line-height:1.6;margin-bottom:14px;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:15.5px;
+  padding:12px 14px;cursor:pointer;text-align:right}
+.opts button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.numrow{display:flex;gap:8px;align-items:center}
+.numrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:18px;padding:11px 12px;direction:ltr;text-align:center}
+.numrow .unit{font-weight:700;color:var(--muted);flex:none}
+.qbtns{display:flex;gap:8px;margin-top:14px}
+.qbtns .primary{flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:15.5px;padding:12px;cursor:pointer}
+.qbtns .ghost{border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer}
+.score{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.score b{color:var(--ok)}
+[hidden]{display:none!important}
+svg text{user-select:none}
+/* math notation (offline, no CDN) */
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+.m .u{font-style:normal}
+.eqm{display:block;text-align:center;font-size:23px;margin:12px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;font-style:italic}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em;line-height:1.25}
+.frac>span:last-child{padding:0 .3em;line-height:1.25}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.sqrt{display:inline-flex;align-items:stretch;font-style:italic}
+.sqrt .rad{font-size:1.05em;align-self:flex-end}
+.sqrt .radc{border-top:1.6px solid currentColor;padding:0 .2em;margin-top:.1em}
+/* prominent back button */
+.backbtn{flex:none;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  border-radius:99px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:var(--shadow);transition:transform .1s}
+.backbtn:active{transform:scale(.94)}
+.backbtn .arw{font-size:17px;line-height:1}
+/* real data toggle */
+.realrow{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;margin:14px 0 4px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.realrow .tx b{font-size:14.5px}
+.realrow .tx div{font-size:12.5px;color:var(--muted);margin-top:1px}
+.switch{position:relative;flex:none;width:52px;height:30px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .knob{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.switch .knob:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked+.knob{background:var(--ok)}
+.switch input:checked+.knob:before{transform:translateX(-22px)}
+.batt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.batt button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer}
+.batt button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.batt button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+/* investigation steps */
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+.step .num{flex:none;width:36px;height:36px;border-radius:12px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.step:nth-child(3n+1) .num{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.step:nth-child(3n+2) .num{background:linear-gradient(135deg,#d97706,#b45309)}
+.step:nth-child(3n) .num{background:linear-gradient(135deg,#059669,#047857)}
+html.dark .step:nth-child(3n+1) .num{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+html.dark .step:nth-child(3n+2) .num{background:linear-gradient(135deg,#f59e0b,#d97706)}
+html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#059669)}
+.step .sbody{flex:1;min-width:0}
+.step .q{font-weight:800;font-size:15.5px;line-height:1.5}
+.step .goal{font-size:13.5px;color:var(--muted);margin-top:3px}
+.step .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.step .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:8px 15px;cursor:pointer}
+.step .btns button.do{border-color:var(--accent);color:var(--accent)}
+.step .ans{margin-top:10px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14.5px;line-height:1.65}
+/* cat mascot */
+.cat{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.cat.big{width:110px;height:110px}
+/* desktop layout */
+@media(min-width:920px){
+  .wrap{max-width:1060px}
+  .labgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .labgrid .card{margin-bottom:0}
+  .tabs{max-width:560px;margin:16px auto}
+  #tab-explain{max-width:760px;margin:0 auto}
+  #tab-investigate{max-width:760px;margin:0 auto}
+  #tab-practice{max-width:760px;margin:0 auto}
+  .eq{font-size:24px}
+}
+.altbtn{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 16px;cursor:pointer}
+.altbtn.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><a class="backbtn" href="index.html"><span class="arw">→</span> דף הבית</a><span class="n">שיעור 17 · השראות</span></div>
+    <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="explain" class="on">הסבר</button>
+    <button data-tab="lab">פרמטרים</button>
+    <button data-tab="investigate">חקירה</button>
+    <button data-tab="practice">תרגול</button>
+  </div>
+
+  <!-- הסבר -->
+  <section id="tab-explain">
+    <details class="card" open>
+      <summary><h3>סליל והשראות</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>סליל מתנגד לשינוי בזרם. ההשראות <span class="m">L</span> נמדדת בהנרי (H); בפועל משתמשים במילי-הנרי (mH).</p>
+        <p>הסליל אוגר אנרגיה <span class="m">E = ½⋅L⋅I²</span>. כשהזרם משתנה בזמן קצר נוצר בו מתח מושרה <span class="m">V = L⋅ΔI/Δt</span>.</p>
+        <p class="muted">קיצור הזמן מגדיל את המתח המושרה. לכן ניתוק מהיר של סליל יוצר ניצוץ.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>טעינת סליל (RL)</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>כשמחברים סליל למקור, הזרם לא קופץ מיד. הוא עולה בעקומה מעריכית עם <b>קבוע זמן</b> <span class="m">τ = L/R</span>.</p>
+        <p>אחרי τ אחד הזרם מגיע ל-63% מהערך הסופי <span class="m">V/R</span>, ואחרי 5τ הוא כמעט שם.</p>
+        <p class="muted">הגדלת L מאטה את העלייה. הגדלת R מקטינה את τ ואת הזרם הסופי. כשמחשבים τ: סליל במילי-הנרי חלקי נגד באוהם נותן מילי-שניות.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>סלילים בטור ובמקביל</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p><b>בטור:</b> ההשראויות מצטברות. <span class="m">L = L₁ + L₂ + L₃</span>. השקול גדול מכל סליל.</p>
+        <p><b>במקביל:</b> <span class="m">1/L = 1/L₁ + 1/L₂ + 1/L₃</span>. השקול קטן מכל סליל.</p>
+        <p class="muted">החישוב זהה לנגדים: סליל מתנהג כמו נגד בחיבורי טור ומקביל.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- פרמטרים (המעבדה) -->
+  <section id="tab-lab" hidden>
+    <div class="labgrid">
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>סליל ואנרגיה</h3>
+          <canvas id="cvL" width="640" height="267" style="width:100%;display:block"></canvas>
+          <div class="caption">הזרם זורם בסליל; ככל שהזרם משתנה מהר יותר, המתח המושרה גדול יותר</div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>השראות L</span><span class="val" id="lVal17"></span></div>
+            <input type="range" id="lS17" min="1" max="1000" step="1" value="100"></div>
+          <div class="sl"><div class="row"><span>זרם I</span><span class="val" id="iVal17"></span></div>
+            <input type="range" id="iS17" min="0.1" max="10" step="0.1" value="2"></div>
+          <div class="sl"><div class="row"><span>זמן שינוי Δt</span><span class="val" id="tVal17"></span></div>
+            <input type="range" id="tS17" min="1" max="100" step="1" value="10"></div>
+          <div class="reads">
+            <div class="read"><div class="k">אנרגיה E</div><div class="v" id="outE17"></div></div>
+            <div class="read"><div class="k">מתח מושרה</div><div class="v" id="outV17"></div></div>
+            <div class="read"><div class="k">השראות L</div><div class="v" id="outL17"></div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>סלילים בטור ובמקביל</h3>
+          <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:nowrap">
+            <button class="altbtn on" id="lp1">טור</button>
+            <button class="altbtn" id="lp2">מקביל</button>
+          </div>
+          <canvas id="cvLS" width="640" height="267" style="width:100%;display:block"></canvas>
+          <div class="caption" id="capS17"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>סליל L₁</span><span class="val" id="s1Val17"></span></div>
+            <input type="range" id="s1S17" min="1" max="100" step="1" value="10"></div>
+          <div class="sl"><div class="row"><span>סליל L₂</span><span class="val" id="s2Val17"></span></div>
+            <input type="range" id="s2S17" min="1" max="100" step="1" value="22"></div>
+          <div class="sl"><div class="row"><span>סליל L₃</span><span class="val" id="s3Val17"></span></div>
+            <input type="range" id="s3S17" min="1" max="100" step="1" value="47"></div>
+          <div class="reads">
+            <div class="read"><div class="k">שקול</div><div class="v" id="outSeq17"></div></div>
+            <div class="read"><div class="k">הגדול ביותר</div><div class="v" id="outMax17"></div></div>
+            <div class="read"><div class="k">הקטן ביותר</div><div class="v" id="outMin17"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>טעינת סליל</h3>
+          <canvas id="cvRL" width="640" height="400" style="width:100%;display:block"></canvas>
+          <div class="caption">העקומה מראה את הזרם בסליל לאורך הזמן; הנקודה נעה לאורך 5τ</div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>מתח V</span><span class="val" id="rvVal17"></span></div>
+            <input type="range" id="rvS17" min="1" max="24" step="1" value="12"></div>
+          <div class="sl"><div class="row"><span>התנגדות R</span><span class="val" id="rrVal17"></span></div>
+            <input type="range" id="rrS17" min="10" max="500" step="10" value="100"></div>
+          <div class="sl"><div class="row"><span>השראות L</span><span class="val" id="rlVal17"></span></div>
+            <input type="range" id="rlS17" min="1" max="1000" step="1" value="100"></div>
+          <div class="reads">
+            <div class="read"><div class="k">קבוע זמן τ</div><div class="v" id="outTau17"></div></div>
+            <div class="read"><div class="k">זרם ב-τ</div><div class="v" id="outIt17"></div></div>
+            <div class="read"><div class="k">זרם סופי</div><div class="v" id="outIf17"></div></div>
+          </div>
+        </div>
+        <div class="card" style="text-align:center">
+          <img class="cat big" data-cat alt="חתול המעבדה" style="margin:0 auto">
+          <div class="muted" style="font-size:13px;margin-top:4px">המדריך של המעבדה. כשתענה נכון בתרגול, הוא יחכה לך בכרטיס הציון</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- חקירה -->
+  <section id="tab-investigate" hidden>
+    <div class="card"><h3>חקירה מודרכת</h3>
+      <p class="muted">שישה צעדים מסודרים. בכל צעד: הוראה, כפתור שמכין את המעבדה בשבילך, ותשובה להשוואה.</p></div>
+    <div id="invList"></div>
+  </section>
+
+  <!-- תרגול -->
+  <section id="tab-practice" hidden>
+    <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
+      <p class="muted">עשר שאלות אמריקאיות מסוגים שונים, כולן על השראות: אנרגיה ומתח מושרה בסליל, טעינת סליל, וסלילים בטור ובמקביל. אלה הנושאים שמוסברים בלשונית הסבר. סמן תשובה בכל שאלה, ובסוף לחץ «הגש»: תקבל את הציון, סימון של התשובה הנכונה וחישוב מלא. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים. גרסה מספר <b id="exVer">1</b>.</p></div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
+      <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
+      <div style="font-size:52px;font-weight:800;margin:2px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
+      <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
+      <div class="qbtns">
+        <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:10px">גלול מטה לראות את הסימונים והחישובים של כל שאלה</div>
+    </div>
+    <div id="qList"></div>
+    <div class="qbtns" style="margin-top:4px">
+      <button class="primary" id="qSubmit">הגש ✅</button>
+    </div>
+  </section>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+(()=>{const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y,m){if(/[\u0590-\u05FF]/.test(t))return f.call(this,t,x,y,m);const d=this.direction;this.direction='ltr';f.call(this,t,x,y,m);this.direction=d}})(); /* latin/number-only canvas text: force LTR so '150 W' is not reversed in RTL pages */
+
+if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
+else document.querySelectorAll('img[data-cat]').forEach(i=>i.style.display='none');
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}if(window.__ready)drawGraph()}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+function showTab(name){
+ tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+ ['explain','lab','investigate','practice'].forEach(t=>{document.getElementById('tab-'+t).hidden=t!==name});
+ if(name==='lab')drawGraph();
+}
+tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- shared helpers ---------- */
+const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
+const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const B=s=>'\u2066'+s+'\u2069';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderINV(list){const invList=document.getElementById('invList');list.forEach((it,i)=>{
+ const d=document.createElement('div');d.className='step';
+ d.innerHTML=`<div class="num">${i+1}</div><div class="sbody">
+  <div class="q">${it.q}</div><div class="goal">${it.goal}</div>
+  <div class="btns"><button class="do" data-a="show">בצע במעבדה ←</button><button data-a="ans">הצג תשובה</button></div>
+  <div class="ans" hidden>${it.a}</div></div>`;
+ d.querySelector('[data-a=show]').onclick=()=>{it.apply();showTab('lab');scrollTo({top:0,behavior:'smooth'})};
+ d.querySelector('[data-a=ans]').onclick=e=>{const an=d.querySelector('.ans');an.hidden=!an.hidden;e.target.textContent=an.hidden?'הצג תשובה':'הסתר תשובה'};
+ invList.appendChild(d)})}
+/* ---------- voltcat drawing helpers (ported from yaakov3h.neocities.org/voltcat with Yaakov's approval) ---------- */
+const VCPI=Math.PI;
+function vctxt(c,s,x,y,o){o=o||{};s=String(s);const sz=o.sz||12,wt=o.b?'bold ':'',fam='px Arial,sans-serif';c.fillStyle=o.col||cssv('--fg');c.textBaseline=o.bl||'middle';
+ if(!/_[A-Za-z0-9]|\^-?\d/.test(s)){c.font=wt+sz+fam;c.textAlign=o.al||'center';c.fillText(s,x,y);return}
+ const segs=[];s.replace(/_([A-Za-z0-9]+)|\^(-?\d+)|([^_^]+|[_^])/g,(m,a,b,t)=>{segs.push(a?{t:a,k:1}:b?{t:b,k:2}:{t:t,k:0})});
+ const f=k=>wt+(k?Math.round(sz*.7):sz)+fam;let w=0;segs.forEach(g=>{c.font=f(g.k);g.w=c.measureText(g.t).width;w+=g.w});
+ const al=o.al||'center';let cx=al==='center'?x-w/2:al==='right'||al==='end'?x-w:x;c.textAlign='left';
+ segs.forEach(g=>{c.font=f(g.k);c.fillText(g.t,cx,y+(g.k===1?sz*.28:g.k===2?-sz*.38:0));cx+=g.w})}
+function vcwire(c,pts,w){c.strokeStyle=cssv('--fg');c.lineWidth=w||2.5;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function vcflow(c,pts,n,speed,t,dir){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}
+ c.fillStyle=cssv('--amber');c.strokeStyle=cssv('--fg');c.lineWidth=1;
+ for(let k=0;k<n;k++){let u=((k/n)+(dir||1)*t*speed)%1;if(u<0)u+=1;let d=u*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}
+  const f=seg[i]?d/seg[i]:0,x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;c.beginPath();c.arc(x,y,3.4,0,7);c.fill();c.stroke()}}
+function vcres(c,x,y,w,h,label){c.fillStyle=cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2.5;c.beginPath();c.roundRect?c.roundRect(x,y,w,h,6):c.rect(x,y,w,h);c.fill();c.stroke();if(label)vctxt(c,label,x+w/2,y+h/2,{sz:11,b:1})}
+function vcbatt(c,x,y,h,label){c.fillStyle=cssv('--accent');c.beginPath();c.roundRect?c.roundRect(x-15,y,30,h,7):c.rect(x-15,y,30,h);c.fill();vctxt(c,'+',x,y+11,{col:'#fff',b:1,sz:14});vctxt(c,'−',x,y+h-10,{col:'#fff',b:1,sz:14});if(label)vctxt(c,label,x,y+h/2,{col:'#fff',b:1,sz:12})}
+function vcgraph(c,X,Y,W,H,series,o){c.save();c.strokeStyle=cssv('--muted');c.lineWidth=1.4;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y+H);c.lineTo(X+W,Y+H);c.stroke();
+ const sx=x=>X+(x-o.x0)/(o.x1-o.x0)*W,sy=y=>Y+H-(y-o.y0)/(o.y1-o.y0)*H;
+ c.globalAlpha=.18;c.beginPath();for(let i=1;i<4;i++){c.moveTo(X,Y+H*i/4);c.lineTo(X+W,Y+H*i/4)}c.stroke();c.globalAlpha=1;
+ series.forEach(s=>{c.strokeStyle=s.col||cssv('--accent');c.lineWidth=s.w||2.6;c.setLineDash(s.dash||[]);c.beginPath();let st=false;s.pts.forEach(p=>{const px=sx(p[0]),py=Math.max(Y-4,Math.min(Y+H+2,sy(p[1])));if(!st){c.moveTo(px,py);st=true}else c.lineTo(px,py)});c.stroke();c.setLineDash([])});
+ if(o.mark){c.fillStyle=cssv('--fg');c.beginPath();c.arc(sx(o.mark[0]),Math.max(Y,Math.min(Y+H,sy(o.mark[1]))),4.5,0,7);c.fill()}
+ if(o.xl)vctxt(c,o.xl,X+W,Y+H+16,{al:'right',sz:11});
+ if(o.yl)vctxt(c,o.yl,X+2,Y-5,{al:'left',sz:11});
+ c.restore()}
+const vcsx=(o,W,X)=>x=>X+(x-o.x0)/(o.x1-o.x0)*W;
+function vcarrow(c,x1,y1,x2,y2,w,color){c.strokeStyle=color||cssv('--fg');c.fillStyle=color||cssv('--fg');c.lineWidth=w||2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1),h=6+w;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45));c.lineTo(x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45));c.closePath();c.fill()}
+function vcbulb(c,x,y,glow,r){r=r||18;if(glow>0){const g=c.createRadialGradient(x,y,2,x,y,r*2.2);g.addColorStop(0,'rgba(255,230,80,'+Math.min(.9,glow)+')');g.addColorStop(1,'rgba(255,230,80,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.2,0,7);c.fill()}
+ c.fillStyle=glow>0.05?'rgba(255,240,150,'+(.35+.6*Math.min(1,glow))+')':cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+ c.beginPath();c.moveTo(x-6,y+r*.6);c.lineTo(x-4,y-2);c.lineTo(x,y+4);c.lineTo(x+4,y-2);c.lineTo(x+6,y+r*.6);c.stroke();
+ c.fillStyle=cssv('--fg');c.fillRect(x-6,y+r,12,7)}
+const loopPts=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+const VCK=640/360;
+
+/* ---------- lab 17: inductors (voltcat inddef / rl / lser+lpar ports) ---------- */
+const S17={L:100,I:2,dt:10,rV:12,rR:100,rL:100,sm:'s',s:[10,22,47],tt:0};
+const eng17=(v,u)=>{const a=Math.abs(v),P=[[1e-12,'p'],[1e-9,'n'],[1e-6,'\u00b5'],[1e-3,'m'],[1,''],[1e3,'k']];let p=P[4];if(a>0)for(const q of P)if(a>=q[0])p=q;return String(+(v/p[0]).toPrecision(3))+' '+p[1]+u};
+const n17=v=>String(+v.toPrecision(3));
+function refresh(){refresh17()}
+function drawGraph(){}
+function tau17(){return (S17.rL*1e-3)/S17.rR}
+function leq17(){const s=S17.s;return S17.sm==='s'?s.reduce((a,x)=>a+x,0):1/s.reduce((a,x)=>a+1/x,0)}
+function refresh17(){
+ S17.L=+lS17.value;S17.I=+iS17.value;S17.dt=+tS17.value;S17.rV=+rvS17.value;S17.rR=+rrS17.value;S17.rL=+rlS17.value;S17.s=[+s1S17.value,+s2S17.value,+s3S17.value];
+ lVal17.textContent=eng17(S17.L*1e-3,'H');iVal17.textContent=S17.I.toFixed(1)+' A';tVal17.textContent=S17.dt+' ms';
+ const L=S17.L*1e-3;
+ outE17.textContent=eng17(.5*L*S17.I*S17.I,'J');outV17.textContent=eng17(L*S17.I/(S17.dt*1e-3),'V');outL17.textContent=eng17(L,'H');
+ rvVal17.textContent=S17.rV+' V';rrVal17.textContent=S17.rR+' \u03a9';rlVal17.textContent=eng17(S17.rL*1e-3,'H');
+ const t=tau17(),If=S17.rV/S17.rR;
+ outTau17.textContent=eng17(t,'s');outIt17.textContent=eng17(If*(1-Math.exp(-1)),'A');outIf17.textContent=eng17(If,'A');
+ s1Val17.textContent=S17.s[0]+' mH';s2Val17.textContent=S17.s[1]+' mH';s3Val17.textContent=S17.s[2]+' mH';
+ outSeq17.textContent=n17(leq17())+' mH';outMax17.textContent=Math.max(...S17.s)+' mH';outMin17.textContent=Math.min(...S17.s)+' mH';
+ capS17.textContent=S17.sm==='s'?'בטור: ההשראויות מצטברות, השקול גדול מכל סליל':'במקביל: השקול קטן מכל סליל';
+}
+function coil17(c,x0,y,n,r,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let k=0;k<n;k++)c.arc(x0+k*r*2,y,r,Math.PI,0);c.stroke()}
+function draw17(){
+ const ink=cssv('--fg'),deep=cssv('--accent2');
+ /* panel 1: coil, current flow, induced voltage (voltcat inddef) */
+ let cv=document.getElementById('cvL'),c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ coil17(c,70,70,7,15,5,ink);vcwire(c,[[40,70],[55,70]],3);vcwire(c,[[265,70],[300,70]],3);
+ const n=Math.round(Math.min(12,S17.I*2+2));vcflow(c,[[20,100],[340,100]],n,.1,S17.tt,1);
+ vctxt(c,'I = '+S17.I.toFixed(1)+' A',70,128,{sz:11});vctxt(c,'L = '+eng17(S17.L*1e-3,'H'),270,128,{sz:11});
+ const Vi=S17.L*1e-3*S17.I/(S17.dt*1e-3),a=Math.min(1,Vi/200);
+ c.fillStyle='rgba(255,210,58,'+(a*.8)+')';c.beginPath();c.arc(180,35,8+a*14,0,7);c.fill();vctxt(c,'V = '+eng17(Vi,'V'),180,35,{sz:11,b:1,col:a>.5?'#222':ink});c.restore();
+ /* panel 2: RL rise (voltcat rl) */
+ cv=document.getElementById('cvRL');c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ const tau=tau17(),T=5*tau,If=S17.rV/S17.rR,f=x=>If*(1-Math.exp(-x/tau)),tm=((S17.tt*.35)%1)*T;
+ const pts=[];for(let k=0;k<=100;k++)pts.push([k/100*T,f(k/100*T)]);const ymax=If*1.1;
+ vcgraph(c,40,96,300,100,[{pts}],{x0:0,x1:T,y0:0,y1:ymax,yl:'I_L',mark:[tm,f(tm)]});
+ const sx=vcsx({x0:0,x1:T},300,40);c.strokeStyle=cssv('--line');c.setLineDash([3,3]);c.lineWidth=1;
+ for(let k=1;k<=5;k++){c.beginPath();c.moveTo(sx(k*tau),96);c.lineTo(sx(k*tau),196);c.stroke();vctxt(c,k+'\u03c4',sx(k*tau),206,{sz:9})}c.setLineDash([]);
+ c.strokeStyle='#d9604a';c.globalAlpha=.5;c.lineWidth=1.5;c.beginPath();c.moveTo(40,96+100-If*.632/ymax*100);c.lineTo(340,96+100-If*.632/ymax*100);c.stroke();c.globalAlpha=1;
+ vctxt(c,'63%',356,96+100-If*.632/ymax*100-8,{sz:9,al:'right',col:'#d9604a'});
+ const p2=loopPts(30,22,150,68);vcwire(c,p2,2);vcbatt(c,30,32,28,'');vcres(c,66,12,32,18,'R');
+ c.strokeStyle=ink;c.lineWidth=3;c.beginPath();for(let k=0;k<4;k++)c.arc(150,34+k*8,5,-1.57,1.57);c.stroke();
+ vctxt(c,'\u03c4 = '+eng17(tau,'s'),255,30,{b:1,sz:15,col:deep});vctxt(c,'I = '+eng17(f(tm),'A'),255,52,{sz:11});c.restore();
+ /* panel 3: series / parallel (voltcat lser / lpar) */
+ cv=document.getElementById('cvLS');c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ const it=S17.s;
+ if(S17.sm==='p'){vcwire(c,[[40,36],[320,36]]);vcwire(c,[[40,120],[320,120]]);
+  it.forEach((v,i)=>{const x=100+i*90;vcwire(c,[[x,36],[x,52]]);vcwire(c,[[x,100],[x,120]]);c.strokeStyle=ink;c.lineWidth=3;c.beginPath();for(let k=0;k<4;k++)c.arc(x,58+k*12-6+6,6,-1.57,1.57);c.stroke();vctxt(c,n17(v),x+30,78,{sz:10})})}
+ else{const y=70,xs=it.map((v,i)=>90+i*90);vcwire(c,[[30,y],[30,122],[330,122],[330,y]]);vcwire(c,[[30,y],[xs[0]-26,y]]);vcwire(c,[[xs[0]+26,y],[xs[1]-26,y]]);vcwire(c,[[xs[1]+26,y],[xs[2]-26,y]]);vcwire(c,[[xs[2]+26,y],[330,y]]);
+  xs.forEach((x,i)=>{vcwire(c,[[x-26,y],[x-24,y]]);vcwire(c,[[x+24,y],[x+26,y]]);coil17(c,x-18,y,3,6,3,ink);vctxt(c,n17(it[i]),x,y+30,{sz:10})})}
+ vctxt(c,'Leq = '+n17(leq17())+' mH',180,12,{b:1,sz:13,col:deep});c.restore();
+}
+let last17=0;
+function loop17(ts){const dt=last17?Math.min(0.1,(ts-last17)/1000):0;last17=ts;S17.tt+=dt;draw17();requestAnimationFrame(loop17)}
+lp1.onclick=()=>{S17.sm='s';lp1.classList.add('on');lp2.classList.remove('on');refresh17()};
+lp2.onclick=()=>{S17.sm='p';lp2.classList.add('on');lp1.classList.remove('on');refresh17()};
+[lS17,iS17,tS17,rvS17,rrS17,rlS17,s1S17,s2S17,s3S17].forEach(e=>e.oninput=refresh17);
+const INV17=[
+ {q:'אנרגיה בסליל',goal:'בפאנל הסליל קבע L = 100 mH ו-I = 2 A. כמה אנרגיה נאגרת? חשב E = ½⋅L⋅I² ובדוק מול התצוגה.',
+  a:'<span class="m">E = ½ ⋅ 0.1 H ⋅ 2² = 0.2 J = 200 mJ</span>',
+  apply:()=>{lS17.value=100;iS17.value=2;tS17.value=10;refresh17()}},
+ {q:'מתח מושרה וזמן',goal:'קבע L = 100 mH, I = 2 A ו-Δt = 10 ms ורשום את המתח המושרה. עכשיו קצר את Δt ל-1 ms. מה קורה למתח?',
+  a:'המתח גדל פי 10: <span class="m">V = L⋅ΔI/Δt</span> נותן 20 V ב-10 ms ו-200 V ב-1 ms. זה מסביר ניצוץ בניתוק מהיר',
+  apply:()=>{lS17.value=100;iS17.value=2;tS17.value=10;refresh17()}},
+ {q:'קבוע זמן של סליל',goal:'בפאנל הטעינה קבע L = 100 mH ו-R = 100 Ω. מה τ? וכמה זמן עד שהזרם כמעט סופי?',
+  a:'<span class="m">τ = L/R = 0.1 H / 100 Ω = 1 ms</span>, וכמעט סופי אחרי <span class="m">5τ = 5 ms</span>',
+  apply:()=>{rvS17.value=12;rrS17.value=100;rlS17.value=100;refresh17()}},
+ {q:'זרם סופי ו-63%',goal:'קבע V = 12 V ו-R = 100 Ω. מה הזרם הסופי? ומה הזרם אחרי τ אחד?',
+  a:'סופי: <span class="m">V/R = 12/100 = 0.12 A</span>. אחרי τ: <span class="m">0.12 ⋅ 0.63 ≈ 76 mA</span>',
+  apply:()=>{rvS17.value=12;rrS17.value=100;rlS17.value=100;refresh17()}},
+ {q:'טור מול מקביל',goal:'בפאנל האחרון קבע L₁ = 10, L₂ = 22, L₃ = 47 mH. קרא את השקול בטור ובמקביל. איזה חיבור נותן שקול גדול מכל סליל?',
+  a:'בטור: <span class="m">10 + 22 + 47 = 79 mH</span>, גדול מכל סליל. במקביל כ-<span class="m">6 mH</span>, קטן מהסליל הקטן ביותר',
+  apply:()=>{s1S17.value=10;s2S17.value=22;s3S17.value=47;lp1.onclick()}}
+];
+renderINV(INV17);
+refresh17();
+requestAnimationFrame(loop17);
+
+/* ---------- practice: seeded exam generator, catmath style ---------- */
+const QUIZ_N=10;
+const qList=document.getElementById('qList'),sumCard=document.getElementById('sumCard'),qSubmit=document.getElementById('qSubmit');
+function m32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const xr=(R,a,b)=>a+Math.floor(R()*(b-a+1));
+const rpick=(R,arr)=>arr[Math.floor(R()*arr.length)];
+function nOpts(R,ans,unit,cands){
+ const seen=new Set([fmt(ans)]);const wrongs=[];
+ const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4,ans+1,ans-1];
+ for(const w of pool){if(wrongs.length>=3)break;if(!isFinite(w)||w<=0)continue;const s=fmt(w);
+  if(!seen.has(s)){seen.add(s);wrongs.push(s+' '+unit)}}
+ const out=[{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+const shuf17=(R,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BANK=[
+ R=>{const L=rpick(R,[10,50,100,200,500]),I=rpick(R,[2,3,5]),E=0.5*L*I*I;
+  return{tag:'lE',q:`סליל של ${B(fmt(L)+' mH')} עובר בו זרם ${B(fmt(I)+' A')}.\nכמה אנרגיה הוא אוגר, במילי-ג׳אול?`,
+   opts:nOpts(R,E,'mJ',[L*I*I,0.5*L*I,2*L*I*I]),
+   expl:`<span class="m">E = ½⋅L⋅I² = 0.5 ⋅ ${fmt(L)} ⋅ ${fmt(I)}² = ${fmt(E)} mJ</span>`}},
+ R=>{const L=rpick(R,[10,50,100,200,500]),dI=rpick(R,[1,2,3,5]),t=rpick(R,[5,10,20,50]),V=L*dI/t;
+  return{tag:'lV',q:`בסליל של ${B(fmt(L)+' mH')} הזרם משתנה ב-${B(fmt(dI)+' A')} תוך ${B(fmt(t)+' ms')}.\nמה המתח המושרה?`,
+   opts:nOpts(R,V,'V',[V*10,V/10,V*2]),
+   expl:`<span class="m">V = L⋅ΔI/Δt = ${FR(fmt(L)+' mH ⋅ '+fmt(dI)+' A',fmt(t)+' ms')} = ${fmt(V)} V</span>`}},
+ R=>{const L=rpick(R,[10,50,100,200,500]),Rr=rpick(R,[20,50,100]),t=L/Rr;
+  return{tag:'lTau',q:`סליל של ${B(fmt(L)+' mH')} בטור עם נגד ${B(fmt(Rr)+' Ω')}.\nמה קבוע הזמן, במילי-שניות?`,
+   opts:nOpts(R,t,'ms',[L*Rr,t/10,t*5]),
+   expl:`<span class="m">τ = L/R = ${FR(fmt(L)+' mH',fmt(Rr)+' Ω')} = ${fmt(t)} ms</span>`}},
+ R=>{const V=rpick(R,[5,12,24]),Rr=rpick(R,[10,20,50,100]),I=V/Rr*1000;
+  return{tag:'lI',q:`סליל עם נגד ${B(fmt(Rr)+' Ω')} מחובר למקור ${B(fmt(V)+' V')}.\nמה הזרם הסופי, במילי-אמפר?`,
+   opts:nOpts(R,I,'mA',[V*Rr,V/Rr*10,V/Rr*2000]),
+   expl:`<span class="m">I = ${FR('V','R')} = ${FR(fmt(V),fmt(Rr))} = ${fmt(I/1000)} A = ${fmt(I)} mA</span>`}},
+ R=>{const V=rpick(R,[12,24]),Rr=rpick(R,[20,50,100]),If=V/Rr*1000,I1=If*(1-Math.exp(-1));
+  return{tag:'lItau',q:`סליל עם נגד ${B(fmt(Rr)+' Ω')} מחובר למקור ${B(fmt(V)+' V')}.\nמה הזרם אחרי זמן אחד של τ, במילי-אמפר?`,
+   opts:nOpts(R,I1,'mA',[If,If*Math.exp(-1),If/2]),
+   expl:`הזרם הסופי <span class="m">${fmt(V)}/${fmt(Rr)} = ${fmt(If)} mA</span>, ואחרי τ אחד הוא ב-63%: <span class="m">${fmt(I1)} mA</span>`}},
+ R=>{const opts=shuf17(R,[{t:'מתנגד לשינוי בזרם',ok:true},{t:'מגדיל כל זרם שעובר בו',ok:false},{t:'מונע זרם בכל מצב',ok:false},{t:'אוגר מטען על שני לוחות',ok:false}]);
+  return{tag:'lWhat',q:'מה מאפיין סליל במעגל?',opts,
+   expl:'סליל מתנגד לשינוי בזרם. ההשראות <span class="m">L</span> נמדדת בהנרי'}},
+ R=>{const opts=shuf17(R,[{t:'נוצר בסליל מתח מושרה גבוה',ok:true},{t:'המתח בסליל יורד לאפס',ok:false},{t:'האנרגיה האגורה נעלמת בלי השפעה',ok:false},{t:'הזרם עולה בלי הגבלה',ok:false}]);
+  return{tag:'lSpark',q:'מנתקים סליל במהירות כשזורם בו זרם.\nמה קורה?',opts,
+   expl:'הזרם משתנה בזמן קצר מאוד, ולכן <span class="m">V = L⋅ΔI/Δt</span> גדול. זה יוצר ניצוץ בניתוק'}},
+ R=>{const opts=shuf17(R,[{t:'המתח המושרה גדל',ok:true},{t:'המתח המושרה קטן',ok:false},{t:'המתח המושרה לא משתנה',ok:false},{t:'המתח המושרה מתאפס',ok:false}]);
+  return{tag:'lTime',q:'מקצרים את הזמן שבו הזרם בסליל משתנה (אותו שינוי זרם).\nמה קורה למתח המושרה?',opts,
+   expl:'<span class="m">V = L⋅ΔI/Δt</span>: זמן קצר יותר נותן מתח גדול יותר'}},
+ R=>{const opts=shuf17(R,[{t:'פי 4',ok:true},{t:'פי 2',ok:false},{t:'פי 8',ok:false},{t:'לא משתנה',ok:false}]);
+  return{tag:'lE4',q:'הזרם בסליל מוכפל פי 2.\nמה קורה לאנרגיה האגורה בו?',opts,
+   expl:'<span class="m">E = ½⋅L⋅I²</span> תלויה בריבוע הזרם: זרם כפול נותן פי 4'}},
+ R=>{const opts=shuf17(R,[{t:'בערך 5τ',ok:true},{t:'בדיוק τ אחד',ok:false},{t:'חצי τ',ok:false},{t:'הוא לא מגיע לשם לעולם',ok:false}]);
+  return{tag:'lFull',q:'כמה זמן לוקח לזרם בסליל להגיע כמעט לערכו הסופי?',opts,
+   expl:'אחרי τ אחד הזרם ב-63% בלבד, ואחרי 5τ הוא כמעט סופי'}},
+ R=>{const opts=shuf17(R,[{t:'העלייה נעשית איטית יותר (τ גדל)',ok:true},{t:'העלייה נעשית מהירה יותר',ok:false},{t:'הזרם הסופי גדל',ok:false},{t:'שום דבר לא משתנה',ok:false}]);
+  return{tag:'lSlow',q:'מגדילים את ההשראות L של הסליל בטעינה.\nמה קורה לעלייה של הזרם?',opts,
+   expl:'<span class="m">τ = L/R</span>: L גדול יותר נותן τ גדול יותר ועלייה איטית יותר. הזרם הסופי <span class="m">V/R</span> לא משתנה'}},
+ R=>{const a=rpick(R,[10,20,47,100]),b=rpick(R,[10,22,47,100]),T=a+b;
+  return{tag:'lSer',q:`שני סלילים בטור: ${B(fmt(a)+' mH')} ו-${B(fmt(b)+' mH')}.\nמהי ההשראות השקולה?`,
+   opts:nOpts(R,T,'mH',[a*b/(a+b),a*b,(a+b)/2]),
+   expl:`בטור מחברים: <span class="m">L = ${fmt(a)} + ${fmt(b)} = ${fmt(T)} mH</span>`}},
+ R=>{const a=rpick(R,[10,20,47,100]),b=rpick(R,[10,22,47,100]),T=a*b/(a+b);
+  return{tag:'lPar',q:`שני סלילים במקביל: ${B(fmt(a)+' mH')} ו-${B(fmt(b)+' mH')}.\nמהי ההשראות השקולה?`,
+   opts:nOpts(R,T,'mH',[a+b,(a+b)/2,a*b]),
+   expl:`במקביל: <span class="m">L = ${FR(fmt(a)+' ⋅ '+fmt(b),fmt(a)+' + '+fmt(b))} = ${FR(fmt(a*b),fmt(a+b))} = ${fmt(T)} mH</span>`}},
+ R=>{const opts=shuf17(R,[{t:'חיבור טורי',ok:true},{t:'חיבור מקבילי',ok:false},{t:'שניהם נותנים אותה השראות',ok:false},{t:'תלוי רק בזרם',ok:false}]);
+  return{tag:'lBig',q:'באיזה חיבור של סלילים מתקבלת השראות שקולה גדולה מכל סליל?',opts,
+   expl:'בטור ההשראויות מצטברות (<span class="m">L = L₁ + L₂</span>), ולכן השקול גדול מכל סליל'}},
+ R=>{const a=rpick(R,[22,47,100]);
+  const opts=shuf17(R,[{t:'קטנה מ-'+fmt(a)+' mH',ok:true},{t:'גדולה מ-'+fmt(a)+' mH',ok:false},{t:'שווה בדיוק ל-'+fmt(a)+' mH',ok:false},{t:'אפס',ok:false}]);
+  return{tag:'lParSmall',q:`סליל של ${B(fmt(a)+' mH')} מחובר במקביל לסליל נוסף.\nמה נכון לגבי ההשראות השקולה?`,opts,
+   expl:'במקביל ההשראות השקולה קטנה מכל סליל: <span class="m">1/L = 1/L₁ + 1/L₂</span>'}},
+];
+
+let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
+function genExam(){
+ const R=m32(examSeed);
+ const bank=BANK.slice();
+ const qs=[];
+ for(let i=0;i<QUIZ_N;i++)qs.push(bank.splice(Math.floor(R()*bank.length),1)[0](R));
+ for(let i=qs.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+ return qs;
+}
+function renderExam(){
+ submitted=false;sumCard.hidden=true;qList.innerHTML='';qSubmit.parentElement.hidden=false;
+ document.getElementById('exVer').textContent=examVer;
+ exam=genExam();
+ exam.forEach((it,qi)=>{
+  it.sel=-1;
+  const d=document.createElement('div');d.className='qcard qitem';
+  d.innerHTML=`<div class="qnum">שאלה ${qi+1} מתוך ${QUIZ_N}</div><div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>`;
+  d.querySelector('.qtext').textContent=it.q;
+  const box=d.querySelector('.opts');
+  it.opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
+   b.onclick=()=>{if(submitted)return;[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.sel=oi};
+   box.appendChild(b)});
+  it.card=d;qList.appendChild(d)});
+}
+qSubmit.onclick=()=>{
+ submitted=true;qSubmit.parentElement.hidden=true;
+ let score=0;
+ exam.forEach(it=>{
+  const box=it.card.querySelector('.opts');
+  [...box.children].forEach((b,i)=>{b.classList.remove('sel');if(it.opts[i].ok)b.classList.add('right');else if(i===it.sel)b.classList.add('wrong')});
+  const ok=it.sel>=0&&it.opts[it.sel].ok;if(ok)score++;
+  const fb=it.card.querySelector('.fb');fb.hidden=false;fb.className='fb sol';
+  fb.innerHTML=(ok?'✅ <b>נכון.</b> ':it.sel<0?'⚪ <b>לא נענתה.</b> ':'❌ <b>לא נכון.</b> ')+it.expl;
+ });
+ sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=score;
+ document.getElementById('sumFb').textContent=
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
+  score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
+  score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
+ sumCard.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('sumNew').onclick=()=>{examVer++;examSeed=1+Math.floor(Math.random()*1e9);renderExam();scrollTo({top:0,behavior:'smooth'})};
+window.__ready=true;
+refresh();renderExam();
+{const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
+</script>
+</body>
+</html>
