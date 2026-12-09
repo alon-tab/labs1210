@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>התנגדות חשמלית | מעבדות 1210</title>
+<meta name="description" content="מעבדה וירטואלית לשיעור 9 — התנגדות חשמלית: מוליך עם אורך, שטח חתך וחומר משתנים, R=ρL/A חי עם גרף, אלקטרונים נתקעים ומבחן עצמי.">
+<style>
+:root{
+  --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
+  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.78);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --art:#28457e;--artop:.06;
+}
+html.dark{
+  --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
+  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.78);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --art:#7ea6f8;--artop:.075;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
+.bar .title .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
+.ibtn:active{transform:scale(.93)}
+.tabs{display:flex;gap:6px;margin:14px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:700;
+  padding:10px 2px;cursor:pointer;transition:background .2s,color .2s}
+.tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.card p{margin:0 0 10px}
+.muted{color:var(--muted)}
+/* collapsible */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0;font-size:16.5px}
+details.card summary .chev{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .25s;font-size:13px}
+details.card[open] summary .chev{transform:rotate(180deg)}
+details.card .body{padding:0 16px 16px}
+.eq{direction:ltr;text-align:center;font-size:22px;font-weight:800;margin:10px 0;letter-spacing:1px}
+.eq small{font-size:13px;font-weight:400;color:var(--muted)}
+.tri{display:flex;justify-content:center;margin:12px 0}
+table.units{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sl{margin:16px 0 4px}
+.sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate}
+input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr}
+.read .v.hidden-val{color:var(--amber)}
+.shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
+  padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
+.shortwarn.show{display:block}
+.shortwarn small{display:block;font-weight:400;color:var(--fg);margin-top:5px}
+.hiderow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hiderow button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;font:inherit;font-size:13.5px;
+  font-weight:700;padding:7px 14px;cursor:pointer}
+.hiderow button.on{background:color-mix(in srgb,var(--amber) 22%,transparent);border-color:var(--amber);color:var(--amber)}
+.guess{display:flex;gap:8px;align-items:center;margin-top:10px}
+.guess input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:17px;padding:10px 12px;direction:ltr;text-align:center}
+.guess button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.7}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.sol{background:var(--bg);border:1px solid var(--line);color:var(--fg);font-weight:400}
+.qitem{margin-bottom:14px}
+.qitem .qnum{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.opts button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+.inv-q{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.inv-q .q{font-weight:700;font-size:15.5px}
+.inv-q .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.inv-q .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+.inv-q .ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:14.5px}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.lvl button{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;
+  font-size:14px;padding:12px 4px;cursor:pointer}
+.lvl button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.lvl button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lvlnote{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.qcard{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px}
+.qtext{font-size:16.5px;font-weight:700;line-height:1.6;margin-bottom:14px;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:15.5px;
+  padding:12px 14px;cursor:pointer;text-align:right}
+.opts button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.numrow{display:flex;gap:8px;align-items:center}
+.numrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:18px;padding:11px 12px;direction:ltr;text-align:center}
+.numrow .unit{font-weight:700;color:var(--muted);flex:none}
+.qbtns{display:flex;gap:8px;margin-top:14px}
+.qbtns .primary{flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:15.5px;padding:12px;cursor:pointer}
+.qbtns .ghost{border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer}
+.score{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.score b{color:var(--ok)}
+[hidden]{display:none!important}
+svg text{user-select:none}
+/* math notation (offline, no CDN) */
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+.m .u{font-style:normal}
+.eqm{display:block;text-align:center;font-size:23px;margin:12px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;font-style:italic}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em;line-height:1.25}
+.frac>span:last-child{padding:0 .3em;line-height:1.25}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.sqrt{display:inline-flex;align-items:stretch;font-style:italic}
+.sqrt .rad{font-size:1.05em;align-self:flex-end}
+.sqrt .radc{border-top:1.6px solid currentColor;padding:0 .2em;margin-top:.1em}
+/* prominent back button */
+.backbtn{flex:none;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  border-radius:99px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:var(--shadow);transition:transform .1s}
+.backbtn:active{transform:scale(.94)}
+.backbtn .arw{font-size:17px;line-height:1}
+/* real data toggle */
+.realrow{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;margin:14px 0 4px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.realrow .tx b{font-size:14.5px}
+.realrow .tx div{font-size:12.5px;color:var(--muted);margin-top:1px}
+.switch{position:relative;flex:none;width:52px;height:30px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .knob{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.switch .knob:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked+.knob{background:var(--ok)}
+.switch input:checked+.knob:before{transform:translateX(-22px)}
+.batt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.batt button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer}
+.batt button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.batt button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+/* investigation steps */
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+.step .num{flex:none;width:36px;height:36px;border-radius:12px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.step:nth-child(3n+1) .num{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.step:nth-child(3n+2) .num{background:linear-gradient(135deg,#d97706,#b45309)}
+.step:nth-child(3n) .num{background:linear-gradient(135deg,#059669,#047857)}
+html.dark .step:nth-child(3n+1) .num{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+html.dark .step:nth-child(3n+2) .num{background:linear-gradient(135deg,#f59e0b,#d97706)}
+html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#059669)}
+.step .sbody{flex:1;min-width:0}
+.step .q{font-weight:800;font-size:15.5px;line-height:1.5}
+.step .goal{font-size:13.5px;color:var(--muted);margin-top:3px}
+.step .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.step .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:8px 15px;cursor:pointer}
+.step .btns button.do{border-color:var(--accent);color:var(--accent)}
+.step .ans{margin-top:10px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14.5px;line-height:1.65}
+/* cat mascot */
+.cat{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.cat.big{width:110px;height:110px}
+/* desktop layout */
+@media(min-width:920px){
+  .wrap{max-width:1060px}
+  .labgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .labgrid .card{margin-bottom:0}
+  .tabs{max-width:560px;margin:16px auto}
+  #tab-explain{max-width:760px;margin:0 auto}
+  #tab-investigate{max-width:760px;margin:0 auto}
+  #tab-practice{max-width:760px;margin:0 auto}
+  .eq{font-size:24px}
+}
+.altbtn{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 16px;cursor:pointer}
+.altbtn.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><a class="backbtn" href="index.html"><span class="arw">→</span> דף הבית</a><span class="n">שיעור 9 · התנגדות חשמלית</span></div>
+    <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="explain" class="on">הסבר</button>
+    <button data-tab="lab">פרמטרים</button>
+    <button data-tab="investigate">חקירה</button>
+    <button data-tab="practice">תרגול</button>
+  </div>
+
+  <!-- הסבר -->
+  <section id="tab-explain">
+    <details class="card" open>
+      <summary><h3>מהי התנגדות?</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>התנגדות היא מידת ההתנגדות של חומר לזרימת זרם דרכו: האלקטרונים מתנגשים באטומי החומר ומאבדים אנרגיה (שהופכת לחום). יחידת ההתנגדות היא <b>אוהם</b> (Ω).</p>
+        <p><b>מוליך</b> — התנגדות נמוכה מאוד (מתכות). <b>מבודד</b> — התנגדות עצומה, כמעט לא מעביר זרם (זכוכית, גומי, פלסטיק, אוויר).</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>ממה תלונה ההתנגדות?</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>התנגדות של מוליך: <span class="m">R = ρ ⋅ <span class="frac"><span>L</span><span>A</span></span></span></p>
+        <p><span class="m">L</span> — אורך המוליך (במטרים): <b>יחס ישר</b> — תיל כפול באורכו, התנגדות כפולה.</p>
+        <p><span class="m">A</span> — שטח החתך (במטרים רבועים): <b>יחס הפוך</b> — תיל כפול בעוביו, חצי התנגדות.</p>
+        <p><span class="m">ρ</span> (רוֹ) — <b>התנגדות סגולית</b>: תכונה של החומר עצמו, ביחידות אוהם⋅מטר.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>טבלת חומרים</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <table class="units">
+          <tr><th>חומר</th><th>ρ (Ω⋅m)</th><th>סוג</th></tr>
+          <tr><td>נחושת</td><td>1.7⋅10⁻⁸</td><td>מוליך מצוין</td></tr>
+          <tr><td>אלומיניום</td><td>2.8⋅10⁻⁸</td><td>מוליך</td></tr>
+          <tr><td>ניקרום</td><td>1.1⋅10⁻⁶</td><td>מוליך «מתנגד» — לגופי חימום</td></tr>
+          <tr><td>זכוכית</td><td>10¹⁰–10¹²</td><td>מבודד</td></tr>
+        </table>
+        <p>שים לב ליחידות בחישוב: האורך במטרים ושטח החתך במטרים רבועים (<span class="m">1 mm² = 10⁻⁶ m²</span>).</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>למה כבלים עבים?</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>זרם שעובר דרך התנגדות מחמם אותה. כבל דק וארוך מתחמם ומבזבז אנרגיה, ולכן לזרמים גדולים משתמשים בכבלים <b>עבים</b> (שטח חתך גדול — התנגדות קטנה) ו<b>קצרים</b> ככל האפשר.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- פרמטרים (המעבדה) -->
+  <section id="tab-lab" hidden>
+    <div class="labgrid">
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <canvas id="cond" width="640" height="300" style="width:100%;display:block"></canvas>
+          <div class="caption">אלקטרונים מתקשים לעבור: ככל שהתיל ארוך, דק או מחומר עם ρ גבוה — הם נתקעים יותר</div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="sl"><div class="row"><span>חומר</span><span class="val" id="mVal"></span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center" id="matBtns"></div></div>
+          <div class="sl"><div class="row"><span>אורך L</span><span class="val" id="lVal"></span></div>
+            <input type="range" id="lS" min="0.5" max="10" step="0.5" value="2"></div>
+          <div class="sl"><div class="row"><span>שטח חתך A</span><span class="val" id="aVal"></span></div>
+            <input type="range" id="aS" min="0.5" max="5" step="0.5" value="1"></div>
+          <div class="reads">
+            <div class="read"><div class="k">התנגדות R</div><div class="v" id="outR"></div></div>
+            <div class="read"><div class="k">ρ</div><div class="v" id="outRo" style="font-size:15px"></div></div>
+            <div class="read"><div class="k">סוג</div><div class="v" id="outK" style="font-size:17px"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <h3>גרף R–L חי</h3>
+          <canvas class="graph" id="rlGraph" width="640" height="420"></canvas>
+          <div class="caption">ההתנגדות גדלה ביחס ישר לאורך — קו ישר דרך הראשית. הנקודה היא מצב המעבדה עכשיו</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <img class="cat big" data-cat alt="חתול המעבדה" style="margin:0 auto">
+          <div class="muted" style="font-size:13px;margin-top:4px">המדריך של המעבדה. כשתענה נכון בתרגול, הוא יחכה לך בכרטיס הציון</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- חקירה -->
+  <section id="tab-investigate" hidden>
+    <div class="card"><h3>חקירה מודרכת</h3>
+      <p class="muted">שישה צעדים מסודרים. בכל צעד: הוראה, כפתור שמכין את המעבדה בשבילך, ותשובה להשוואה.</p></div>
+    <div id="invList"></div>
+  </section>
+
+  <!-- תרגול -->
+  <section id="tab-practice" hidden>
+    <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
+      <p class="muted">עשר שאלות אמריקאיות מסוגים שונים — כולן על התנגדות מוליך (R=ρL/A) ומוליכות, בדיוק הנושאים שמוסברים בלשונית הסבר. סמן תשובה בכל שאלה, ובסוף לחץ «הגש» — תקבל את הציון, סימון של התשובה הנכונה בכל שאלה וחישוב מלא של הפתרון. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים.</p></div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
+      <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
+      <div style="font-size:52px;font-weight:800;margin:2px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
+      <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
+      <div class="qbtns">
+        <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:10px">גלול מטה לראות את הסימונים והחישובים של כל שאלה</div>
+    </div>
+    <div id="qList"></div>
+    <div class="qbtns" style="margin-top:4px">
+      <button class="primary" id="qSubmit">הגש ✅</button>
+    </div>
+  </section>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
+else document.querySelectorAll('img[data-cat]').forEach(i=>i.style.display='none');
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}if(window.__ready)drawGraph()}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+function showTab(name){
+ tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+ ['explain','lab','investigate','practice'].forEach(t=>{document.getElementById('tab-'+t).hidden=t!==name});
+ if(name==='lab')drawGraph();
+}
+tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- shared helpers ---------- */
+const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
+const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const B=s=>'\u2066'+s+'\u2069';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderINV(list){const invList=document.getElementById('invList');list.forEach((it,i)=>{
+ const d=document.createElement('div');d.className='step';
+ d.innerHTML=`<div class="num">${i+1}</div><div class="sbody">
+  <div class="q">${it.q}</div><div class="goal">${it.goal}</div>
+  <div class="btns"><button class="do" data-a="show">בצע במעבדה ←</button><button data-a="ans">הצג תשובה</button></div>
+  <div class="ans" hidden>${it.a}</div></div>`;
+ d.querySelector('[data-a=show]').onclick=()=>{it.apply();showTab('lab');scrollTo({top:0,behavior:'smooth'})};
+ d.querySelector('[data-a=ans]').onclick=e=>{const an=d.querySelector('.ans');an.hidden=!an.hidden;e.target.textContent=an.hidden?'הצג תשובה':'הסתר תשובה'};
+ invList.appendChild(d)})}
+
+/* ---------- lab 9: resistance ---------- */
+const MATS=[{n:'נחושת',ro:1.7e-8,k:'מוליך'},{n:'אלומיניום',ro:2.8e-8,k:'מוליך'},{n:'ניקרום',ro:1.1e-6,k:'מוליך'},{n:'זכוכית',ro:1e11,k:'מבודד'}];
+const S9={m:0,L:2,A:1};
+const R9=()=>MATS[S9.m].ro*S9.L/(S9.A*1e-6);
+function sup(n){return String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]||d).join('')}
+function fmtR9(R){
+ if(R>=1e6)return fmt(R/1e6,2)+'⋅10⁶ Ω';
+ if(R>=1000)return fmt(R/1000)+'⋅10³ Ω';
+ return fmt(R)+' Ω';
+}
+function refresh9(){
+ S9.L=+lS.value;S9.A=+aS.value;
+ const m=MATS[S9.m];
+ mVal.textContent=m.n;
+ lVal.textContent=fmt(S9.L)+' m';
+ aVal.textContent=fmt(S9.A)+' mm²';
+ outRo.textContent=m.ro.toExponential(1).replace('e','⋅10').replace(/(\d+)$/,x=>sup(x.replace('+','')))+' Ω⋅m';
+ outR.textContent=m.ro>1e9?'≈ אינסופית':fmtR9(R9());
+ outK.textContent=m.k;
+ [...matBtns.children].forEach((b,i)=>b.classList.toggle('on',i===S9.m));
+ drawCond(performance.now());drawGraph();
+}
+MATS.forEach((m,i)=>{const b=document.createElement('button');b.className='altbtn'+(i===0?' on':'');b.textContent=m.n;b.onclick=()=>{S9.m=i;refresh9()};matBtns.appendChild(b)});
+const dots9=[];for(let i=0;i<18;i++)dots9.push({x:Math.random(),y:Math.random()});
+function drawCond(ts){
+ const cv=document.getElementById('cond');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+ c.clearRect(0,0,W,H);
+ const ink=cssv('--fg'),amb=cssv('--amber'),mut=cssv('--muted'),acc=cssv('--accent');
+ const len=90+ (S9.L-0.5)/9.5*420;
+ const th=20+Math.sqrt(S9.A)*22;
+ const x0=60,y=140;
+ // wire body
+ c.fillStyle=S9.m===3?'rgba(150,200,255,.25)':cssv('--card');
+ c.strokeStyle=ink;c.lineWidth=3;
+ c.beginPath();c.roundRect?c.roundRect(x0,y-th/2,len,th,8):c.rect(x0,y-th/2,len,th,8);c.fill();c.stroke();
+ // terminals
+ c.beginPath();c.moveTo(x0-24,y);c.lineTo(x0,y);c.moveTo(x0+len,y);c.lineTo(x0+len+24,y);c.stroke();
+ // electrons: speed and jitter depend on R
+ const R=R9(),slow=Math.min(1,40/(Math.log10(R+1)+1)/40*40);
+ const sp=S9.m===3?0:0.02/(1+Math.log10(R+1));
+ for(const d of dots9){
+  d.x+=sp;
+  if(d.x>1)d.x-=1;
+  const jit=(Math.log10(R+1))*0.8;
+  const jy=Math.sin(ts/90+d.y*40)*Math.min(th/2-6,jit+1);
+  const ex=x0+8+d.x*(len-16),ey=y+d.y*(th-12)-th/2+6+jy;
+  c.fillStyle=amb;c.beginPath();c.arc(ex,ey,4.5,0,7);c.fill();
+ }
+ // labels
+ c.fillStyle=mut;c.font='15px system-ui';c.textAlign='center';c.direction='ltr';
+ c.fillText('L = '+fmt(S9.L)+' m',x0+len/2,y+th/2+28);
+ c.fillText('A = '+fmt(S9.A)+' mm²',x0+len/2,y-th/2-14);
+ if(S9.m===3){c.fillStyle=mut;c.direction='rtl';c.font='16px system-ui';c.fillText('מבודד — האלקטרונים כמעט לא זזים',x0+len/2,y-70)}
+}
+function loop9(ts){drawCond(ts);requestAnimationFrame(loop9)}
+function drawGraph(){
+ const cv=document.getElementById('rlGraph');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+ c.clearRect(0,0,W,H);
+ const ink=cssv('--fg'),acc=cssv('--accent'),mut=cssv('--muted'),amb=cssv('--amber');
+ const padL=70,padR=20,padT=26,padB=44,pw=W-padL-padR,ph=H-padT-padB;
+ const m=MATS[S9.m];
+ const rmax=m.ro*10/(S9.A*1e-6);
+ c.strokeStyle=mut;c.lineWidth=1.5;
+ c.beginPath();c.moveTo(padL,padT);c.lineTo(padL,padT+ph);c.lineTo(padL+pw,padT+ph);c.stroke();
+ c.fillStyle=mut;c.font='14px system-ui';c.textAlign='center';
+ for(const lv of [2,4,6,8,10]){const x=padL+(lv-0.5)/9.5*pw;c.fillText(lv,x,padT+ph+22)}
+ c.fillText('L (m)',padL+pw/2,H-4);
+ c.save();c.translate(16,padT+ph/2);c.rotate(-Math.PI/2);c.fillText('R',0,0);c.restore();
+ c.direction='rtl';c.textAlign='right';c.fillText('אורך L',padL+pw,padT-8);c.fillText('R ('+m.n+')',padL+52,padT-8);c.direction='inherit';
+ if(m.ro>1e9){c.fillStyle=mut;c.textAlign='center';c.font='15px system-ui';c.fillText('מבודד — ההתנגדות מחוץ לסקאלה',padL+pw/2,padT+ph/2);return}
+ for(const fv of [0.25,0.5,0.75,1]){const y=padT+ph-fv*ph;c.fillText(fmt(rmax*fv),padL/2+6,y+5)}
+ c.strokeStyle=acc;c.lineWidth=3;c.beginPath();
+ for(let i=0;i<=60;i++){const L=0.5+9.5*i/60,R=m.ro*L/(S9.A*1e-6);
+  const x=padL+(L-0.5)/9.5*pw,y=padT+ph-R/rmax*ph;
+  i?c.lineTo(x,y):c.moveTo(x,y)}
+ c.stroke();
+ const R=R9();
+ const mx=padL+(S9.L-0.5)/9.5*pw,my=padT+ph-R/rmax*ph;
+ c.fillStyle=amb;c.beginPath();c.arc(mx,my,8,0,7);c.fill();c.strokeStyle=ink;c.lineWidth=2;c.stroke();
+}
+lS.oninput=refresh9;aS.oninput=refresh9;
+document.getElementById('themeBtn').addEventListener('click',()=>setTimeout(()=>{drawGraph()},60));
+const INV9=[
+ {q:'אורך כפול: מה קורה ל-R?',goal:'קבע נחושת, L = 1 m, A = 1 mm². רשום את R. הגדל ל-L = 2 m ובדוק',
+  a:'ההתנגדות הוכפלה: מ-<span class="m">0.017 Ω</span> ל-<span class="m">0.034 Ω</span>. R ביחס ישר לאורך',
+  apply:()=>{S9.m=0;lS.value=1;aS.value=1;refresh9()}},
+ {q:'שטח חתך כפול: מה קורה ל-R?',goal:'קבע נחושת, L = 2 m. החלף בין A = 1 ל-A = 2 mm² ובדוק את R',
+  a:'ההתנגדות ירדה לחצי: מ-<span class="m">0.034 Ω</span> ל-<span class="m">0.017 Ω</span>. R ביחס הפוך לשטח החתך',
+  apply:()=>{S9.m=0;lS.value=2;aS.value=1;refresh9()}},
+ {q:'נחושת מול ניקרום',goal:'קבע L = 2 m, A = 1 mm². החלף בין נחושת לניקרום וחשב פי כמה גדלה R',
+  a:'ניקרום: <span class="m">R = 2.2 Ω</span> מול נחושת <span class="m">0.034 Ω</span> — פי 65 בערך, כי ρ של ניקרום גדול פי 65 מזו של נחושת',
+  apply:()=>{S9.m=0;lS.value=2;aS.value=1;refresh9()}},
+ {q:'מה קורה עם זכוכית?',goal:'החלף את החומר לזכוכית ושים לב לאלקטרונים ולקריאת R',
+  a:'הזכוכית <b>מבודדת</b>: ההתנגדות אדירה והאלקטרונים כמעט לא זזים. לכן זכוכית וגומי משמשים לבידוד חוטים',
+  apply:()=>{S9.m=0;lS.value=2;aS.value=1;refresh9()}},
+ {q:'אתגר: איזה אורך ניקרום ייתן 5.5 Ω?',goal:'קבע ניקרום, A = 1 mm². חשב קודם, ואז מצא בסליידר ובדוק בגרף',
+  a:'<span class="m">L = <span class="frac"><span>R ⋅ A</span><span>ρ</span></span> = <span class="frac"><span>5.5 ⋅ 10⁻⁶</span><span>1.1⋅10⁻⁶</span></span> = 5 m</span>',
+  apply:()=>{S9.m=2;lS.value=5;aS.value=1;refresh9()}},
+ {q:'קריאת גרף: R ב-L = 7 m',goal:'קבע ניקרום, A = 1 mm². קרא מהגרף את R ב-L = 7 m ואמת בסליידר',
+  a:'<span class="m">R = 1.1 ⋅ 7 = 7.7 Ω</span> — הקו ישר דרך הראשית, כי R ביחס ישר ל-L',
+  apply:()=>{S9.m=2;lS.value=1;aS.value=1;refresh9()}}
+];
+renderINV(INV9);
+refresh9();
+requestAnimationFrame(loop9);
+
+/* ---------- practice: seeded exam generator, catmath style ---------- */
+const QUIZ_N=10;
+const qList=document.getElementById('qList'),sumCard=document.getElementById('sumCard'),qSubmit=document.getElementById('qSubmit');
+function m32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const xr=(R,a,b)=>a+Math.floor(R()*(b-a+1));
+const rpick=(R,arr)=>arr[Math.floor(R()*arr.length)];
+function nOpts(R,ans,unit,cands){
+ const seen=new Set([fmt(ans)]);const wrongs=[];
+ const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4,ans+1,ans-1];
+ for(const w of pool){if(wrongs.length>=3)break;if(!isFinite(w)||w<=0)continue;const s=fmt(w);
+  if(!seen.has(s)){seen.add(s);wrongs.push(s+' '+unit)}}
+ const out=[{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+const shuf=(R,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ROS=[{n:'נחושת',ro:'1.7',v:1.7},{n:'אלומיניום',ro:'2.8',v:2.8},{n:'ניקרום',ro:'110',v:110}];
+const BANK=[
+ R=>{const m=rpick(R,ROS),L=rpick(R,[1,2,5,10]),A=rpick(R,[1,2,5]),Rv=m.v*L/A;
+  return{tag:'gR',q:`תיל מ${m.n} (ρ = ${m.ro}⋅10⁻⁸ Ω⋅m) באורך ${B(fmt(L)+' m')} ושטח חתך ${B(A+'⋅10⁻⁶ m²')}.\nמהי התנגדותו?`,
+   opts:nOpts(R,Rv,'⋅10⁻⁸ Ω',[m.v*A/L,m.v*L*A],2),
+   expl:`<span class="m">R = ρ ⋅ ${FR('L','A')} = ${m.ro}⋅10⁻⁸ ⋅ ${FR(fmt(L),A+'⋅10⁻⁶')} = ${fmt(Rv)}⋅10⁻⁸ Ω</span>`}},
+ R=>{const m=rpick(R,ROS),L=rpick(R,[1,2,5,10]),A=rpick(R,[1,2,5]),Rv=m.v*L/A;
+  return{tag:'gL',q:`תיל מ${m.n} (ρ = ${m.ro}⋅10⁻⁸ Ω⋅m) עם שטח חתך ${B(A+'⋅10⁻⁶ m²')} והתנגדות ${B(fmt(Rv)+'⋅10⁻⁸ Ω')}.\nמה אורכו?`,
+   opts:nOpts(R,L,'m',[L*4,A*L]),
+   expl:`<span class="m">L = ${FR('R ⋅ A','ρ')} = ${FR(fmt(Rv)+' ⋅ '+A,m.ro)} = ${fmt(L)} m</span>`}},
+ R=>{const m=rpick(R,ROS),L=rpick(R,[1,2,5,10]),A=rpick(R,[1,2,5]),Rv=m.v*L/A;
+  return{tag:'gA',q:`תיל מ${m.n} (ρ = ${m.ro}⋅10⁻⁸ Ω⋅m) באורך ${B(fmt(L)+' m')} והתנגדות ${B(fmt(Rv)+'⋅10⁻⁸ Ω')}.\nמה שטח החתך שלו?`,
+   opts:nOpts(R,A,'⋅10⁻⁶ m²',[A*4,L/A]),
+   expl:`<span class="m">A = ${FR('ρ ⋅ L','R')} = ${FR(m.ro+' ⋅ '+fmt(L),fmt(Rv))} = ${A}⋅10⁻⁶ m²</span>`}},
+ R=>{const m=rpick(R,ROS),L=rpick(R,[2,5,10]),A=rpick(R,[1,2]),Rv=m.v*L/A;
+  return{tag:'gDoubleL',q:`התנגדות של תיל היא ${B(fmt(Rv)+'⋅10⁻⁸ Ω')}.\nמה תהיה ההתנגדות אם נחליף אותו בתיל מאותו חומר ובאותו עובי, אבל כפול באורכו?`,
+   opts:nOpts(R,2*Rv,'⋅10⁻⁸ Ω',[Rv/2,Rv]),
+   expl:`R ביחס ישר לאורך: <span class="m">2 ⋅ ${fmt(Rv)} = ${fmt(2*Rv)}⋅10⁻⁸ Ω</span>`}},
+ R=>{const m=rpick(R,ROS),L=rpick(R,[2,5,10]),A=rpick(R,[1,2]),Rv=m.v*L/A;
+  return{tag:'gDoubleA',q:`התנגדות של תיל היא ${B(fmt(Rv)+'⋅10⁻⁸ Ω')}.\nמה תהיה ההתנגדות של תיל מאותו חומר ובאותו אורך, אבל עם שטח חתך כפול?`,
+   opts:nOpts(R,Rv/2,'⋅10⁻⁸ Ω',[2*Rv,Rv]),
+   expl:`R ביחס הפוך לשטח החתך: <span class="m">${FR(fmt(Rv),'2')} = ${fmt(Rv/2)}⋅10⁻⁸ Ω</span>`}},
+ R=>{const m=rpick(R,ROS),L=rpick(R,[2,5,10]),A=rpick(R,[1,2]),Rv=m.v*L/A;
+  return{tag:'gBoth',q:`התנגדות של תיל היא ${B(fmt(Rv)+'⋅10⁻⁸ Ω')}.\nתיל אחר מאותו חומר: כפול באורכו וגם כפול בשטח החתך. מה התנגדותו?`,
+   opts:nOpts(R,Rv,'⋅10⁻⁸ Ω',[2*Rv,Rv/2,4*Rv]),
+   expl:`אורך כפול מכפיל R פי 2, שטח כפול מחלק ב-2 — מתקזז: <span class="m">${fmt(Rv)}⋅10⁻⁸ Ω</span>`}},
+ R=>{const r1=rpick(R,[2,4]),k=rpick(R,[2,4]),r2=r1*k;
+  return{tag:'gMat',q:`שני תילים זהים במידות: תיל מחומר א׳ עם ρ = ${r1}⋅10⁻⁸ Ω⋅m, ותיל מחומר ב׳ עם ρ = ${r2}⋅10⁻⁸ Ω⋅m.\nפי כמה ההתנגדות של ב׳ גדולה?`,
+   opts:nOpts(R,k,'',[k*2,k+1,r2]),
+   expl:`אותם מידות, אז היחס הוא יחס ה-ρ: <span class="m">${FR(r2,r1)} = ${k}</span>`}},
+ R=>{const L=rpick(R,[2,5]),A=rpick(R,[1,2]),Rv=110*L/A;
+  return{tag:'gStory',q:`חוט החימום של טוסטר עשוי ניקרום (ρ = 110⋅10⁻⁸ Ω⋅m), באורך ${B(fmt(L)+' m')} ושטח חתך ${B(A+'⋅10⁻⁶ m²')}.\nמהי התנגדותו?`,
+   opts:nOpts(R,Rv,'⋅10⁻⁸ Ω',[110*A/L,110*L*A]),
+   expl:`<span class="m">R = ρ ⋅ ${FR('L','A')} = 110 ⋅ ${FR(fmt(L),A)} = ${fmt(Rv)}⋅10⁻⁸ Ω</span> — ניקרום מתאים לגוף חימום כי ההתנגדות שלו גבוהה`}},
+ R=>{const L=rpick(R,[1,2,5]),A=rpick(R,[1,2,5]),Rv=110*L/A;
+  const opts=shuf(R,[{t:'ניקרום',ok:true},{t:'נחושת',ok:false},{t:'אלומיניום',ok:false},{t:'זכוכית',ok:false}]);
+  return{tag:'gRho',q:`תיל באורך ${B(fmt(L)+' m')} ושטח חתך ${B(A+'⋅10⁻⁶ m²')} נמדדה התנגדותו: ${B(fmt(Rv)+'⋅10⁻⁸ Ω')}.\nאיזה חומר זה? (היעזר בטבלת החומרים בהסבר)`,
+   opts,expl:`<span class="m">ρ = ${FR('R ⋅ A','L')} = ${FR(fmt(Rv)+' ⋅ '+A,fmt(L))} = 110⋅10⁻⁸ = 1.1⋅10⁻⁶ Ω⋅m</span> — ניקרום`}},
+ R=>{const opts=shuf(R,[{t:'כבל עבה — שטח חתך גדול והתנגדות קטנה, פחות חימום',ok:true},{t:'כבל דק — ההתנגדות גדולה והזרם זורם מהר יותר',ok:false},{t:'העובי לא משנה, רק החומר',ok:false},{t:'כבל ארוך יותר תמיד עדיף',ok:false}]);
+  return{tag:'gThick',q:`לזרם גדול (למשל מנוע חשמלי) מחברים כבל עבה וקצר. למה?`,
+   opts,expl:`<span class="m">R = ρ ⋅ ${FR('L','A')}</span>: שטח גדול ואורך קטן נותנים התנגדות קטנה, ולכן פחות חום מבוזבז`}},
+ R=>{const opts=shuf(R,[{t:'התנגדות עצומה — כמעט לא עובר זרם',ok:true},{t:'התנגדות אפס — מוליך מושלם',ok:false},{t:'התנגדות בינונית כמו מתכת',ok:false},{t:'מוליך רק כשהוא חם',ok:false}]);
+  return{tag:'gIns',q:`מה נכון לגבי מבודד חשמלי כמו זכוכית או גומי?`,
+   opts,expl:`במבודד אין כמעט אלקטרונים חופשיים — ההתנגדות שלו גבוהה פי מיליארדים מזו של נחושת`}},
+ R=>{const m=rpick(R,ROS),L=rpick(R,[2,10]),A=rpick(R,[1,2]),Rv=m.v*L/A;
+  return{tag:'gHalfL',q:`התנגדות של תיל היא ${B(fmt(Rv)+'⋅10⁻⁸ Ω')}.\nמה תהיה ההתנגדות אם נחתוך אותו לשניים (אותו חומר ועובי)?`,
+   opts:nOpts(R,Rv/2,'⋅10⁻⁸ Ω',[2*Rv,Rv]),
+   expl:`חצי אורך — חצי התנגדות: <span class="m">${fmt(Rv/2)}⋅10⁻⁸ Ω</span>`}},
+ R=>{const m=rpick(R,ROS),L=rpick(R,[2,5]),A=rpick(R,[1,2]),Rv=m.v*L/A;
+  return{tag:'gQuadA',q:`התנגדות של תיל היא ${B(fmt(Rv)+'⋅10⁻⁸ Ω')}.\nמה תהיה ההתנגדות של תיל זהה באורכו ובחומרו, עם שטח חתך גדול פי 4?`,
+   opts:nOpts(R,Rv/4,'⋅10⁻⁸ Ω',[4*Rv,Rv/2,2*Rv]),
+   expl:`יחס הפוך: <span class="m">${FR(fmt(Rv),'4')} = ${fmt(Rv/4)}⋅10⁻⁸ Ω</span>`}},
+ R=>{const opts=shuf(R,[{t:'מוליך — נחושת; מבודד — גומי',ok:true},{t:'מוליך — זכוכית; מבודד — אלומיניום',ok:false},{t:'מוליך — גומי; מבודד — נחושת',ok:false},{t:'גם מתכות וגם זכוכית מוליכים',ok:false}]);
+  return{tag:'gKinds',q:`סווג: איזה זוג נכון של מוליך מול מבודד?`,
+   opts,expl:`מתכות מוליכות בזכות אלקטרונים חופשיים; זכוכית, גומי ופלסטיק מבודדים`}}
+];
+let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
+function genExam(){
+ const R=m32(examSeed);
+ const bank=BANK.slice();
+ const qs=[];
+ for(let i=0;i<QUIZ_N;i++)qs.push(bank.splice(Math.floor(R()*bank.length),1)[0](R));
+ for(let i=qs.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+ return qs;
+}
+function renderExam(){
+ submitted=false;sumCard.hidden=true;qList.innerHTML='';qSubmit.parentElement.hidden=false;
+ document.getElementById('exVer').textContent=examVer;
+ exam=genExam();
+ exam.forEach((it,qi)=>{
+  it.sel=-1;
+  const d=document.createElement('div');d.className='qcard qitem';
+  d.innerHTML=`<div class="qnum">שאלה ${qi+1} מתוך ${QUIZ_N}</div><div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>`;
+  d.querySelector('.qtext').textContent=it.q;
+  const box=d.querySelector('.opts');
+  it.opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
+   b.onclick=()=>{if(submitted)return;[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.sel=oi};
+   box.appendChild(b)});
+  it.card=d;qList.appendChild(d)});
+}
+qSubmit.onclick=()=>{
+ submitted=true;qSubmit.parentElement.hidden=true;
+ let score=0;
+ exam.forEach(it=>{
+  const box=it.card.querySelector('.opts');
+  [...box.children].forEach((b,i)=>{b.classList.remove('sel');if(it.opts[i].ok)b.classList.add('right');else if(i===it.sel)b.classList.add('wrong')});
+  const ok=it.sel>=0&&it.opts[it.sel].ok;if(ok)score++;
+  const fb=it.card.querySelector('.fb');fb.hidden=false;fb.className='fb sol';
+  fb.innerHTML=(ok?'✅ <b>נכון.</b> ':it.sel<0?'⚪ <b>לא נענתה.</b> ':'❌ <b>לא נכון.</b> ')+it.expl;
+ });
+ sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=score;
+ document.getElementById('sumFb').textContent=
+  score>=9?'מצוין! שליטה מלאה בחוק אוהם ⚡':
+  score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
+  score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
+ sumCard.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('sumNew').onclick=()=>{examVer++;examSeed=1+Math.floor(Math.random()*1e9);renderExam();scrollTo({top:0,behavior:'smooth'})};
+window.__ready=true;
+refresh();renderExam();
+{const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
+</script>
+</body>
+</html>
