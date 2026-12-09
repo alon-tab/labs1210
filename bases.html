@@ -63,9 +63,9 @@ table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent);min-width:0}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
-.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .read .v.hidden-val{color:var(--amber)}
 .shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
   padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
@@ -383,7 +383,7 @@ function refresh37(){
  S37.n=+n37S.value;n37Val.textContent=S37.n;
  outD37.textContent=S37.n;outB37.textContent=b2s(S37.n,8).replace(/(\d{4})(\d{4})/,'$1 $2');outH37.textContent='0x'+h16s(S37.n>>4)+h16s(S37.n&15);
  capA37.textContent='לחץ על ביט כדי להפוך אותו. הערך נקבע על ידי הביטים הדולקים';
- const ds=digits37();outN37.textContent=ds.map(d=>h16s(d)).join(' ');outS37.textContent=S37.n;
+ const ds=digits37();outN37.textContent=ds.map(d=>h16s(d)).join('');outS37.textContent=S37.n;
  capB37.textContent='כל ספרה כפול ערך המקום שלה, והסכום הוא הערך '+S37.n;
 }
 function draw37(){
