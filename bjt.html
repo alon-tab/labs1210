@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>טרנזיסטור | מעבדות 1210</title>
+<meta name="description" content="מעבדה וירטואלית לשיעור 34 — טרנזיסטור דו קוטבי: NPN ו-PNP, זרמים, קיטעון, פעיל ורוויה, קו עומס, מפסק ומגבר, ומבחן עצמי.">
+<style>
+:root{
+  --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
+  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.78);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --art:#28457e;--artop:.06;
+}
+html.dark{
+  --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
+  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.78);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --art:#7ea6f8;--artop:.075;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
+.bar .title .n{white-space:normal;line-height:1.25}
+.ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
+.ibtn:active{transform:scale(.93)}
+.tabs{display:flex;gap:6px;margin:14px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:700;
+  padding:10px 2px;cursor:pointer;transition:background .2s,color .2s}
+.tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.card p{margin:0 0 10px}
+.muted{color:var(--muted)}
+/* collapsible */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0;font-size:16.5px}
+details.card summary .chev{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .25s;font-size:13px}
+details.card[open] summary .chev{transform:rotate(180deg)}
+details.card .body{padding:0 16px 16px}
+.eq{direction:ltr;text-align:center;font-size:22px;font-weight:800;margin:10px 0;letter-spacing:1px}
+.eq small{font-size:13px;font-weight:400;color:var(--muted)}
+.tri{display:flex;justify-content:center;margin:12px 0}
+table.units{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sl{margin:16px 0 4px}
+.sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
+input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v.hidden-val{color:var(--amber)}
+.shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
+  padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
+.shortwarn.show{display:block}
+.shortwarn small{display:block;font-weight:400;color:var(--fg);margin-top:5px}
+.hiderow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hiderow button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;font:inherit;font-size:13.5px;
+  font-weight:700;padding:7px 14px;cursor:pointer}
+.hiderow button.on{background:color-mix(in srgb,var(--amber) 22%,transparent);border-color:var(--amber);color:var(--amber)}
+.guess{display:flex;gap:8px;align-items:center;margin-top:10px}
+.guess input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:17px;padding:10px 12px;direction:ltr;text-align:center}
+.guess button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.7}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.sol{background:var(--bg);border:1px solid var(--line);color:var(--fg);font-weight:400}
+.qitem{margin-bottom:14px}
+.qitem .qnum{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.opts button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+.inv-q{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.inv-q .q{font-weight:700;font-size:15.5px}
+.inv-q .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.inv-q .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+.inv-q .ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:14.5px}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.lvl button{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;
+  font-size:14px;padding:12px 4px;cursor:pointer}
+.lvl button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.lvl button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lvlnote{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.qcard{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px}
+.qtext{font-size:16.5px;font-weight:700;line-height:1.6;margin-bottom:14px;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:15.5px;
+  padding:12px 14px;cursor:pointer;text-align:right}
+.opts button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.numrow{display:flex;gap:8px;align-items:center}
+.numrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:18px;padding:11px 12px;direction:ltr;text-align:center}
+.numrow .unit{font-weight:700;color:var(--muted);flex:none}
+.qbtns{display:flex;gap:8px;margin-top:14px}
+.qbtns .primary{flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:15.5px;padding:12px;cursor:pointer}
+.qbtns .ghost{border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer}
+.score{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.score b{color:var(--ok)}
+[hidden]{display:none!important}
+svg text{user-select:none}
+/* math notation (offline, no CDN) */
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+.m .u{font-style:normal}
+.eqm{display:block;text-align:center;font-size:23px;margin:12px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;font-style:italic}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em;line-height:1.25}
+.frac>span:last-child{padding:0 .3em;line-height:1.25}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.sqrt{display:inline-flex;align-items:stretch;font-style:italic}
+.sqrt .rad{font-size:1.05em;align-self:flex-end}
+.sqrt .radc{border-top:1.6px solid currentColor;padding:0 .2em;margin-top:.1em}
+/* prominent back button */
+.backbtn{flex:none;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  border-radius:99px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:var(--shadow);transition:transform .1s}
+.backbtn:active{transform:scale(.94)}
+.backbtn .arw{font-size:17px;line-height:1}
+/* real data toggle */
+.realrow{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;margin:14px 0 4px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.realrow .tx b{font-size:14.5px}
+.realrow .tx div{font-size:12.5px;color:var(--muted);margin-top:1px}
+.switch{position:relative;flex:none;width:52px;height:30px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .knob{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.switch .knob:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked+.knob{background:var(--ok)}
+.switch input:checked+.knob:before{transform:translateX(-22px)}
+.batt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.batt button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer}
+.batt button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.batt button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+/* investigation steps */
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+.step .num{flex:none;width:36px;height:36px;border-radius:12px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.step:nth-child(3n+1) .num{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.step:nth-child(3n+2) .num{background:linear-gradient(135deg,#d97706,#b45309)}
+.step:nth-child(3n) .num{background:linear-gradient(135deg,#059669,#047857)}
+html.dark .step:nth-child(3n+1) .num{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+html.dark .step:nth-child(3n+2) .num{background:linear-gradient(135deg,#f59e0b,#d97706)}
+html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#059669)}
+.step .sbody{flex:1;min-width:0}
+.step .q{font-weight:800;font-size:15.5px;line-height:1.5}
+.step .goal{font-size:13.5px;color:var(--muted);margin-top:3px}
+.step .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.step .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:8px 15px;cursor:pointer}
+.step .btns button.do{border-color:var(--accent);color:var(--accent)}
+.step .ans{margin-top:10px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14.5px;line-height:1.65}
+/* cat mascot */
+.cat{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.cat.big{width:110px;height:110px}
+/* desktop layout */
+@media(min-width:920px){
+  .wrap{max-width:1060px}
+  .labgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .labgrid .card{margin-bottom:0}
+  .tabs{max-width:560px;margin:16px auto}
+  #tab-explain{max-width:760px;margin:0 auto}
+  #tab-investigate{max-width:760px;margin:0 auto}
+  #tab-practice{max-width:760px;margin:0 auto}
+  .eq{font-size:24px}
+}
+.altbtn{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 16px;cursor:pointer}
+.altbtn.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><a class="backbtn" href="index.html"><span class="arw">→</span> דף הבית</a><span class="n">שיעור 34 · טרנזיסטור</span></div>
+    <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="explain" class="on">הסבר</button>
+    <button data-tab="lab">פרמטרים</button>
+    <button data-tab="investigate">חקירה</button>
+    <button data-tab="practice">תרגול</button>
+  </div>
+
+  <!-- הסבר -->
+  <section id="tab-explain">
+    <details class="card" open>
+      <summary><h3>מבנה, NPN ו-PNP</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>טרנזיסטור דו קוטבי הוא רכיב עם שלושה דקים: <b>בסיס</b> (B), <b>קולט</b> (C) ו<b>פולט</b> (E). זרם קטן בבסיס שולט בזרם גדול בקולט.</p>
+        <p>יש שני סוגים: <b>NPN</b> ו-<b>PNP</b>. הם נבדלים בכיוון החץ על הפולט: ב-NPN החץ יוצא מהטרנזיסטור, וב-PNP הוא נכנס אליו. גם כיווני הזרמים והמתחים הפוכים בין שני הסוגים.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>זרמים ומתחים</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>הזרם בקולט גדול פי <span class="m">β</span> מזרם הבסיס: <span class="m">I_c = β ⋅ I_b</span>.</p>
+        <p>זרם הפולט הוא הסכום: <span class="m">I_e = I_c + I_b</span>. מתח בסיס-פולט בהולכה הוא <span class="m">V_BE ≈ 0.7 V</span>, והמתח בין הקולט לפולט הוא <span class="m">V_ce = V_cc − I_c ⋅ R_c</span>.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>מצבי עבודה: קיטעון, פעיל ורוויה</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p><b>קיטעון:</b> אין זרם בסיס, אין זרם בקולט, והטרנזיסטור כמפסק פתוח.</p>
+        <p><b>אזור פעיל:</b> <span class="m">I_c = β ⋅ I_b</span> ו-V_ce בין הערכים הקיצוניים. כאן הטרנזיסטור פועל כמגבר.</p>
+        <p><b>רוויה:</b> זרם הקולט מגיע למקסימום שהעומס מאפשר, <span class="m">I_sat ≈ (V_cc − 0.2) / R_c</span>. מתח V_ce נמוך (כ-0.2 וולט), והטרנזיסטור כמפסק סגור.</p>
+        <p><b>קו עומס</b> מראה את כל נקודות העבודה האפשריות בין קיטעון לרוויה.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>מפסק ומגבר</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>כמפסק: זרם בסיס אפס מכבה (קיטעון), וזרם בסיס גדול מספיק מדליק עד רוויה.</p>
+        <p>כמגבר: בוחרים נקודת עבודה באמצע האזור הפעיל, וכך שינוי קטן בזרם הבסיס גורם לשינוי גדול בזרם הקולט.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- פרמטרים (המעבדה) -->
+  <section id="tab-lab" hidden>
+    <div class="labgrid">
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>הטרנזיסטור</h3>
+          <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:nowrap">
+            <button class="altbtn on" id="ty1">NPN</button>
+            <button class="altbtn" id="ty2">PNP</button>
+          </div>
+          <canvas id="cvA34" width="640" height="360" style="width:100%;display:block"></canvas>
+          <div class="caption" id="capA34"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>זרם בסיס I_b</span><span class="val" id="ib34Val"></span></div>
+            <input type="range" id="ib34S" min="0" max="100" step="5" value="30"></div>
+          <div class="sl"><div class="row"><span>β</span><span class="val" id="b34Val"></span></div>
+            <input type="range" id="b34S" min="50" max="300" step="10" value="100"></div>
+          <div class="reads">
+            <div class="read"><div class="k">זרם קולט I_c</div><div class="v" id="outIc34"></div></div>
+            <div class="read"><div class="k">מתח V_ce</div><div class="v" id="outVce34"></div></div>
+            <div class="read"><div class="k">אזור</div><div class="v" id="outReg34"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>קו עומס ונקודת עבודה</h3>
+          <canvas id="cvB34" width="640" height="360" style="width:100%;display:block"></canvas>
+          <div class="caption" id="capB34"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>נגד קולט R_c</span><span class="val" id="rc34Val"></span></div>
+            <input type="range" id="rc34S" min="200" max="2000" step="100" value="1000"></div>
+          <div class="sl"><div class="row"><span>מתח V_cc</span><span class="val" id="vcc34Val"></span></div>
+            <input type="range" id="vcc34S" min="5" max="15" step="1" value="12"></div>
+          <div class="reads">
+            <div class="read"><div class="k">זרם רוויה</div><div class="v" id="outIs34"></div></div>
+            <div class="read"><div class="k">מצב עבודה</div><div class="v" id="outMd34"></div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>אופיין מעבר: I_c מול I_b</h3>
+          <canvas id="cvC34" width="640" height="300" style="width:100%;display:block"></canvas>
+          <div class="caption">בקו הישר I_c = β ⋅ I_b, ובהמשך הזרם נעצר ברוויה</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <img class="cat big" data-cat alt="חתול המעבדה" style="margin:0 auto">
+          <div class="muted" style="font-size:13px;margin-top:4px">המדריך של המעבדה. כשתענה נכון בתרגול, הוא יחכה לך בכרטיס הציון</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- חקירה -->
+  <section id="tab-investigate" hidden>
+    <div class="card"><h3>חקירה מודרכת</h3>
+      <p class="muted">שישה צעדים מסודרים. בכל צעד: הוראה, כפתור שמכין את המעבדה בשבילך, ותשובה להשוואה.</p></div>
+    <div id="invList"></div>
+  </section>
+
+  <!-- תרגול -->
+  <section id="tab-practice" hidden>
+    <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
+      <p class="muted">עשר שאלות אמריקאיות מסוגים שונים, כולן על טרנזיסטור: I_c = β⋅I_b, זרם הפולט, V_ce, זרם הרוויה, אזורי העבודה, NPN ו-PNP, מפסק ומגבר. אלה הנושאים שמוסברים בלשונית הסבר. סמן תשובה בכל שאלה, ובסוף לחץ «הגש»: תקבל את הציון, סימון של התשובה הנכונה וחישוב מלא. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים. גרסה מספר <b id="exVer">1</b>.</p></div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
+      <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
+      <div style="font-size:52px;font-weight:800;margin:2px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
+      <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
+      <div class="qbtns">
+        <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:10px">גלול מטה לראות את הסימונים והחישובים של כל שאלה</div>
+    </div>
+    <div id="qList"></div>
+    <div class="qbtns" style="margin-top:4px">
+      <button class="primary" id="qSubmit">הגש ✅</button>
+    </div>
+  </section>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+/*raf-throttle*/(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=function(cb){const w=function(ts){const lab=document.getElementById('tab-lab');if(document.hidden||(lab&&lab.hidden)){return raf(w)}if(cb.__t&&ts-cb.__t<30){return raf(w)}cb.__t=ts;cb(ts)};return raf(w)}})();
+
+(()=>{const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y,m){if(/[\u0590-\u05FF]/.test(t))return f.call(this,t,x,y,m);const d=this.direction;this.direction='ltr';f.call(this,t,x,y,m);this.direction=d}})(); /* latin/number-only canvas text: force LTR so '150 W' is not reversed in RTL pages */
+
+if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
+else document.querySelectorAll('img[data-cat]').forEach(i=>i.style.display='none');
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}if(window.__ready)drawGraph()}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+function showTab(name){
+ tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+ ['explain','lab','investigate','practice'].forEach(t=>{document.getElementById('tab-'+t).hidden=t!==name});
+ if(name==='lab')drawGraph();
+}
+tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- shared helpers ---------- */
+const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
+const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const B=s=>'\u2066'+s+'\u2069';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderINV(list){const invList=document.getElementById('invList');list.forEach((it,i)=>{
+ const d=document.createElement('div');d.className='step';
+ d.innerHTML=`<div class="num">${i+1}</div><div class="sbody">
+  <div class="q">${it.q}</div><div class="goal">${it.goal}</div>
+  <div class="btns"><button class="do" data-a="show">בצע במעבדה ←</button><button data-a="ans">הצג תשובה</button></div>
+  <div class="ans" hidden>${it.a}</div></div>`;
+ d.querySelector('[data-a=show]').onclick=()=>{it.apply();showTab('lab');scrollTo({top:0,behavior:'smooth'})};
+ d.querySelector('[data-a=ans]').onclick=e=>{const an=d.querySelector('.ans');an.hidden=!an.hidden;e.target.textContent=an.hidden?'הצג תשובה':'הסתר תשובה'};
+ invList.appendChild(d)})}
+/* ---------- voltcat drawing helpers (ported from yaakov3h.neocities.org/voltcat with Yaakov's approval) ---------- */
+const VCPI=Math.PI;
+function vctxt(c,s,x,y,o){o=o||{};s=String(s);const sz=Math.max(o.sz||12,12),wt=o.b?'bold ':'',fam='px Arial,sans-serif';c.fillStyle=o.col||cssv('--fg');c.textBaseline=o.bl||'middle';
+ if(!/_[A-Za-z0-9]|\^-?\d/.test(s)){c.font=wt+sz+fam;c.textAlign=o.al||'center';c.fillText(s,x,y);return}
+ const segs=[];s.replace(/_([A-Za-z0-9]+)|\^(-?\d+)|([^_^]+|[_^])/g,(m,a,b,t)=>{segs.push(a?{t:a,k:1}:b?{t:b,k:2}:{t:t,k:0})});
+ const f=k=>wt+(k?Math.round(sz*.7):sz)+fam;let w=0;segs.forEach(g=>{c.font=f(g.k);g.w=c.measureText(g.t).width;w+=g.w});
+ const al=o.al||'center';let cx=al==='center'?x-w/2:al==='right'||al==='end'?x-w:x;c.textAlign='left';
+ segs.forEach(g=>{c.font=f(g.k);c.fillText(g.t,cx,y+(g.k===1?sz*.28:g.k===2?-sz*.38:0));cx+=g.w})}
+function vcwire(c,pts,w){c.strokeStyle=cssv('--fg');c.lineWidth=w||2.5;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function vcflow(c,pts,n,speed,t,dir){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}
+ c.fillStyle=cssv('--amber');c.strokeStyle=cssv('--fg');c.lineWidth=1;
+ for(let k=0;k<n;k++){let u=((k/n)+(dir||1)*t*speed)%1;if(u<0)u+=1;let d=u*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}
+  const f=seg[i]?d/seg[i]:0,x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;c.beginPath();c.arc(x,y,3.4,0,7);c.fill();c.stroke()}}
+function vcres(c,x,y,w,h,label){c.fillStyle=cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2.5;c.beginPath();c.roundRect?c.roundRect(x,y,w,h,6):c.rect(x,y,w,h);c.fill();c.stroke();if(label)vctxt(c,label,x+w/2,y+h/2,{sz:11,b:1})}
+function vcbatt(c,x,y,h,label){c.fillStyle=cssv('--accent');c.beginPath();c.roundRect?c.roundRect(x-15,y,30,h,7):c.rect(x-15,y,30,h);c.fill();vctxt(c,'+',x,y+11,{col:'#fff',b:1,sz:14});vctxt(c,'−',x,y+h-10,{col:'#fff',b:1,sz:14});if(label)vctxt(c,label,x,y+h/2,{col:'#fff',b:1,sz:12})}
+function vcgraph(c,X,Y,W,H,series,o){c.save();c.strokeStyle=cssv('--muted');c.lineWidth=1.4;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y+H);c.lineTo(X+W,Y+H);c.stroke();
+ const sx=x=>X+(x-o.x0)/(o.x1-o.x0)*W,sy=y=>Y+H-(y-o.y0)/(o.y1-o.y0)*H;
+ c.globalAlpha=.18;c.beginPath();for(let i=1;i<4;i++){c.moveTo(X,Y+H*i/4);c.lineTo(X+W,Y+H*i/4)}c.stroke();c.globalAlpha=1;
+ series.forEach(s=>{c.strokeStyle=s.col||cssv('--accent');c.lineWidth=s.w||2.6;c.setLineDash(s.dash||[]);c.beginPath();let st=false;s.pts.forEach(p=>{const px=sx(p[0]),py=Math.max(Y-4,Math.min(Y+H+2,sy(p[1])));if(!st){c.moveTo(px,py);st=true}else c.lineTo(px,py)});c.stroke();c.setLineDash([])});
+ if(o.mark){c.fillStyle=cssv('--fg');c.beginPath();c.arc(sx(o.mark[0]),Math.max(Y,Math.min(Y+H,sy(o.mark[1]))),4.5,0,7);c.fill()}
+ if(o.xl)vctxt(c,o.xl,X+W,Y+H+16,{al:'right',sz:11});
+ if(o.yl)vctxt(c,o.yl,X+2,Y-5,{al:'left',sz:11});
+ c.restore()}
+const vcsx=(o,W,X)=>x=>X+(x-o.x0)/(o.x1-o.x0)*W;
+function vcarrow(c,x1,y1,x2,y2,w,color){c.strokeStyle=color||cssv('--fg');c.fillStyle=color||cssv('--fg');c.lineWidth=w||2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1),h=6+w;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45));c.lineTo(x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45));c.closePath();c.fill()}
+function vcbulb(c,x,y,glow,r){r=r||18;if(glow>0){const g=c.createRadialGradient(x,y,2,x,y,r*2.2);g.addColorStop(0,'rgba(255,230,80,'+Math.min(.9,glow)+')');g.addColorStop(1,'rgba(255,230,80,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.2,0,7);c.fill()}
+ c.fillStyle=glow>0.05?'rgba(255,240,150,'+(.35+.6*Math.min(1,glow))+')':cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+ c.beginPath();c.moveTo(x-6,y+r*.6);c.lineTo(x-4,y-2);c.lineTo(x,y+4);c.lineTo(x+4,y-2);c.lineTo(x+6,y+r*.6);c.stroke();
+ c.fillStyle=cssv('--fg');c.fillRect(x-6,y+r,12,7)}
+const loopPts=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+const VCK=640/360;
+
+/* ---------- lab 34: BJT (voltcat bjt port + transfer characteristic) ---------- */
+const S34={m:0,Ib:30,b:100,Rc:1000,Vcc:12,tt:0};
+const n34=v=>String(+v.toPrecision(3));
+function refresh(){refresh34()}
+function drawGraph(){}
+let last34=0;
+function loop34(ts){const dt=last34?Math.min(0.1,(ts-last34)/1000):0;last34=ts;S34.tt+=dt;draw34();requestAnimationFrame(loop34)}
+
+function bjt34(){const Ib=S34.Ib*1e-6,Isat=(S34.Vcc-.2)/S34.Rc,Ic0=S34.b*Ib,sat=Ic0>=Isat&&S34.Ib>0,cut=S34.Ib<1,Ic=cut?0:sat?Isat:Ic0,Vce=sat?0.2:S34.Vcc-Ic*S34.Rc;return{Ib,Isat,Ic,Vce,sat,cut,Ie:Ic+Ib,reg:cut?'קיטעון':sat?'רוויה':'פעיל'}}
+function refresh34(){
+ S34.Ib=+ib34S.value;S34.b=+b34S.value;S34.Rc=+rc34S.value;S34.Vcc=+vcc34S.value;
+ ib34Val.textContent=S34.Ib+' \u00b5A';b34Val.textContent=S34.b;rc34Val.textContent=S34.Rc+' \u03a9';vcc34Val.textContent=S34.Vcc+' V';
+ const r=bjt34();
+ outIc34.textContent=n34(r.Ic*1000)+' mA';outVce34.textContent=n34(r.Vce)+' V';outReg34.textContent=r.reg;
+ outIs34.textContent=n34(r.Isat*1000)+' mA';outMd34.textContent=r.cut?'כמפסק פתוח':r.sat?'כמפסק סגור':'מגבר';
+ capA34.textContent=r.cut?'אין זרם בסיס: הטרנזיסטור בקיטעון ואין זרם בקולט':r.sat?'הזרם הגיע למקסימום שהנגד מאפשר: הטרנזיסטור ברוויה':'באזור הפעיל I_c = \u03b2 \u22c5 I_b, והטרנזיסטור מגבר';
+ capB34.textContent='הנקודה האדומה היא נקודת העבודה על קו העומס, לפי I_b ו-\u03b2 שנבחרו למעלה';
+}
+function draw34(){
+ const ink=cssv('--fg'),deep=cssv('--accent2'),line=cssv('--line'),RED='#d9604a',r=bjt34();
+ let cv=document.getElementById('cvA34'),c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ const npn=S34.m===0,cx=190,cy=100;
+ c.strokeStyle=line;c.lineWidth=1.5;c.fillStyle=cssv('--card');c.beginPath();c.arc(cx,cy,52,0,7);c.fill();c.stroke();
+ vcwire(c,[[60,cy],[cx-18,cy]]);vcwire(c,[[cx-18,cy-30],[cx-18,cy+30]],4);
+ vcwire(c,[[cx-18,cy-14],[cx+18,cy-38],[cx+18,cy-80]]);vcwire(c,[[cx-18,cy+14],[cx+18,cy+38],[cx+18,cy+80]]);
+ const ax=cx+6,ay=cy+26;
+ c.fillStyle=ink;c.beginPath();
+ if(npn){c.moveTo(cx+18,cy+38);c.lineTo(cx+4,cy+34);c.lineTo(cx+14,cy+22)}else{c.moveTo(cx-10,cy+20);c.lineTo(cx+4,cy+22);c.lineTo(cx-2,cy+34)}
+ c.closePath();c.fill();
+ vctxt(c,'B',46,cy,{sz:13,b:1});vctxt(c,'C',cx+36,cy-84,{sz:13,b:1});vctxt(c,'E',cx+36,cy+84,{sz:13,b:1});
+ vctxt(c,'I_b = '+S34.Ib+' \u00b5A',110,cy-16,{sz:12});vctxt(c,'I_c = '+n34(r.Ic*1000)+' mA',cx+96,cy-58,{sz:12});vctxt(c,'I_e = '+n34(r.Ie*1000)+' mA',cx+96,cy+60,{sz:12});
+ vctxt(c,(npn?'NPN':'PNP')+'  \u2022  '+r.reg,100,10,{b:1,sz:14,col:r.sat||r.cut?RED:deep});
+ vctxt(c,'I_e = I_c + I_b',110,cy+40,{sz:12,col:deep});
+ c.restore();
+ cv=document.getElementById('cvB34');c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ const x0=50,y0=176,w=270,h=130,Y=i=>y0-i/(S34.Vcc/S34.Rc)*h,X=v=>x0+v/S34.Vcc*w;
+ c.fillStyle='rgba(217,96,74,.12)';c.fillRect(x0,y0-h,X(.2)-x0,h);c.fillRect(x0,y0-6,w,6);
+ c.strokeStyle=line;c.lineWidth=1.2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+w,y0);c.moveTo(x0,y0+6);c.lineTo(x0,y0-h-6);c.stroke();
+ c.strokeStyle=deep;c.lineWidth=2.6;c.beginPath();c.moveTo(x0,Y(S34.Vcc/S34.Rc));c.lineTo(X(S34.Vcc),y0);c.stroke();
+ c.fillStyle=r.sat||r.cut?RED:deep;c.beginPath();c.arc(X(r.Vce),Y(r.Ic),7,0,7);c.fill();c.strokeStyle=ink;c.lineWidth=1.5;c.stroke();
+ vctxt(c,'I_c',x0+14,y0-h-10,{sz:12});vctxt(c,'V_ce',x0+w-6,y0+16,{sz:12});
+ vctxt(c,'רוויה',x0+36,y0-h+14,{sz:12,col:RED});vctxt(c,'קיטעון',x0+w-34,y0-16,{sz:12,col:RED});vctxt(c,'קו עומס',x0+w*.62,y0-h*.62,{sz:12,col:deep});
+ c.restore();
+ cv=document.getElementById('cvC34');c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ const xa=50,ya=140,wa=270,ha=100,ymax=Math.max(r.Isat,S34.b*100e-6)*1.1,XA=i=>xa+i/100*wa,YA=I=>ya-I/ymax*ha;
+ c.strokeStyle=line;c.lineWidth=1.2;c.beginPath();c.moveTo(xa,ya);c.lineTo(xa+wa,ya);c.moveTo(xa,ya+6);c.lineTo(xa,ya-ha-6);c.stroke();
+ c.strokeStyle=deep;c.lineWidth=2.8;c.lineJoin='round';c.beginPath();for(let i=0;i<=100;i+=2){const I=Math.min(S34.b*i*1e-6,r.Isat);i?c.lineTo(XA(i),YA(I)):c.moveTo(XA(i),YA(I))}c.stroke();
+ c.fillStyle=RED;c.beginPath();c.arc(XA(S34.Ib),YA(r.Ic),6,0,7);c.fill();
+ vctxt(c,'I_c',xa+14,ya-ha-10,{sz:12});vctxt(c,'I_b',xa+wa-6,ya+16,{sz:12});
+ c.restore();
+}
+[ib34S,b34S,rc34S,vcc34S].forEach(e=>e.oninput=refresh34);
+ty1.onclick=()=>{S34.m=0;ty1.classList.add('on');ty2.classList.remove('on');refresh34()};
+ty2.onclick=()=>{S34.m=1;ty2.classList.add('on');ty1.classList.remove('on');refresh34()};
+const INV34=[
+ {q:'זרם הקולט',goal:'קבע I_b = 30 µA ו-β = 100. חשב <span class="m">I_c = β⋅I_b</span> ובדוק מול הקריאה.',a:'<span class="m">I_c = 100 ⋅ 30 µA = 3 mA</span>',apply:()=>{ib34S.value=30;b34S.value=100;rc34S.value=1000;vcc34S.value=12;refresh34()}},
+ {q:'קיטעון',goal:'הורד את I_b לאפס. מה קורה לזרם הקולט ולמצב הטרנזיסטור?',a:'אין זרם בסיס, ולכן אין זרם בקולט: הטרנזיסטור בקיטעון, כמפסק פתוח',apply:()=>{ib34S.value=0;refresh34()}},
+ {q:'רוויה',goal:'הגדל את I_b עד שהזרם נעצר. מה קובע את הזרם המרבי?',a:'הנגד והמתח: <span class="m">I_sat ≈ (V_cc − 0.2)/R_c</span>. כאן כ-11.8 mA, והטרנזיסטור כמפסק סגור',apply:()=>{ib34S.value=100;b34S.value=150;rc34S.value=1000;vcc34S.value=12;refresh34()}},
+ {q:'מגבר',goal:'קבע I_b = 40 µA עם β = 100 ו-R_c = 1000 Ω. היכן נמצאת נקודת העבודה על קו העומס, ומה V_ce?',a:'<span class="m">I_c = 4 mA</span> ו-<span class="m">V_ce = 12 − 4 = 8 V</span>: נקודה באמצע האזור הפעיל, מתאימה למגבר',apply:()=>{ib34S.value=40;b34S.value=100;rc34S.value=1000;vcc34S.value=12;refresh34()}},
+ {q:'NPN ו-PNP',goal:'עבור בין NPN ל-PNP. מה משתנה בסמל?',a:'כיוון החץ על הפולט: ב-NPN הוא יוצא, וב-PNP הוא נכנס',apply:()=>{ty2.click()}}
+];
+renderINV(INV34);
+refresh34();
+requestAnimationFrame(loop34);
+
+/* ---------- practice: seeded exam generator, catmath style ---------- */
+const QUIZ_N=10;
+const qList=document.getElementById('qList'),sumCard=document.getElementById('sumCard'),qSubmit=document.getElementById('qSubmit');
+function m32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const xr=(R,a,b)=>a+Math.floor(R()*(b-a+1));
+const rpick=(R,arr)=>arr[Math.floor(R()*arr.length)];
+function nOpts(R,ans,unit,cands){
+ const seen=new Set([fmt(ans)]);const wrongs=[];
+ const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4,ans+1,ans-1];
+ for(const w of pool){if(wrongs.length>=3)break;if(!isFinite(w)||w<=0)continue;const s=fmt(w);
+  if(!seen.has(s)){seen.add(s);wrongs.push(s+' '+unit)}}
+ const out=[{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+const shuf30=(R,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L10=x=>Math.log10(x);
+const sOpts=(R,ans,unit,cands)=>{const seen=new Set([fmt(ans)]);const w=[];for(const x of [...cands,-ans,ans*2,ans/2,ans+1,ans-1,ans*10]){if(w.length>=3)break;if(!isFinite(x))continue;const s=fmt(x);if(!seen.has(s)){seen.add(s);w.push(s+(unit?' '+unit:''))}}
+ return shuf30(R,[{t:fmt(ans)+(unit?' '+unit:''),ok:true},...w.map(t=>({t,ok:false}))])};
+const BANK=[
+ R=>{const b=rpick(R,[50,100,150,200]),Ib=rpick(R,[20,40,50,100]),Ic=b*Ib/1000;
+  return{tag:'bIc',q:`לטרנזיסטור β = ${B(fmt(b))} וזרם בסיס ${B(fmt(Ib)+' µA')}.\nמה זרם הקולט, במילי-אמפר?`,
+   opts:sOpts(R,Ic,'mA',[Ib/b,b+Ib/1000,Ic*10]),
+   expl:`<span class="m">I_c = β ⋅ I_b = ${fmt(b)} ⋅ ${fmt(Ib)} µA = ${fmt(Ic)} mA</span>`}},
+ R=>{const Ic=rpick(R,[2,5,10]),b=rpick(R,[100,200]),Ib=Ic/b*1000;
+  return{tag:'bIb',q:`רוצים זרם קולט ${B(fmt(Ic)+' mA')} בטרנזיסטור עם β = ${B(fmt(b))}.\nאיזה זרם בסיס נדרש, במיקרו-אמפר?`,
+   opts:sOpts(R,Ib,'µA',[Ic*b,Ib/10,Ib*10]),
+   expl:`<span class="m">I_b = ${FR('I_c','β')} = ${FR(fmt(Ic)+' mA',fmt(b))} = ${fmt(Ib)} µA</span>`}},
+ R=>{const Ib=rpick(R,[20,50,100]),b=rpick(R,[100,150,200]),Ic=b*Ib/1000,Ie=Ic+Ib/1000;
+  return{tag:'bIe',q:`בטרנזיסטור זרם הבסיס ${B(fmt(Ib)+' µA')} וזרם הקולט ${B(fmt(Ic)+' mA')}.\nמה זרם הפולט, במילי-אמפר?`,
+   opts:sOpts(R,Ie,'mA',[Ic,Ic-Ib/1000,Ic*b]),
+   expl:`<span class="m">I_e = I_c + I_b = ${fmt(Ic)} mA + ${fmt(Ib/1000)} mA = ${fmt(Ie)} mA</span>`}},
+ R=>{const Ib=rpick(R,[20,40,50,100]),b=rpick(R,[50,100,200]),Ic=b*Ib/1000;
+  return{tag:'bBeta',q:`בטרנזיסטור זרם הבסיס ${B(fmt(Ib)+' µA')} וזרם הקולט ${B(fmt(Ic)+' mA')}.\nמה β?`,
+   opts:sOpts(R,b,'',[b/10,b*10,b+Ib]),
+   expl:`<span class="m">β = ${FR('I_c','I_b')} = ${FR(fmt(Ic)+' mA',fmt(Ib)+' µA')} = ${fmt(b)}</span>`}},
+ R=>{const Vcc=rpick(R,[9,12,15]),Rc=rpick(R,[1,2,3]),Ic=rpick(R,[1,2,3]),Vce=Vcc-Ic*Rc;
+  return{tag:'bVce',q:`טרנזיסטור באזור הפעיל. V_cc = ${B(fmt(Vcc)+' V')}, R_c = ${B(fmt(Rc)+' kΩ')} וזרם הקולט ${B(fmt(Ic)+' mA')}.\nמה V_ce?`,
+   opts:sOpts(R,Vce,'V',[Ic*Rc,Vcc,Vcc+Ic*Rc]),
+   expl:`<span class="m">V_ce = V_cc − I_c ⋅ R_c = ${fmt(Vcc)} − ${fmt(Ic)}⋅${fmt(Rc)} = ${fmt(Vce)} V</span>`}},
+ R=>{const Vcc=rpick(R,[5,9,12,15]),Rc=rpick(R,[1,2,4]),Is=(Vcc-0.2)/Rc;
+  return{tag:'bIsat',q:`בטרנזיסטור V_cc = ${B(fmt(Vcc)+' V')} ו-R_c = ${B(fmt(Rc)+' kΩ')}. ברוויה V_ce ≈ 0.2 V.\nמה זרם הקולט המרבי, במילי-אמפר?`,
+   opts:sOpts(R,Is,'mA',[Vcc/Rc,(Vcc+0.2)/Rc,Is*10]),
+   expl:`<span class="m">I_sat = ${FR('V_cc − 0.2','R_c')} = ${FR(fmt(Vcc)+' − 0.2',fmt(Rc)+' kΩ')} = ${fmt(Is)} mA</span>`}},
+ R=>{const Ic=rpick(R,[1,2,3,4]),Rc=rpick(R,[1,2,3]),v=Ic*Rc;
+  return{tag:'bVR',q:`זרם הקולט הוא ${B(fmt(Ic)+' mA')} ונגד הקולט ${B(fmt(Rc)+' kΩ')}.\nמה המתח על נגד הקולט?`,
+   opts:sOpts(R,v,'V',[Ic/Rc,Ic+Rc,v*10]),
+   expl:`<span class="m">V = I_c ⋅ R_c = ${fmt(Ic)} mA ⋅ ${fmt(Rc)} kΩ = ${fmt(v)} V</span>`}},
+ R=>{const b=rpick(R,[50,100,200]),Ib=rpick(R,[20,50,100,200]),Vcc=rpick(R,[9,12]),Rc=rpick(R,[1,2]),Ic0=b*Ib/1000,Is=(Vcc-0.2)/Rc,sat=Ic0>=Is;
+  const opts=shuf30(R,[{t:'ברוויה',ok:sat},{t:'באזור הפעיל',ok:!sat},{t:'בקיטעון',ok:false},{t:'במצב ללא זרם בקולט',ok:false}]);
+  return{tag:'bState',q:`בטרנזיסטור β = ${B(fmt(b))}, זרם בסיס ${B(fmt(Ib)+' µA')}, V_cc = ${B(fmt(Vcc)+' V')} ו-R_c = ${B(fmt(Rc)+' kΩ')}.\nבאיזה אזור הוא עובד?`,opts,
+   expl:`<span class="m">β⋅I_b = ${fmt(Ic0)} mA</span> לעומת הזרם המרבי <span class="m">(V_cc − 0.2)/R_c = ${fmt(Is)} mA</span>. ${sat?'הזרם הרצוי גדול מהמרבי, ולכן הטרנזיסטור ברוויה':'הזרם הרצוי קטן מהמרבי, ולכן הטרנזיסטור באזור הפעיל'}`}},
+ R=>{const opts=shuf30(R,[{t:'קיטעון: אין זרם בקולט',ok:true},{t:'רוויה',ok:false},{t:'אזור פעיל עם הגבר גבוה',ok:false},{t:'זרם הקולט מקסימלי',ok:false}]);
+  return{tag:'bCut',q:'מה מצב הטרנזיסטור כשזרם הבסיס שווה לאפס?',opts,
+   expl:'בלי זרם בסיס אין זרם בקולט. זה קיטעון, והטרנזיסטור כמפסק פתוח'}},
+ R=>{const opts=shuf30(R,[{t:'במתח V_ce נמוך (כ-0.2 V), כמפסק סגור',ok:true},{t:'כשאין זרם בבסיס',ok:false},{t:'כשהוא מגבר באמצע האזור הפעיל',ok:false},{t:'כש-V_ce שווה ל-V_cc',ok:false}]);
+  return{tag:'bSat',q:'איך מתאפיינת רוויה בטרנזיסטור?',opts,
+   expl:'ברוויה זרם הקולט מקסימלי ו-V_ce נמוך מאוד, כמו מפסק סגור'}},
+ R=>{const opts=shuf30(R,[{t:'כיוון החץ על הפולט',ok:true},{t:'מספר הדקים',ok:false},{t:'אין הבדל בסמל',ok:false},{t:'הצבע של הסמל',ok:false}]);
+  return{tag:'bType',q:'במה נבדל סמל NPN מסמל PNP?',opts,
+   expl:'ב-NPN החץ בפולט יוצא מהטרנזיסטור, וב-PNP הוא נכנס אליו'}},
+ R=>{const opts=shuf30(R,[{t:'נקודה באמצע האזור הפעיל על קו העומס',ok:true},{t:'נקודת הקיטעון',ok:false},{t:'נקודת הרוויה',ok:false},{t:'נקודה מחוץ לקו העומס',ok:false}]);
+  return{tag:'bAmp',q:'איפה בוחרים נקודת עבודה למגבר?',opts,
+   expl:'כדי שהאות לא ייחתך, בוחרים נקודה באמצע האזור הפעיל על קו העומס'}},
+ R=>{const opts=shuf30(R,[{t:'זרם קטן בבסיס שולט בזרם גדול בקולט',ok:true},{t:'מתח הקולט שולט בזרם הבסיס',ok:false},{t:'זרם הקולט קטן מזרם הבסיס',ok:false},{t:'הבסיס והקולט אותו דבר',ok:false}]);
+  return{tag:'bPrin',q:'מה העיקרון של הטרנזיסטור?',opts,
+   expl:'<span class="m">I_c = β ⋅ I_b</span>: זרם בסיס קטן שולט בזרם קולט גדול'}},
+];
+
+let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
+function genExam(){
+ const R=m32(examSeed);
+ const bank=BANK.slice();
+ const qs=[];
+ for(let i=0;i<QUIZ_N;i++)qs.push(bank.splice(Math.floor(R()*bank.length),1)[0](R));
+ for(let i=qs.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+ return qs;
+}
+function renderExam(){
+ submitted=false;sumCard.hidden=true;qList.innerHTML='';qSubmit.parentElement.hidden=false;
+ document.getElementById('exVer').textContent=examVer;
+ exam=genExam();
+ exam.forEach((it,qi)=>{
+  it.sel=-1;
+  const d=document.createElement('div');d.className='qcard qitem';
+  d.innerHTML=`<div class="qnum">שאלה ${qi+1} מתוך ${QUIZ_N}</div><div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>`;
+  d.querySelector('.qtext').textContent=it.q;
+  const box=d.querySelector('.opts');
+  it.opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
+   b.onclick=()=>{if(submitted)return;[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.sel=oi};
+   box.appendChild(b)});
+  it.card=d;qList.appendChild(d)});
+}
+qSubmit.onclick=()=>{
+ submitted=true;qSubmit.parentElement.hidden=true;
+ let score=0;
+ exam.forEach(it=>{
+  const box=it.card.querySelector('.opts');
+  [...box.children].forEach((b,i)=>{b.classList.remove('sel');if(it.opts[i].ok)b.classList.add('right');else if(i===it.sel)b.classList.add('wrong')});
+  const ok=it.sel>=0&&it.opts[it.sel].ok;if(ok)score++;
+  const fb=it.card.querySelector('.fb');fb.hidden=false;fb.className='fb sol';
+  fb.innerHTML=(ok?'✅ <b>נכון.</b> ':it.sel<0?'⚪ <b>לא נענתה.</b> ':'❌ <b>לא נכון.</b> ')+it.expl;
+ });
+ sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=score;
+ document.getElementById('sumFb').textContent=
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
+  score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
+  score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
+ sumCard.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('sumNew').onclick=()=>{examVer++;examSeed=1+Math.floor(Math.random()*1e9);renderExam();scrollTo({top:0,behavior:'smooth'})};
+window.__ready=true;
+refresh();renderExam();
+{const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
+</script>
+</body>
+</html>
