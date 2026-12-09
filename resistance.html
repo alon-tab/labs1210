@@ -359,7 +359,7 @@ function fmtR9(R){
  if(R>=1000)return fmt(R/1000)+'⋅10³ Ω';
  return fmt(R)+' Ω';
 }
-function refresh9(){
+function refresh(){
  S9.L=+lS.value;S9.A=+aS.value;
  const m=MATS[S9.m];
  mVal.textContent=m.n;
@@ -371,7 +371,7 @@ function refresh9(){
  [...matBtns.children].forEach((b,i)=>b.classList.toggle('on',i===S9.m));
  drawCond(performance.now());drawGraph();
 }
-MATS.forEach((m,i)=>{const b=document.createElement('button');b.className='altbtn'+(i===0?' on':'');b.textContent=m.n;b.onclick=()=>{S9.m=i;refresh9()};matBtns.appendChild(b)});
+MATS.forEach((m,i)=>{const b=document.createElement('button');b.className='altbtn'+(i===0?' on':'');b.textContent=m.n;b.onclick=()=>{S9.m=i;refresh()};matBtns.appendChild(b)});
 const dots9=[];for(let i=0;i<18;i++)dots9.push({x:Math.random(),y:Math.random()});
 function drawCond(ts){
  const cv=document.getElementById('cond');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
@@ -429,30 +429,30 @@ function drawGraph(){
  const mx=padL+(S9.L-0.5)/9.5*pw,my=padT+ph-R/rmax*ph;
  c.fillStyle=amb;c.beginPath();c.arc(mx,my,8,0,7);c.fill();c.strokeStyle=ink;c.lineWidth=2;c.stroke();
 }
-lS.oninput=refresh9;aS.oninput=refresh9;
+lS.oninput=refresh;aS.oninput=refresh;
 document.getElementById('themeBtn').addEventListener('click',()=>setTimeout(()=>{drawGraph()},60));
 const INV9=[
  {q:'אורך כפול: מה קורה ל-R?',goal:'קבע נחושת, L = 1 m, A = 1 mm². רשום את R. הגדל ל-L = 2 m ובדוק',
   a:'ההתנגדות הוכפלה: מ-<span class="m">0.017 Ω</span> ל-<span class="m">0.034 Ω</span>. R ביחס ישר לאורך',
-  apply:()=>{S9.m=0;lS.value=1;aS.value=1;refresh9()}},
+  apply:()=>{S9.m=0;lS.value=1;aS.value=1;refresh()}},
  {q:'שטח חתך כפול: מה קורה ל-R?',goal:'קבע נחושת, L = 2 m. החלף בין A = 1 ל-A = 2 mm² ובדוק את R',
   a:'ההתנגדות ירדה לחצי: מ-<span class="m">0.034 Ω</span> ל-<span class="m">0.017 Ω</span>. R ביחס הפוך לשטח החתך',
-  apply:()=>{S9.m=0;lS.value=2;aS.value=1;refresh9()}},
+  apply:()=>{S9.m=0;lS.value=2;aS.value=1;refresh()}},
  {q:'נחושת מול ניקרום',goal:'קבע L = 2 m, A = 1 mm². החלף בין נחושת לניקרום וחשב פי כמה גדלה R',
   a:'ניקרום: <span class="m">R = 2.2 Ω</span> מול נחושת <span class="m">0.034 Ω</span> — פי 65 בערך, כי ρ של ניקרום גדול פי 65 מזו של נחושת',
-  apply:()=>{S9.m=0;lS.value=2;aS.value=1;refresh9()}},
+  apply:()=>{S9.m=0;lS.value=2;aS.value=1;refresh()}},
  {q:'מה קורה עם זכוכית?',goal:'החלף את החומר לזכוכית ושים לב לאלקטרונים ולקריאת R',
   a:'הזכוכית <b>מבודדת</b>: ההתנגדות אדירה והאלקטרונים כמעט לא זזים. לכן זכוכית וגומי משמשים לבידוד חוטים',
-  apply:()=>{S9.m=0;lS.value=2;aS.value=1;refresh9()}},
+  apply:()=>{S9.m=0;lS.value=2;aS.value=1;refresh()}},
  {q:'אתגר: איזה אורך ניקרום ייתן 5.5 Ω?',goal:'קבע ניקרום, A = 1 mm². חשב קודם, ואז מצא בסליידר ובדוק בגרף',
   a:'<span class="m">L = <span class="frac"><span>R ⋅ A</span><span>ρ</span></span> = <span class="frac"><span>5.5 ⋅ 10⁻⁶</span><span>1.1⋅10⁻⁶</span></span> = 5 m</span>',
-  apply:()=>{S9.m=2;lS.value=5;aS.value=1;refresh9()}},
+  apply:()=>{S9.m=2;lS.value=5;aS.value=1;refresh()}},
  {q:'קריאת גרף: R ב-L = 7 m',goal:'קבע ניקרום, A = 1 mm². קרא מהגרף את R ב-L = 7 m ואמת בסליידר',
   a:'<span class="m">R = 1.1 ⋅ 7 = 7.7 Ω</span> — הקו ישר דרך הראשית, כי R ביחס ישר ל-L',
-  apply:()=>{S9.m=2;lS.value=1;aS.value=1;refresh9()}}
+  apply:()=>{S9.m=2;lS.value=1;aS.value=1;refresh()}}
 ];
 renderINV(INV9);
-refresh9();
+refresh();
 requestAnimationFrame(loop9);
 
 /* ---------- practice: seeded exam generator, catmath style ---------- */
@@ -564,7 +564,7 @@ qSubmit.onclick=()=>{
  sumCard.hidden=false;
  document.getElementById('sumScore').textContent=score;
  document.getElementById('sumFb').textContent=
-  score>=9?'מצוין! שליטה מלאה בחוק אוהם ⚡':
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
   score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
   score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
   'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
