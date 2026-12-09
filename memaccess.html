@@ -63,9 +63,9 @@ table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent);min-width:0}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
-.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .read .v.hidden-val{color:var(--amber)}
 .shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
   padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
@@ -390,7 +390,7 @@ function refresh58(){
  const r=calc58(),v=S58.m?S58.d:MEM58[S58.a];
  outA58.textContent='0x'+hex58(r.a)+' = '+bin58(r.a,4);
  outR58.textContent=(r.m?'נכתב ':'נקרא ')+v+' = 0x'+hex58(v);
- outC58.textContent='16 \u00b7 8 = 128 bit';
+ outC58.textContent='128 bit';
  outSz58.textContent=r.sz;outTp58.textContent=r.top==null?'ריקה':r.top;outSt58.textContent=r.err?'שגיאת POP':'תקין';
  capA58.textContent=r.m?'בכתיבה הנתון נכנס לתא שבכתובת':'בקריאה מקבלים את הנתון שבתא';
  capB58.textContent=r.err?'POP ממחסנית ריקה: שגיאה':'האחרון שנכנס הוא הראשון שיוצא';
@@ -423,7 +423,6 @@ function draw58(){
  vctxt(c,'PUSH \u00d7 '+S58.u+'   POP \u00d7 '+S58.o,268,60,{sz:12,b:1,col:deep});
  vctxt(c,'LIFO',268,90,{sz:12,col:ink});
  if(r.err)vctxt(c,'POP מריקה: שגיאה',268,120,{b:1,sz:12,col:red});
- vctxt(c,'גודל: '+r.sz+(r.top!=null?'   ראש: '+r.top:''),268,150,{sz:11,col:ink});
  c.restore();
 }
 [m58S,a58S,d58S,u58S,o58S].forEach(e=>e.oninput=refresh58);
