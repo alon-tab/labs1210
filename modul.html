@@ -63,9 +63,9 @@ table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent);min-width:0}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
-.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .read .v.hidden-val{color:var(--amber)}
 .shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
   padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
@@ -383,8 +383,8 @@ function refresh60(){
  ty60Val.textContent=S60.ty?'FM':'AM';m60Val.textContent=Math.round(S60.m*100)+' %';fm60Val.textContent=S60.fm+' kHz';n60Val.textContent=Math.round(S60.n*100)+' %';
  const r=calc60();
  outT60.textContent=S60.ty?'FM':'AM';outB60.textContent=n60(r.bw*1000)+' Hz';outM60.textContent=Math.round(S60.m*100)+' %';
- outC60.textContent=S60.ty?'התדר':'הגובה (משרעת)';
- outR60.textContent=S60.ty?'נמוכה: המידע בתדר':'גבוהה: הרעש פוגע בגובה';
+ outC60.textContent=S60.ty?'התדר':'הגובה';
+ outR60.textContent=S60.ty?'נמוכה':'גבוהה';
  capA60.textContent=S60.ty?'FM: התדר משתנה, הגובה קבוע':'AM: הגובה משתנה לפי המידע';
  capB60.textContent=S60.n>0?(S60.ty?'עם רעש: ב-FM המידע נשאר שלם':'עם רעש: ב-AM הגובה מתעוות'):'הוסיפו רעש וראו את ההבדל';
 }
