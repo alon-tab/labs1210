@@ -356,11 +356,9 @@ const S12={v:47,p:4,u:0};
 function sup12(n){return String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]||d).join('')}
 function sci12(e){return e===0?'1':'10'+(e<0?'⁻':'')+sup12(Math.abs(e))}
 function fmtVal12(val){
- if(val>=1e6)return fmt(val/1e6,2)+'⋅10⁶';
- if(val>=1000)return fmt(val,0);
- if(val>=0.01)return fmt(val,2);
+ if(val>=0.01&&val<1e6)return fmt(val,3);
  const e=Math.floor(Math.log10(val)),m=val/Math.pow(10,e);
- return fmt(m,1)+'⋅'+sci12(e);
+ return fmt(m,2)+'⋅'+sci12(e);
 }
 function refresh(){
  S12.v=+vS.value;
