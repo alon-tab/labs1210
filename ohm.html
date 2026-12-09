@@ -379,7 +379,7 @@ const fmtI=i=>i>=1?fmt(i)+' A':fmt(i*1000,0)+' mA';
 const fmtR=r=>r>=1000?fmt(r/1000)+' kΩ':fmt(r,0)+' Ω';
 const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
 const rEff=()=>RINT;
-const rVal=()=>S.real?S.Ract:S.R;
+const rVal=()=>S.real?S.Ract:S.Rn;
 const cur=()=>S.V/(rVal()+rEff());
 function rollTol(){S.Ract=S.Rn===0?0:+(S.Rn*(1+(Math.random()*0.1-0.05))).toFixed(1)}
 
