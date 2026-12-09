@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>האות הספרתי | מעבדות 1210</title>
+<meta name="description" content="מעבדה וירטואלית לשיעור 40 — האות הספרתי: מדרגה, זמני עלייה, DUTY CYCLE, היסט, רוחב פס, טריגר והשוואה לתקבילי, ומבחן עצמי.">
+<style>
+:root{
+  --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
+  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.78);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --art:#28457e;--artop:.06;
+}
+html.dark{
+  --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
+  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.78);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --art:#7ea6f8;--artop:.075;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
+.bar .title .n{white-space:normal;line-height:1.25}
+.ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
+.ibtn:active{transform:scale(.93)}
+.tabs{display:flex;gap:6px;margin:14px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:700;
+  padding:10px 2px;cursor:pointer;transition:background .2s,color .2s}
+.tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.card p{margin:0 0 10px}
+.muted{color:var(--muted)}
+/* collapsible */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0;font-size:16.5px}
+details.card summary .chev{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .25s;font-size:13px}
+details.card[open] summary .chev{transform:rotate(180deg)}
+details.card .body{padding:0 16px 16px}
+.eq{direction:ltr;text-align:center;font-size:22px;font-weight:800;margin:10px 0;letter-spacing:1px}
+.eq small{font-size:13px;font-weight:400;color:var(--muted)}
+.tri{display:flex;justify-content:center;margin:12px 0}
+table.units{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sl{margin:16px 0 4px}
+.sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
+input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v.hidden-val{color:var(--amber)}
+.shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
+  padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
+.shortwarn.show{display:block}
+.shortwarn small{display:block;font-weight:400;color:var(--fg);margin-top:5px}
+.hiderow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hiderow button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;font:inherit;font-size:13.5px;
+  font-weight:700;padding:7px 14px;cursor:pointer}
+.hiderow button.on{background:color-mix(in srgb,var(--amber) 22%,transparent);border-color:var(--amber);color:var(--amber)}
+.guess{display:flex;gap:8px;align-items:center;margin-top:10px}
+.guess input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:17px;padding:10px 12px;direction:ltr;text-align:center}
+.guess button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.7}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.sol{background:var(--bg);border:1px solid var(--line);color:var(--fg);font-weight:400}
+.qitem{margin-bottom:14px}
+.qitem .qnum{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.opts button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+.inv-q{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.inv-q .q{font-weight:700;font-size:15.5px}
+.inv-q .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.inv-q .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+.inv-q .ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:14.5px}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.lvl button{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;
+  font-size:14px;padding:12px 4px;cursor:pointer}
+.lvl button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.lvl button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lvlnote{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.qcard{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px}
+.qtext{font-size:16.5px;font-weight:700;line-height:1.6;margin-bottom:14px;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:15.5px;
+  padding:12px 14px;cursor:pointer;text-align:right}
+.opts button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.numrow{display:flex;gap:8px;align-items:center}
+.numrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:18px;padding:11px 12px;direction:ltr;text-align:center}
+.numrow .unit{font-weight:700;color:var(--muted);flex:none}
+.qbtns{display:flex;gap:8px;margin-top:14px}
+.qbtns .primary{flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:15.5px;padding:12px;cursor:pointer}
+.qbtns .ghost{border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer}
+.score{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.score b{color:var(--ok)}
+[hidden]{display:none!important}
+svg text{user-select:none}
+/* math notation (offline, no CDN) */
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+.m .u{font-style:normal}
+.eqm{display:block;text-align:center;font-size:23px;margin:12px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;font-style:italic}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em;line-height:1.25}
+.frac>span:last-child{padding:0 .3em;line-height:1.25}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.sqrt{display:inline-flex;align-items:stretch;font-style:italic}
+.sqrt .rad{font-size:1.05em;align-self:flex-end}
+.sqrt .radc{border-top:1.6px solid currentColor;padding:0 .2em;margin-top:.1em}
+/* prominent back button */
+.backbtn{flex:none;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  border-radius:99px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:var(--shadow);transition:transform .1s}
+.backbtn:active{transform:scale(.94)}
+.backbtn .arw{font-size:17px;line-height:1}
+/* real data toggle */
+.realrow{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;margin:14px 0 4px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.realrow .tx b{font-size:14.5px}
+.realrow .tx div{font-size:12.5px;color:var(--muted);margin-top:1px}
+.switch{position:relative;flex:none;width:52px;height:30px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .knob{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.switch .knob:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked+.knob{background:var(--ok)}
+.switch input:checked+.knob:before{transform:translateX(-22px)}
+.batt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.batt button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer}
+.batt button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.batt button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+/* investigation steps */
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+.step .num{flex:none;width:36px;height:36px;border-radius:12px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.step:nth-child(3n+1) .num{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.step:nth-child(3n+2) .num{background:linear-gradient(135deg,#d97706,#b45309)}
+.step:nth-child(3n) .num{background:linear-gradient(135deg,#059669,#047857)}
+html.dark .step:nth-child(3n+1) .num{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+html.dark .step:nth-child(3n+2) .num{background:linear-gradient(135deg,#f59e0b,#d97706)}
+html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#059669)}
+.step .sbody{flex:1;min-width:0}
+.step .q{font-weight:800;font-size:15.5px;line-height:1.5}
+.step .goal{font-size:13.5px;color:var(--muted);margin-top:3px}
+.step .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.step .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:8px 15px;cursor:pointer}
+.step .btns button.do{border-color:var(--accent);color:var(--accent)}
+.step .ans{margin-top:10px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14.5px;line-height:1.65}
+/* cat mascot */
+.cat{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.cat.big{width:110px;height:110px}
+/* desktop layout */
+@media(min-width:920px){
+  .wrap{max-width:1060px}
+  .labgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .labgrid .card{margin-bottom:0}
+  .tabs{max-width:560px;margin:16px auto}
+  #tab-explain{max-width:760px;margin:0 auto}
+  #tab-investigate{max-width:760px;margin:0 auto}
+  #tab-practice{max-width:760px;margin:0 auto}
+  .eq{font-size:24px}
+}
+.altbtn{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 16px;cursor:pointer}
+.altbtn.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><a class="backbtn" href="index.html"><span class="arw">→</span> דף הבית</a><span class="n">שיעור 40 · האות הספרתי</span></div>
+    <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="explain" class="on">הסבר</button>
+    <button data-tab="lab">פרמטרים</button>
+    <button data-tab="investigate">חקירה</button>
+    <button data-tab="practice">תרגול</button>
+  </div>
+
+  <!-- הסבר -->
+  <section id="tab-explain">
+    <details class="card" open>
+      <summary><h3>האות הספרתי</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p><b>אות ספרתי (דיגיטלי)</b> הוא אות שמקבל רק שני ערכים, רמה גבוהה (1) ורמה נמוכה (0), ועובר ביניהם בקפיצות. הצורה הטיפוסית היא גל ריבועי, ובמעבר הבודד שלו, <b>אות מדרגה</b>.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>מאפייני האות הספרתי</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p><b>זמני עלייה וירידה:</b> המעבר מהרמה הנמוכה לגבוהה אורך זמן. זמן העלייה <span class="m">t_r</span> נמדד מ-10% עד 90% מגובה האות. אותו דבר בירידה.</p>
+        <p><b>DUTY CYCLE:</b> החלק מזמן המחזור שבו האות גבוה: <span class="m">duty = t_on / T</span>. זמן המחזור <span class="m">T = 1 / f</span>.</p>
+        <p><b>OFFSET:</b> הסטה של האות כולו מעלה או מטה.</p>
+        <p><b>רוחב פס (B.W):</b> ככל שהעלייה מהירה יותר נדרש רוחב פס גדול יותר, בערך <span class="m">BW ≈ 0.35 / t_r</span>.</p>
+        <p><b>טריגר:</b> כשהאות חוצה סף מסוים אפשר להשתמש בחציה כאות הפעלה (טריגר).</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>השוואה לאות תקבילי</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p><b>צורת גל:</b> אות תקבילי (אנלוגי) רציף, למשל סינוס. אות ספרתי הוא ריבועי.</p>
+        <p><b>ערכים:</b> אות תקבילי מקבל כל ערך בטווח, ואות ספרתי רק שני ערכים.</p>
+        <p><b>שימושים:</b> אות תקבילי מתאים לשמע ולחישנים. אות ספרתי מתאים למחשבים ולתקשורת, ועמיד יותר ברעש.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- פרמטרים (המעבדה) -->
+  <section id="tab-lab" hidden>
+    <div class="labgrid">
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>גל ספרתי</h3>
+          <canvas id="cvA40" width="640" height="360" style="width:100%;display:block"></canvas>
+          <div class="caption" id="capA40"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>DUTY</span><span class="val" id="d40Val"></span></div>
+            <input type="range" id="d40S" min="10" max="90" step="5" value="50"></div>
+          <div class="sl"><div class="row"><span>תדר f</span><span class="val" id="f40Val"></span></div>
+            <input type="range" id="f40S" min="1" max="50" step="1" value="10"></div>
+          <div class="sl"><div class="row"><span>זמן עלייה t_r</span><span class="val" id="tr40Val"></span></div>
+            <input type="range" id="tr40S" min="0.5" max="20" step="0.5" value="4"></div>
+          <div class="sl"><div class="row"><span>היסט</span><span class="val" id="o40Val"></span></div>
+            <input type="range" id="o40S" min="0" max="2" step="0.5" value="0"></div>
+          <div class="reads">
+            <div class="read"><div class="k">זמן מחזור T</div><div class="v" id="outT40"></div></div>
+            <div class="read"><div class="k">זמן גבוה</div><div class="v" id="outOn40"></div></div>
+            <div class="read"><div class="k">רוחב פס</div><div class="v" id="outBw40"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>תקבילי מול ספרתי וטריגר</h3>
+          <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:nowrap">
+            <button class="altbtn on" id="ma40">תקבילי</button>
+            <button class="altbtn" id="md40">ספרתי</button>
+          </div>
+          <canvas id="cvB40" width="640" height="300" style="width:100%;display:block"></canvas>
+          <div class="caption" id="capB40"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>סף טריגר</span><span class="val" id="th40Val"></span></div>
+            <input type="range" id="th40S" min="0.5" max="4.5" step="0.5" value="2.5"></div>
+          <div class="reads">
+            <div class="read"><div class="k">חציות עולות</div><div class="v" id="outCr40"></div></div>
+            <div class="read"><div class="k">אות</div><div class="v" id="outSg40"></div></div>
+          </div>
+        </div>
+        <div class="card" style="text-align:center">
+          <img class="cat big" data-cat alt="חתול המעבדה" style="margin:0 auto">
+          <div class="muted" style="font-size:13px;margin-top:4px">המדריך של המעבדה. כשתענה נכון בתרגול, הוא יחכה לך בכרטיס הציון</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- חקירה -->
+  <section id="tab-investigate" hidden>
+    <div class="card"><h3>חקירה מודרכת</h3>
+      <p class="muted">שישה צעדים מסודרים. בכל צעד: הוראה, כפתור שמכין את המעבדה בשבילך, ותשובה להשוואה.</p></div>
+    <div id="invList"></div>
+  </section>
+
+  <!-- תרגול -->
+  <section id="tab-practice" hidden>
+    <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
+      <p class="muted">עשר שאלות אמריקאיות מסוגים שונים, כולן על האות הספרתי: DUTY CYCLE, זמן מחזור ותדר, זמן עלייה ורוחב פס, היסט, טריגר והשוואה לאות תקבילי. אלה הנושאים שמוסברים בלשונית הסבר. סמן תשובה בכל שאלה, ובסוף לחץ «הגש»: תקבל את הציון, סימון של התשובה הנכונה וחישוב מלא. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים. גרסה מספר <b id="exVer">1</b>.</p></div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
+      <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
+      <div style="font-size:52px;font-weight:800;margin:2px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
+      <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
+      <div class="qbtns">
+        <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:10px">גלול מטה לראות את הסימונים והחישובים של כל שאלה</div>
+    </div>
+    <div id="qList"></div>
+    <div class="qbtns" style="margin-top:4px">
+      <button class="primary" id="qSubmit">הגש ✅</button>
+    </div>
+  </section>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+/*raf-throttle*/(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=function(cb){const w=function(ts){const lab=document.getElementById('tab-lab');if(document.hidden||(lab&&lab.hidden)){return raf(w)}if(cb.__t&&ts-cb.__t<30){return raf(w)}cb.__t=ts;cb(ts)};return raf(w)}})();
+
+(()=>{const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y,m){if(/[\u0590-\u05FF]/.test(t))return f.call(this,t,x,y,m);const d=this.direction;this.direction='ltr';f.call(this,t,x,y,m);this.direction=d}})(); /* latin/number-only canvas text: force LTR so '150 W' is not reversed in RTL pages */
+
+if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
+else document.querySelectorAll('img[data-cat]').forEach(i=>i.style.display='none');
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}if(window.__ready)drawGraph()}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+function showTab(name){
+ tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+ ['explain','lab','investigate','practice'].forEach(t=>{document.getElementById('tab-'+t).hidden=t!==name});
+ if(name==='lab')drawGraph();
+}
+tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- shared helpers ---------- */
+const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
+const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const B=s=>'\u2066'+s+'\u2069';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderINV(list){const invList=document.getElementById('invList');list.forEach((it,i)=>{
+ const d=document.createElement('div');d.className='step';
+ d.innerHTML=`<div class="num">${i+1}</div><div class="sbody">
+  <div class="q">${it.q}</div><div class="goal">${it.goal}</div>
+  <div class="btns"><button class="do" data-a="show">בצע במעבדה ←</button><button data-a="ans">הצג תשובה</button></div>
+  <div class="ans" hidden>${it.a}</div></div>`;
+ d.querySelector('[data-a=show]').onclick=()=>{it.apply();showTab('lab');scrollTo({top:0,behavior:'smooth'})};
+ d.querySelector('[data-a=ans]').onclick=e=>{const an=d.querySelector('.ans');an.hidden=!an.hidden;e.target.textContent=an.hidden?'הצג תשובה':'הסתר תשובה'};
+ invList.appendChild(d)})}
+/* ---------- voltcat drawing helpers (ported from yaakov3h.neocities.org/voltcat with Yaakov's approval) ---------- */
+const VCPI=Math.PI;
+function vctxt(c,s,x,y,o){o=o||{};s=String(s);const sz=Math.max(o.sz||12,12),wt=o.b?'bold ':'',fam='px Arial,sans-serif';c.fillStyle=o.col||cssv('--fg');c.textBaseline=o.bl||'middle';
+ if(!/_[A-Za-z0-9]|\^-?\d/.test(s)){c.font=wt+sz+fam;c.textAlign=o.al||'center';c.fillText(s,x,y);return}
+ const segs=[];s.replace(/_([A-Za-z0-9]+)|\^(-?\d+)|([^_^]+|[_^])/g,(m,a,b,t)=>{segs.push(a?{t:a,k:1}:b?{t:b,k:2}:{t:t,k:0})});
+ const f=k=>wt+(k?Math.round(sz*.7):sz)+fam;let w=0;segs.forEach(g=>{c.font=f(g.k);g.w=c.measureText(g.t).width;w+=g.w});
+ const al=o.al||'center';let cx=al==='center'?x-w/2:al==='right'||al==='end'?x-w:x;c.textAlign='left';
+ segs.forEach(g=>{c.font=f(g.k);c.fillText(g.t,cx,y+(g.k===1?sz*.28:g.k===2?-sz*.38:0));cx+=g.w})}
+function vcwire(c,pts,w){c.strokeStyle=cssv('--fg');c.lineWidth=w||2.5;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function vcflow(c,pts,n,speed,t,dir){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}
+ c.fillStyle=cssv('--amber');c.strokeStyle=cssv('--fg');c.lineWidth=1;
+ for(let k=0;k<n;k++){let u=((k/n)+(dir||1)*t*speed)%1;if(u<0)u+=1;let d=u*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}
+  const f=seg[i]?d/seg[i]:0,x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;c.beginPath();c.arc(x,y,3.4,0,7);c.fill();c.stroke()}}
+function vcres(c,x,y,w,h,label){c.fillStyle=cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2.5;c.beginPath();c.roundRect?c.roundRect(x,y,w,h,6):c.rect(x,y,w,h);c.fill();c.stroke();if(label)vctxt(c,label,x+w/2,y+h/2,{sz:11,b:1})}
+function vcbatt(c,x,y,h,label){c.fillStyle=cssv('--accent');c.beginPath();c.roundRect?c.roundRect(x-15,y,30,h,7):c.rect(x-15,y,30,h);c.fill();vctxt(c,'+',x,y+11,{col:'#fff',b:1,sz:14});vctxt(c,'−',x,y+h-10,{col:'#fff',b:1,sz:14});if(label)vctxt(c,label,x,y+h/2,{col:'#fff',b:1,sz:12})}
+function vcgraph(c,X,Y,W,H,series,o){c.save();c.strokeStyle=cssv('--muted');c.lineWidth=1.4;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y+H);c.lineTo(X+W,Y+H);c.stroke();
+ const sx=x=>X+(x-o.x0)/(o.x1-o.x0)*W,sy=y=>Y+H-(y-o.y0)/(o.y1-o.y0)*H;
+ c.globalAlpha=.18;c.beginPath();for(let i=1;i<4;i++){c.moveTo(X,Y+H*i/4);c.lineTo(X+W,Y+H*i/4)}c.stroke();c.globalAlpha=1;
+ series.forEach(s=>{c.strokeStyle=s.col||cssv('--accent');c.lineWidth=s.w||2.6;c.setLineDash(s.dash||[]);c.beginPath();let st=false;s.pts.forEach(p=>{const px=sx(p[0]),py=Math.max(Y-4,Math.min(Y+H+2,sy(p[1])));if(!st){c.moveTo(px,py);st=true}else c.lineTo(px,py)});c.stroke();c.setLineDash([])});
+ if(o.mark){c.fillStyle=cssv('--fg');c.beginPath();c.arc(sx(o.mark[0]),Math.max(Y,Math.min(Y+H,sy(o.mark[1]))),4.5,0,7);c.fill()}
+ if(o.xl)vctxt(c,o.xl,X+W,Y+H+16,{al:'right',sz:11});
+ if(o.yl)vctxt(c,o.yl,X+2,Y-5,{al:'left',sz:11});
+ c.restore()}
+const vcsx=(o,W,X)=>x=>X+(x-o.x0)/(o.x1-o.x0)*W;
+function vcarrow(c,x1,y1,x2,y2,w,color){c.strokeStyle=color||cssv('--fg');c.fillStyle=color||cssv('--fg');c.lineWidth=w||2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1),h=6+w;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45));c.lineTo(x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45));c.closePath();c.fill()}
+function vcbulb(c,x,y,glow,r){r=r||18;if(glow>0){const g=c.createRadialGradient(x,y,2,x,y,r*2.2);g.addColorStop(0,'rgba(255,230,80,'+Math.min(.9,glow)+')');g.addColorStop(1,'rgba(255,230,80,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.2,0,7);c.fill()}
+ c.fillStyle=glow>0.05?'rgba(255,240,150,'+(.35+.6*Math.min(1,glow))+')':cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+ c.beginPath();c.moveTo(x-6,y+r*.6);c.lineTo(x-4,y-2);c.lineTo(x,y+4);c.lineTo(x+4,y-2);c.lineTo(x+6,y+r*.6);c.stroke();
+ c.fillStyle=cssv('--fg');c.fillRect(x-6,y+r,12,7)}
+const loopPts=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+const VCK=640/360;
+
+/* ---------- lab 40: digital signal (voltcat digsig port + analog vs digital with trigger) ---------- */
+const S40={d:50,f:10,tr:4,o:0,th:2.5,dig:0,tt:0};
+const n40=v=>String(+v.toPrecision(3));
+function refresh(){refresh40()}
+function drawGraph(){}
+let last40=0;
+function loop40(ts){const dt=last40?Math.min(0.1,(ts-last40)/1000):0;last40=ts;S40.tt+=dt;draw40();requestAnimationFrame(loop40)}
+
+function refresh40(){
+ S40.d=+d40S.value;S40.f=+f40S.value;S40.tr=+tr40S.value;S40.o=+o40S.value;S40.th=+th40S.value;
+ d40Val.textContent=S40.d+' %';f40Val.textContent=S40.f+' kHz';tr40Val.textContent=S40.tr+' \u00b5s';o40Val.textContent=S40.o+' V';th40Val.textContent=S40.th+' V';
+ const T=1000/S40.f,ton=T*S40.d/100,bw=0.35/(S40.tr*1e-6);
+ outT40.textContent=n40(T)+' \u00b5s';outOn40.textContent=n40(ton)+' \u00b5s';outBw40.textContent=n40(bw/1e3)+' kHz';
+ capA40.textContent=S40.tr>0.45*Math.min(ton,T-ton)?'זמן העלייה ארוך מדי למחזור הזה':'T = 1/f, duty = t_on / T, BW \u2248 0.35 / t_r';
+ const amp=5,lo=S40.dig?0:0;outCr40.textContent=S40.th<amp?'3':'0';outSg40.textContent=S40.dig?'ספרתי':'תקבילי';
+ capB40.textContent=S40.dig?'אות ספרתי: שני ערכים בלבד, והטריגר חוצה את המדרגה':'אות תקבילי: כל ערך בטווח. הטריגר פועל כשהאות חוצה את הסף כשהוא עולה';
+}
+function draw40(){
+ const ink=cssv('--fg'),deep=cssv('--accent2'),line=cssv('--line'),RED='#d9604a';
+ let cv=document.getElementById('cvA40'),c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);c.direction='ltr';
+ const T=1000/S40.f,ton=T*S40.d/100,x0=30,w=300,y0=140,h=70,sc=7,ppu=w/(2*T),tr=Math.min(S40.tr,0.45*Math.min(ton,T-ton)),ya=y0-S40.o*sc,yb=ya-5*sc;
+ c.strokeStyle=line;c.lineWidth=1.2;c.beginPath();c.moveTo(x0,y0-h-12);c.lineTo(x0,y0+10);c.moveTo(x0,y0);c.lineTo(x0+w,y0);c.stroke();
+ c.strokeStyle=deep;c.lineWidth=2.8;c.lineJoin='round';c.beginPath();c.moveTo(x0,ya);
+ for(let k=0;k<2;k++){const s=k*T;c.lineTo(x0+s*ppu,ya);c.lineTo(x0+(s+tr)*ppu,yb);c.lineTo(x0+(s+ton)*ppu,yb);c.lineTo(x0+(s+ton+tr)*ppu,ya);c.lineTo(x0+(s+T)*ppu,ya)}c.stroke();
+ const y10=ya-(ya-yb)*.1,y90=ya-(ya-yb)*.9;c.strokeStyle=RED;c.lineWidth=1.2;c.setLineDash([4,4]);c.beginPath();c.moveTo(x0,y10);c.lineTo(x0+w,y10);c.moveTo(x0,y90);c.lineTo(x0+w,y90);c.stroke();c.setLineDash([]);
+ vctxt(c,'90%',x0+w+16,y90,{sz:12,col:RED});vctxt(c,'10%',x0+w+16,y10+2,{sz:12,col:RED});
+ const yd=y0+26;c.strokeStyle=deep;c.lineWidth=1.6;c.beginPath();c.moveTo(x0,yd);c.lineTo(x0+T*ppu,yd);c.moveTo(x0,yd-4);c.lineTo(x0,yd+4);c.moveTo(x0+T*ppu,yd-4);c.lineTo(x0+T*ppu,yd+4);c.stroke();
+ vctxt(c,'T = '+n40(T)+' \u00b5s',x0+T*ppu/2,yd+14,{sz:12,col:deep});
+ vctxt(c,'duty = '+S40.d+'%',x0+T*ppu*1.5,y0-h-4,{b:1,sz:13,col:deep});
+ vctxt(c,'t_r = '+n40(S40.tr)+' \u00b5s',x0+tr*ppu+34,y10+18,{sz:12});
+ c.restore();
+ cv=document.getElementById('cvB40');c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);c.direction='ltr';
+ const xa=30,wa=300,ym=110,hs=0,k5=14;let prev=null;
+ c.strokeStyle=line;c.lineWidth=1.2;c.beginPath();c.moveTo(xa,ym-5*k5-8);c.lineTo(xa,ym+4);c.moveTo(xa,ym);c.lineTo(xa+wa,ym);c.stroke();
+ const sig=u=>S40.dig?(Math.sin(u*3*2*Math.PI-S40.tt*2)>=0?5:0):2.5+2.5*Math.sin(u*3*2*Math.PI-S40.tt*2);
+ c.strokeStyle=deep;c.lineWidth=2.8;c.lineJoin='round';c.beginPath();const N=300;for(let i=0;i<=N;i++){const u=i/N,v=sig(u);i?c.lineTo(xa+u*wa,ym-v*k5):c.moveTo(xa,ym-v*k5)}c.stroke();
+ c.strokeStyle=RED;c.lineWidth=1.4;c.setLineDash([5,4]);c.beginPath();c.moveTo(xa,ym-S40.th*k5);c.lineTo(xa+wa,ym-S40.th*k5);c.stroke();c.setLineDash([]);
+ vctxt(c,'סף',xa+wa+12,ym-S40.th*k5,{sz:12,col:RED});
+ let pv=sig(0);for(let i=1;i<=N;i++){const u=i/N,v=sig(u);if(pv<S40.th&&v>=S40.th){c.fillStyle=RED;c.beginPath();c.arc(xa+u*wa,ym-S40.th*k5,5,0,7);c.fill()}pv=v}
+ vctxt(c,S40.dig?'אות ספרתי: שני ערכים (0 ו-5 V)':'אות תקבילי: כל ערך בטווח',180,10,{sz:13,col:deep});
+ vctxt(c,'0',xa-8,ym,{sz:12});vctxt(c,'5 V',xa-12,ym-5*k5,{sz:12});
+ c.restore();
+}
+[d40S,f40S,tr40S,o40S,th40S].forEach(e=>e.oninput=refresh40);
+ma40.onclick=()=>{S40.dig=0;ma40.classList.add('on');md40.classList.remove('on');refresh40()};
+md40.onclick=()=>{S40.dig=1;md40.classList.add('on');ma40.classList.remove('on');refresh40()};
+const INV40=[
+ {q:'DUTY CYCLE',goal:'קבע duty 25% ותדר 10 kHz. מה זמן המחזור וזמן הגבוה?',a:'<span class="m">T = 1/10 kHz = 100 µs</span>, וזמן הגבוה 25% מזה: 25 µs',apply:()=>{d40S.value=25;f40S.value=10;refresh40()}},
+ {q:'שינוי duty',goal:'שנה את ה-duty והסתכל על התדר. האם הוא משתנה?',a:'לא. ה-duty משנה רק את חלק הזמן הגבוה, והתדר ושעון המחזור נשארים',apply:()=>{d40S.value=75;refresh40()}},
+ {q:'זמן עלייה ורוחב פס',goal:'קבע t_r = 1 µs, ואז 10 µs. מה קורה לרוחב הפס הדרוש?',a:'<span class="m">BW ≈ 0.35 / t_r</span>: עלייה מהירה (1 µs) צריכה 350 kHz, ועלייה איטית (10 µs) רק 35 kHz',apply:()=>{tr40S.value=1;d40S.value=50;f40S.value=10;refresh40()}},
+ {q:'היסט',goal:'קבע היסט 2 V. מה קורה לאות?',a:'כל האות עולה ב-2 V, והצורה והתדר לא משתנים',apply:()=>{o40S.value=2;refresh40()}},
+ {q:'טריגר',goal:'בפאנל השני עבור בין תקבילי לספרתי ושנה את סף הטריגר. מתי יש חציה עולה?',a:'חציה עולה קורה כשהאות עובר את הסף כשהוא עולה. אם הסף גבוה מערך האות, אין טריגר',apply:()=>{th40S.value=2.5;ma40.click()}}
+];
+renderINV(INV40);
+refresh40();
+requestAnimationFrame(loop40);
+
+/* ---------- practice: seeded exam generator, catmath style ---------- */
+const QUIZ_N=10;
+const qList=document.getElementById('qList'),sumCard=document.getElementById('sumCard'),qSubmit=document.getElementById('qSubmit');
+function m32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const xr=(R,a,b)=>a+Math.floor(R()*(b-a+1));
+const rpick=(R,arr)=>arr[Math.floor(R()*arr.length)];
+function nOpts(R,ans,unit,cands){
+ const seen=new Set([fmt(ans)]);const wrongs=[];
+ const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4,ans+1,ans-1];
+ for(const w of pool){if(wrongs.length>=3)break;if(!isFinite(w)||w<=0)continue;const s=fmt(w);
+  if(!seen.has(s)){seen.add(s);wrongs.push(s+' '+unit)}}
+ const out=[{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+const shuf30=(R,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L10=x=>Math.log10(x);
+const sOpts=(R,ans,unit,cands)=>{const seen=new Set([fmt(ans)]);const w=[];for(const x of [...cands,-ans,ans*2,ans/2,ans+1,ans-1,ans*10]){if(w.length>=3)break;if(!isFinite(x))continue;const s=fmt(x);if(!seen.has(s)){seen.add(s);w.push(s+(unit?' '+unit:''))}}
+ return shuf30(R,[{t:fmt(ans)+(unit?' '+unit:''),ok:true},...w.map(t=>({t,ok:false}))])};
+const tOpts=(R,ans,c)=>{const seen=new Set([ans]),w=[];for(const x of c){if(w.length>=3)break;if(!seen.has(x)){seen.add(x);w.push(x)}}return shuf30(R,[{t:ans,ok:true},...w.map(t=>({t,ok:false}))])};
+const b2d=(n,l)=>n.toString(2).padStart(l||1,'0'),h16d=n=>n.toString(16).toUpperCase(),g8d=n=>b2d(n,8).replace(/(\d{4})(\d{4})/,'$1 $2');
+const mcq=(R,a,w)=>shuf30(R,[{t:a,ok:true},...w.map(t=>({t,ok:false}))]);
+const BANK=[
+ R=>{const T=rpick(R,[1,2,4,5,10]),on=rpick(R,[0.25,0.5,0.4,0.2]),d=on*100,ton=T*on;
+  return{tag:'gDuty',q:`אות ריבועי עם זמן מחזור ${B(fmt(T)+' ms')} וזמן גבוה ${B(fmt(ton)+' ms')}.\nמה ה-DUTY CYCLE, באחוזים?`,
+   opts:sOpts(R,d,'%',[100-d,ton,T/ton,d*2]),
+   expl:`<span class="m">duty = ${FR('t_on','T')} = ${FR(fmt(ton),fmt(T))} = ${fmt(d)}%</span>`}},
+ R=>{const f=rpick(R,[100,250,500,2000,4000]),T=1000/f;
+  return{tag:'gPer',q:`אות ספרתי בתדר ${B(fmt(f)+' Hz')}.\nמה זמן המחזור, במילי-שניות?`,
+   opts:sOpts(R,T,'ms',[f/1000,T*10,T/10,1/T]),
+   expl:`<span class="m">T = ${FR('1','f')} = ${FR('1',fmt(f))} = ${fmt(T)} ms</span>`}},
+ R=>{const T=rpick(R,[0.1,0.2,0.5,1,2]),f=1/T;
+  return{tag:'gFreq',q:`זמן המחזור של אות ספרתי הוא ${B(fmt(T)+' ms')}.\nמה התדר, בהרץ?`,
+   opts:sOpts(R,f*1000,'Hz',[f,T*1000,f*100,f*10000]),
+   expl:`<span class="m">f = ${FR('1','T')} = ${FR('1',fmt(T)+' ms')} = ${fmt(f*1000)} Hz</span>`}},
+ R=>{const T=rpick(R,[2,4,5,10,20]),d=rpick(R,[20,25,40,50,60,75]),ton=T*d/100;
+  return{tag:'gTon',q:`זמן המחזור של אות ${B(fmt(T)+' ms')} וה-DUTY CYCLE ${B(d+'%')}.\nכמה זמן האות גבוה בכל מחזור, במילי-שניות?`,
+   opts:sOpts(R,ton,'ms',[T-ton,T*d,T/d,ton*2]),
+   expl:`<span class="m">t_on = duty ⋅ T = ${fmt(d/100)} ⋅ ${fmt(T)} = ${fmt(ton)} ms</span>`}},
+ R=>{const tr=rpick(R,[10,35,70,100,350]),bw=0.35/(tr*1e-9)/1e6;
+  return{tag:'gBw',q:`זמן העלייה של אות הוא ${B(fmt(tr)+' ns')}.\nמה רוחב הפס המשוער, במגה-הרץ?`,
+   opts:sOpts(R,bw,'MHz',[bw*10,bw/10,1/tr*1000,tr*0.35]),
+   expl:`<span class="m">BW ≈ ${FR('0.35','t_r')} = ${FR('0.35',fmt(tr)+' ns')} = ${fmt(bw)} MHz</span>`}},
+ R=>{const bw=rpick(R,[3.5,7,35,70,350]),tr=0.35/bw*1000;
+  return{tag:'gTr',q:`נדרש רוחב פס של ${B(fmt(bw)+' MHz')} לאות ספרתי.\nמה זמן העלייה המרבי, בננו-שניות?`,
+   opts:sOpts(R,tr,'ns',[tr*10,tr/10,bw*0.35,bw/0.35]),
+   expl:`<span class="m">t_r ≈ ${FR('0.35','BW')} = ${FR('0.35',fmt(bw)+' MHz')} = ${fmt(tr)} ns</span>`}},
+ R=>{const o=rpick(R,[1,2,3]),lo=rpick(R,[0,0.5,-1]),hi=lo+5,v=hi+o;
+  return{tag:'gOff',q:`אות ספרתי נע בין ${B(fmt(lo)+' V')} ל-${B(fmt(hi)+' V')}. מוסיפים לו היסט ${B(fmt(o)+' V')}.\nמה הרמה הגבוהה החדשה?`,
+   opts:sOpts(R,v,'V',[hi,lo+o,hi-o,o]),
+   expl:`ההיסט מזיז את כל האות: <span class="m">${fmt(hi)} + ${fmt(o)} = ${fmt(v)} V</span>`}},
+ R=>{const opts=mcq(R,'מ-10% עד 90% מגובה האות',['מ-0% עד 100% מהגובה','מ-50% עד 100% מהגובה','משיא לשיא בלבד']);
+  return{tag:'gRise',q:'איך נמדד זמן העלייה של אות ספרתי?',opts,
+   expl:'זמן העלייה נמדד מ-10% עד 90% מגובה האות'}},
+ R=>{const opts=mcq(R,'הוא נדרש גדול יותר',['הוא נדרש קטן יותר','הוא לא משתנה','הוא תמיד אפס']);
+  return{tag:'gBwFast',q:'זמן העלייה של אות ספרתי הופך קצר יותר. מה קורה לרוחב הפס הדרוש?',opts,
+   expl:'<span class="m">BW ≈ 0.35 / t_r</span>: ככל ש-t_r קטן, רוחב הפס גדול'}},
+ R=>{const opts=mcq(R,'גל ריבועי בשני ערכים',['סינוס רציף','גל משולש בכל ערך','קו ישר בלבד']);
+  return{tag:'gShape',q:'מהי צורת הגל הטיפוסית של אות ספרתי?',opts,
+   expl:'אות ספרתי מקבל שני ערכים בלבד ועובר ביניהם בקפיצות: גל ריבועי'}},
+ R=>{const opts=mcq(R,'אות תקבילי מקבל כל ערך בטווח, ואות ספרתי רק שני ערכים',['שניהם מקבלים רק שני ערכים','אות ספרתי רציף ואות תקבילי ריבועי','שניהם מקבלים כל ערך']);
+  return{tag:'gVals',q:'מה ההבדל בין אות תקבילי לספרתי בערכים?',opts,
+   expl:'תקבילי: כל ערך בטווח. ספרתי: שני ערכים, גבוה ונמוך'}},
+ R=>{const opts=mcq(R,'כשהאות חוצה סף מסוים משתמשים בחציה כאות הפעלה',['כשהתדר מוכפל','כשהיציאה נחתכת','כשה-duty שווה 50%']);
+  return{tag:'gTrig',q:'מתי משתמשים באות ספרתי כאות טריגר?',opts,
+   expl:'טריגר הוא אות הפעלה: חציית הסף על ידי האות מפעילה פעולה'}},
+];
+
+let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
+function genExam(){
+ const R=m32(examSeed);
+ const bank=BANK.slice();
+ const qs=[];
+ for(let i=0;i<QUIZ_N;i++)qs.push(bank.splice(Math.floor(R()*bank.length),1)[0](R));
+ for(let i=qs.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+ return qs;
+}
+function renderExam(){
+ submitted=false;sumCard.hidden=true;qList.innerHTML='';qSubmit.parentElement.hidden=false;
+ document.getElementById('exVer').textContent=examVer;
+ exam=genExam();
+ exam.forEach((it,qi)=>{
+  it.sel=-1;
+  const d=document.createElement('div');d.className='qcard qitem';
+  d.innerHTML=`<div class="qnum">שאלה ${qi+1} מתוך ${QUIZ_N}</div><div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>`;
+  d.querySelector('.qtext').textContent=it.q;
+  const box=d.querySelector('.opts');
+  it.opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
+   b.onclick=()=>{if(submitted)return;[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.sel=oi};
+   box.appendChild(b)});
+  it.card=d;qList.appendChild(d)});
+}
+qSubmit.onclick=()=>{
+ submitted=true;qSubmit.parentElement.hidden=true;
+ let score=0;
+ exam.forEach(it=>{
+  const box=it.card.querySelector('.opts');
+  [...box.children].forEach((b,i)=>{b.classList.remove('sel');if(it.opts[i].ok)b.classList.add('right');else if(i===it.sel)b.classList.add('wrong')});
+  const ok=it.sel>=0&&it.opts[it.sel].ok;if(ok)score++;
+  const fb=it.card.querySelector('.fb');fb.hidden=false;fb.className='fb sol';
+  fb.innerHTML=(ok?'✅ <b>נכון.</b> ':it.sel<0?'⚪ <b>לא נענתה.</b> ':'❌ <b>לא נכון.</b> ')+it.expl;
+ });
+ sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=score;
+ document.getElementById('sumFb').textContent=
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
+  score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
+  score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
+ sumCard.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('sumNew').onclick=()=>{examVer++;examSeed=1+Math.floor(Math.random()*1e9);renderExam();scrollTo({top:0,behavior:'smooth'})};
+window.__ready=true;
+refresh();renderExam();
+{const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
+</script>
+</body>
+</html>
