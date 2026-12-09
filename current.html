@@ -354,7 +354,7 @@ const S8={I:1,A:2,rev:false,Q:0,t:0};
 const NDOT=26,dots8=[];
 for(let i=0;i<NDOT;i++)dots8.push({x:Math.random(),j:Math.random()*6-3});
 let lastT=0;
-function refresh8(){
+function refresh(){
  S8.I=+iS.value;S8.A=+aS.value;
  iVal.textContent=fmt(S8.I)+' A';aVal.textContent=fmt(S8.A)+' mm²';
  outI.textContent=fmt(S8.I)+' A';
@@ -397,33 +397,33 @@ function drawWire(ts){
  c.fillText('אלקטרונים',ax,y1+30);
  requestAnimationFrame(drawWire);
 }
-iS.oninput=refresh8;aS.oninput=refresh8;
+iS.oninput=refresh;aS.oninput=refresh;
 document.getElementById('revBtn').onclick=()=>{S8.rev=!S8.rev};
 document.getElementById('rstBtn').onclick=()=>{S8.Q=0;S8.t=0};
-document.getElementById('themeBtn').addEventListener('click',()=>setTimeout(refresh8,60));
+document.getElementById('themeBtn').addEventListener('click',()=>setTimeout(refresh,60));
 function drawGraph(){}
 const INV8=[
  {q:'זרם כפול — אותו מטען בחצי זמן',goal:'קבע I = 1 A, אפס את המונה וספור כמה זמן לוקח להגיע ל-4 C. ואז קבע I = 2 A ובדוק שוב',
   a:'ב-<span class="m">1 A</span> לוקח <b>4 שניות</b> לצבור <span class="m">4 C</span>; ב-<span class="m">2 A</span> רק <b>2 שניות</b>. <span class="m">Q = I⋅t</span> — זרם כפול, חצי זמן',
-  apply:()=>{iS.value=1;aS.value=2;S8.Q=0;S8.t=0;refresh8()}},
+  apply:()=>{iS.value=1;aS.value=2;S8.Q=0;S8.t=0;refresh()}},
  {q:'מי נע לאן?',goal:'לחץ «הפוך סוללה» ושים לב מה קורה לאלקטרונים ולחץ הזרם המקובל',
   a:'שניהם התהפכו, והם תמיד <b>מנוגדים</b>: הזרם המקובל יוצא מהפלוס, והאלקטרונים נעים מהמינוס לפלוס',
-  apply:()=>{iS.value=2;aS.value=2;refresh8()}},
+  apply:()=>{iS.value=2;aS.value=2;refresh()}},
  {q:'קרא את המונה: כמה מטען ב-10 שניות?',goal:'קבע I = 0.4 A, אפס את המונה וחכה 10 שניות. חשב קודם ואז בדוק',
   a:'<span class="m">Q = I⋅t = 0.4 ⋅ 10 = 4 C</span> — בדיוק מה שהמונה מראה',
-  apply:()=>{iS.value=0.4;aS.value=2;S8.Q=0;S8.t=0;refresh8()}},
+  apply:()=>{iS.value=0.4;aS.value=2;S8.Q=0;S8.t=0;refresh()}},
  {q:'כמה אלקטרונים בקולון?',goal:'קבע I = 1 A ואפס את המונה. כשהמונה מראה 1 C בדיוק, קרא את מספר האלקטרונים',
   a:'בערך <span class="m">6.25⋅10¹⁸</span> אלקטרונים — כי <span class="m">Q = n⋅e</span> ו-<span class="m">n = <span class="frac"><span>1</span><span>1.6⋅10⁻¹⁹</span></span></span>',
-  apply:()=>{iS.value=1;aS.value=2;S8.Q=0;S8.t=0;refresh8()}},
+  apply:()=>{iS.value=1;aS.value=2;S8.Q=0;S8.t=0;refresh()}},
  {q:'תיל עבה מול תיל דק',goal:'קבע I = 2 A והחלף בין A = 0.5 ל-A = 5. שים לב למהירות האלקטרונים',
   a:'בתיל העבה האלקטרונים נעים <b>לאט יותר</b>: אותה כמות אלקטרונים בשנייה מתפזרת על שטח גדול יותר, אז כל אלקטרון זז פחות',
-  apply:()=>{iS.value=2;aS.value=0.5;refresh8()}},
+  apply:()=>{iS.value=2;aS.value=0.5;refresh()}},
  {q:'אתגר: כמה זמן ל-60 C?',goal:'קבע I = 3 A. חשב קודם כמה זמן ייקח לצבור 60 C, אפס את המונה ובדוק (אל תחכה באמת — בדוק בחישוב על המסך)',
   a:'<span class="m">t = <span class="frac"><span>Q</span><span>I</span></span> = <span class="frac"><span>60</span><span>3</span></span> = 20 s</span>',
-  apply:()=>{iS.value=3;aS.value=2;S8.Q=0;S8.t=0;refresh8()}}
+  apply:()=>{iS.value=3;aS.value=2;S8.Q=0;S8.t=0;refresh()}}
 ];
 renderINV(INV8);
-refresh8();
+refresh();
 requestAnimationFrame(drawWire);
 
 /* ---------- practice: seeded exam generator, catmath style ---------- */
@@ -535,7 +535,7 @@ qSubmit.onclick=()=>{
  sumCard.hidden=false;
  document.getElementById('sumScore').textContent=score;
  document.getElementById('sumFb').textContent=
-  score>=9?'מצוין! שליטה מלאה בחוק אוהם ⚡':
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
   score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
   score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
   'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
