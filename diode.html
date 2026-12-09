@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>דיודה | מעבדות 1210</title>
+<meta name="description" content="מעבדה וירטואלית לשיעור 31 — דיודה: סמל, פעולה, אופיין I-V, מיישר חצי גל ומבחן עצמי.">
+<style>
+:root{
+  --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
+  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.78);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --art:#28457e;--artop:.06;
+}
+html.dark{
+  --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
+  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.78);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --art:#7ea6f8;--artop:.075;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
+.bar .title .n{white-space:normal;line-height:1.25}
+.ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
+.ibtn:active{transform:scale(.93)}
+.tabs{display:flex;gap:6px;margin:14px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:700;
+  padding:10px 2px;cursor:pointer;transition:background .2s,color .2s}
+.tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.card p{margin:0 0 10px}
+.muted{color:var(--muted)}
+/* collapsible */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0;font-size:16.5px}
+details.card summary .chev{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .25s;font-size:13px}
+details.card[open] summary .chev{transform:rotate(180deg)}
+details.card .body{padding:0 16px 16px}
+.eq{direction:ltr;text-align:center;font-size:22px;font-weight:800;margin:10px 0;letter-spacing:1px}
+.eq small{font-size:13px;font-weight:400;color:var(--muted)}
+.tri{display:flex;justify-content:center;margin:12px 0}
+table.units{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sl{margin:16px 0 4px}
+.sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
+input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v.hidden-val{color:var(--amber)}
+.shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
+  padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
+.shortwarn.show{display:block}
+.shortwarn small{display:block;font-weight:400;color:var(--fg);margin-top:5px}
+.hiderow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hiderow button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;font:inherit;font-size:13.5px;
+  font-weight:700;padding:7px 14px;cursor:pointer}
+.hiderow button.on{background:color-mix(in srgb,var(--amber) 22%,transparent);border-color:var(--amber);color:var(--amber)}
+.guess{display:flex;gap:8px;align-items:center;margin-top:10px}
+.guess input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:17px;padding:10px 12px;direction:ltr;text-align:center}
+.guess button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.7}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.sol{background:var(--bg);border:1px solid var(--line);color:var(--fg);font-weight:400}
+.qitem{margin-bottom:14px}
+.qitem .qnum{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.opts button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+.inv-q{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.inv-q .q{font-weight:700;font-size:15.5px}
+.inv-q .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.inv-q .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+.inv-q .ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:14.5px}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.lvl button{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;
+  font-size:14px;padding:12px 4px;cursor:pointer}
+.lvl button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.lvl button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lvlnote{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.qcard{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px}
+.qtext{font-size:16.5px;font-weight:700;line-height:1.6;margin-bottom:14px;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:15.5px;
+  padding:12px 14px;cursor:pointer;text-align:right}
+.opts button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.numrow{display:flex;gap:8px;align-items:center}
+.numrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:18px;padding:11px 12px;direction:ltr;text-align:center}
+.numrow .unit{font-weight:700;color:var(--muted);flex:none}
+.qbtns{display:flex;gap:8px;margin-top:14px}
+.qbtns .primary{flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:15.5px;padding:12px;cursor:pointer}
+.qbtns .ghost{border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer}
+.score{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.score b{color:var(--ok)}
+[hidden]{display:none!important}
+svg text{user-select:none}
+/* math notation (offline, no CDN) */
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+.m .u{font-style:normal}
+.eqm{display:block;text-align:center;font-size:23px;margin:12px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;font-style:italic}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em;line-height:1.25}
+.frac>span:last-child{padding:0 .3em;line-height:1.25}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.sqrt{display:inline-flex;align-items:stretch;font-style:italic}
+.sqrt .rad{font-size:1.05em;align-self:flex-end}
+.sqrt .radc{border-top:1.6px solid currentColor;padding:0 .2em;margin-top:.1em}
+/* prominent back button */
+.backbtn{flex:none;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  border-radius:99px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:var(--shadow);transition:transform .1s}
+.backbtn:active{transform:scale(.94)}
+.backbtn .arw{font-size:17px;line-height:1}
+/* real data toggle */
+.realrow{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;margin:14px 0 4px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.realrow .tx b{font-size:14.5px}
+.realrow .tx div{font-size:12.5px;color:var(--muted);margin-top:1px}
+.switch{position:relative;flex:none;width:52px;height:30px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .knob{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.switch .knob:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked+.knob{background:var(--ok)}
+.switch input:checked+.knob:before{transform:translateX(-22px)}
+.batt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.batt button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer}
+.batt button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.batt button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+/* investigation steps */
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+.step .num{flex:none;width:36px;height:36px;border-radius:12px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.step:nth-child(3n+1) .num{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.step:nth-child(3n+2) .num{background:linear-gradient(135deg,#d97706,#b45309)}
+.step:nth-child(3n) .num{background:linear-gradient(135deg,#059669,#047857)}
+html.dark .step:nth-child(3n+1) .num{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+html.dark .step:nth-child(3n+2) .num{background:linear-gradient(135deg,#f59e0b,#d97706)}
+html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#059669)}
+.step .sbody{flex:1;min-width:0}
+.step .q{font-weight:800;font-size:15.5px;line-height:1.5}
+.step .goal{font-size:13.5px;color:var(--muted);margin-top:3px}
+.step .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.step .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:8px 15px;cursor:pointer}
+.step .btns button.do{border-color:var(--accent);color:var(--accent)}
+.step .ans{margin-top:10px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14.5px;line-height:1.65}
+/* cat mascot */
+.cat{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.cat.big{width:110px;height:110px}
+/* desktop layout */
+@media(min-width:920px){
+  .wrap{max-width:1060px}
+  .labgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .labgrid .card{margin-bottom:0}
+  .tabs{max-width:560px;margin:16px auto}
+  #tab-explain{max-width:760px;margin:0 auto}
+  #tab-investigate{max-width:760px;margin:0 auto}
+  #tab-practice{max-width:760px;margin:0 auto}
+  .eq{font-size:24px}
+}
+.altbtn{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 16px;cursor:pointer}
+.altbtn.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><a class="backbtn" href="index.html"><span class="arw">→</span> דף הבית</a><span class="n">שיעור 31 · דיודה</span></div>
+    <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="explain" class="on">הסבר</button>
+    <button data-tab="lab">פרמטרים</button>
+    <button data-tab="investigate">חקירה</button>
+    <button data-tab="practice">תרגול</button>
+  </div>
+
+  <!-- הסבר -->
+  <section id="tab-explain">
+    <details class="card" open>
+      <summary><h3>הדיודה: סמל ומבנה</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>דיודה היא רכיב עם שני דקים: <b>אנודה</b> (+) ו<b>קתודה</b> (−). בסמל המשולש מצביע בכיוון הזרם הרגיל, והקו האנכי מסמן את הקתודה.</p>
+        <p>דיודה מוליכה זרם <b>בכיוון אחד בלבד</b>. כשהאנודה חיובית יותר מהקתודה היא בהולכה קדמית, וכשהיא שלילית יותר, הדיודה חסומה ואין זרם.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>אופיין I-V של דיודת צורן</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>במתח קדמי <b>מתחת ל-0.7 וולט</b> כמעט לא עובר זרם. ממתח זה הדיודה מוליכה, והמתח עליה נשאר <b>כ-0.7 וולט</b> גם כשהזרם גדל.</p>
+        <p>הזרם נקבע על ידי הנגד הטורי: <span class="m">I = (V − 0.7) / R</span>. במתח אחורי אין זרם.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>שימושים: מיישר חצי גל</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>במיישר חצי גל הדיודה מעבירה רק את החצי החיובי של אות החילופין. החצי השלילי נחסם.</p>
+        <p>שיא היציאה קטן ב-0.7 וולט משיא הכניסה: <span class="m">V_out = V_in − 0.7</span>.</p>
+        <p>דיודה משמשת גם להגנה: היא חוסמת זרם אם מחברים מקור מתח הפוך.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- פרמטרים (המעבדה) -->
+  <section id="tab-lab" hidden>
+    <div class="labgrid">
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>אופיין I-V</h3>
+          <canvas id="cvA31" width="640" height="300" style="width:100%;display:block"></canvas>
+          <div class="caption" id="capA31"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>מתח קדמי V</span><span class="val" id="v31Val"></span></div>
+            <input type="range" id="v31S" min="-5" max="10" step="0.1" value="3"></div>
+          <div class="sl"><div class="row"><span>נגד טורי R</span><span class="val" id="r31Val"></span></div>
+            <input type="range" id="r31S" min="100" max="2000" step="100" value="1000"></div>
+          <div class="reads">
+            <div class="read"><div class="k">זרם I</div><div class="v" id="outI31"></div></div>
+            <div class="read"><div class="k">מתח על הדיודה</div><div class="v" id="outVd31"></div></div>
+            <div class="read"><div class="k">מצב</div><div class="v" id="outSt31"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>מיישר חצי גל</h3>
+          <canvas id="cvB31" width="640" height="400" style="width:100%;display:block"></canvas>
+          <div class="caption" id="capB31"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>משרעת כניסה</span><span class="val" id="vp31Val"></span></div>
+            <input type="range" id="vp31S" min="1" max="10" step="0.5" value="5"></div>
+          <div class="reads">
+            <div class="read"><div class="k">שיא כניסה</div><div class="v" id="outIn31"></div></div>
+            <div class="read"><div class="k">שיא יציאה</div><div class="v" id="outOut31"></div></div>
+            <div class="read"><div class="k">מתח על הדיודה</div><div class="v" id="outVdr31"></div></div>
+          </div>
+        </div>
+        <div class="card" style="text-align:center">
+          <img class="cat big" data-cat alt="חתול המעבדה" style="margin:0 auto">
+          <div class="muted" style="font-size:13px;margin-top:4px">המדריך של המעבדה. כשתענה נכון בתרגול, הוא יחכה לך בכרטיס הציון</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- חקירה -->
+  <section id="tab-investigate" hidden>
+    <div class="card"><h3>חקירה מודרכת</h3>
+      <p class="muted">שישה צעדים מסודרים. בכל צעד: הוראה, כפתור שמכין את המעבדה בשבילך, ותשובה להשוואה.</p></div>
+    <div id="invList"></div>
+  </section>
+
+  <!-- תרגול -->
+  <section id="tab-practice" hidden>
+    <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
+      <p class="muted">עשר שאלות אמריקאיות מסוגים שונים, כולן על דיודה: זרם והמתח על דיודת צורן, 0.7 וולט, מתח אחורי, מיישר חצי גל, סמל ושימושים. אלה הנושאים שמוסברים בלשונית הסבר. סמן תשובה בכל שאלה, ובסוף לחץ «הגש»: תקבל את הציון, סימון של התשובה הנכונה וחישוב מלא. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים. גרסה מספר <b id="exVer">1</b>.</p></div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
+      <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
+      <div style="font-size:52px;font-weight:800;margin:2px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
+      <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
+      <div class="qbtns">
+        <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:10px">גלול מטה לראות את הסימונים והחישובים של כל שאלה</div>
+    </div>
+    <div id="qList"></div>
+    <div class="qbtns" style="margin-top:4px">
+      <button class="primary" id="qSubmit">הגש ✅</button>
+    </div>
+  </section>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+/*raf-throttle*/(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=function(cb){const w=function(ts){const lab=document.getElementById('tab-lab');if(document.hidden||(lab&&lab.hidden)){return raf(w)}if(cb.__t&&ts-cb.__t<30){return raf(w)}cb.__t=ts;cb(ts)};return raf(w)}})();
+
+(()=>{const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y,m){if(/[\u0590-\u05FF]/.test(t))return f.call(this,t,x,y,m);const d=this.direction;this.direction='ltr';f.call(this,t,x,y,m);this.direction=d}})(); /* latin/number-only canvas text: force LTR so '150 W' is not reversed in RTL pages */
+
+if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
+else document.querySelectorAll('img[data-cat]').forEach(i=>i.style.display='none');
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}if(window.__ready)drawGraph()}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+function showTab(name){
+ tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+ ['explain','lab','investigate','practice'].forEach(t=>{document.getElementById('tab-'+t).hidden=t!==name});
+ if(name==='lab')drawGraph();
+}
+tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- shared helpers ---------- */
+const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
+const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const B=s=>'\u2066'+s+'\u2069';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderINV(list){const invList=document.getElementById('invList');list.forEach((it,i)=>{
+ const d=document.createElement('div');d.className='step';
+ d.innerHTML=`<div class="num">${i+1}</div><div class="sbody">
+  <div class="q">${it.q}</div><div class="goal">${it.goal}</div>
+  <div class="btns"><button class="do" data-a="show">בצע במעבדה ←</button><button data-a="ans">הצג תשובה</button></div>
+  <div class="ans" hidden>${it.a}</div></div>`;
+ d.querySelector('[data-a=show]').onclick=()=>{it.apply();showTab('lab');scrollTo({top:0,behavior:'smooth'})};
+ d.querySelector('[data-a=ans]').onclick=e=>{const an=d.querySelector('.ans');an.hidden=!an.hidden;e.target.textContent=an.hidden?'הצג תשובה':'הסתר תשובה'};
+ invList.appendChild(d)})}
+/* ---------- voltcat drawing helpers (ported from yaakov3h.neocities.org/voltcat with Yaakov's approval) ---------- */
+const VCPI=Math.PI;
+function vctxt(c,s,x,y,o){o=o||{};s=String(s);const sz=Math.max(o.sz||12,12),wt=o.b?'bold ':'',fam='px Arial,sans-serif';c.fillStyle=o.col||cssv('--fg');c.textBaseline=o.bl||'middle';
+ if(!/_[A-Za-z0-9]|\^-?\d/.test(s)){c.font=wt+sz+fam;c.textAlign=o.al||'center';c.fillText(s,x,y);return}
+ const segs=[];s.replace(/_([A-Za-z0-9]+)|\^(-?\d+)|([^_^]+|[_^])/g,(m,a,b,t)=>{segs.push(a?{t:a,k:1}:b?{t:b,k:2}:{t:t,k:0})});
+ const f=k=>wt+(k?Math.round(sz*.7):sz)+fam;let w=0;segs.forEach(g=>{c.font=f(g.k);g.w=c.measureText(g.t).width;w+=g.w});
+ const al=o.al||'center';let cx=al==='center'?x-w/2:al==='right'||al==='end'?x-w:x;c.textAlign='left';
+ segs.forEach(g=>{c.font=f(g.k);c.fillText(g.t,cx,y+(g.k===1?sz*.28:g.k===2?-sz*.38:0));cx+=g.w})}
+function vcwire(c,pts,w){c.strokeStyle=cssv('--fg');c.lineWidth=w||2.5;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function vcflow(c,pts,n,speed,t,dir){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}
+ c.fillStyle=cssv('--amber');c.strokeStyle=cssv('--fg');c.lineWidth=1;
+ for(let k=0;k<n;k++){let u=((k/n)+(dir||1)*t*speed)%1;if(u<0)u+=1;let d=u*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}
+  const f=seg[i]?d/seg[i]:0,x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;c.beginPath();c.arc(x,y,3.4,0,7);c.fill();c.stroke()}}
+function vcres(c,x,y,w,h,label){c.fillStyle=cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2.5;c.beginPath();c.roundRect?c.roundRect(x,y,w,h,6):c.rect(x,y,w,h);c.fill();c.stroke();if(label)vctxt(c,label,x+w/2,y+h/2,{sz:11,b:1})}
+function vcbatt(c,x,y,h,label){c.fillStyle=cssv('--accent');c.beginPath();c.roundRect?c.roundRect(x-15,y,30,h,7):c.rect(x-15,y,30,h);c.fill();vctxt(c,'+',x,y+11,{col:'#fff',b:1,sz:14});vctxt(c,'−',x,y+h-10,{col:'#fff',b:1,sz:14});if(label)vctxt(c,label,x,y+h/2,{col:'#fff',b:1,sz:12})}
+function vcgraph(c,X,Y,W,H,series,o){c.save();c.strokeStyle=cssv('--muted');c.lineWidth=1.4;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y+H);c.lineTo(X+W,Y+H);c.stroke();
+ const sx=x=>X+(x-o.x0)/(o.x1-o.x0)*W,sy=y=>Y+H-(y-o.y0)/(o.y1-o.y0)*H;
+ c.globalAlpha=.18;c.beginPath();for(let i=1;i<4;i++){c.moveTo(X,Y+H*i/4);c.lineTo(X+W,Y+H*i/4)}c.stroke();c.globalAlpha=1;
+ series.forEach(s=>{c.strokeStyle=s.col||cssv('--accent');c.lineWidth=s.w||2.6;c.setLineDash(s.dash||[]);c.beginPath();let st=false;s.pts.forEach(p=>{const px=sx(p[0]),py=Math.max(Y-4,Math.min(Y+H+2,sy(p[1])));if(!st){c.moveTo(px,py);st=true}else c.lineTo(px,py)});c.stroke();c.setLineDash([])});
+ if(o.mark){c.fillStyle=cssv('--fg');c.beginPath();c.arc(sx(o.mark[0]),Math.max(Y,Math.min(Y+H,sy(o.mark[1]))),4.5,0,7);c.fill()}
+ if(o.xl)vctxt(c,o.xl,X+W,Y+H+16,{al:'right',sz:11});
+ if(o.yl)vctxt(c,o.yl,X+2,Y-5,{al:'left',sz:11});
+ c.restore()}
+const vcsx=(o,W,X)=>x=>X+(x-o.x0)/(o.x1-o.x0)*W;
+function vcarrow(c,x1,y1,x2,y2,w,color){c.strokeStyle=color||cssv('--fg');c.fillStyle=color||cssv('--fg');c.lineWidth=w||2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1),h=6+w;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45));c.lineTo(x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45));c.closePath();c.fill()}
+function vcbulb(c,x,y,glow,r){r=r||18;if(glow>0){const g=c.createRadialGradient(x,y,2,x,y,r*2.2);g.addColorStop(0,'rgba(255,230,80,'+Math.min(.9,glow)+')');g.addColorStop(1,'rgba(255,230,80,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.2,0,7);c.fill()}
+ c.fillStyle=glow>0.05?'rgba(255,240,150,'+(.35+.6*Math.min(1,glow))+')':cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+ c.beginPath();c.moveTo(x-6,y+r*.6);c.lineTo(x-4,y-2);c.lineTo(x,y+4);c.lineTo(x+4,y-2);c.lineTo(x+6,y+r*.6);c.stroke();
+ c.fillStyle=cssv('--fg');c.fillRect(x-6,y+r,12,7)}
+const loopPts=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+const VCK=640/360;
+
+/* ---------- lab 31: diode (voltcat diode port: I-V + half-wave rectifier) ---------- */
+const S31={V:3,R:1000,Vp:5,tt:0};
+const n31=v=>String(+v.toPrecision(3));
+function refresh(){refresh31()}
+function drawGraph(){}
+let last31=0;
+function loop31(ts){const dt=last31?Math.min(0.1,(ts-last31)/1000):0;last31=ts;S31.tt+=dt;draw31();requestAnimationFrame(loop31)}
+
+function refresh31(){
+ S31.V=+v31S.value;S31.R=+r31S.value;S31.Vp=+vp31S.value;
+ v31Val.textContent=S31.V+' V';r31Val.textContent=S31.R+' \u03a9';vp31Val.textContent=S31.Vp+' V';
+ const on=S31.V>0.7,I=on?(S31.V-0.7)/S31.R:0,Vd=on?0.7:S31.V;
+ outI31.textContent=n31(I*1000)+' mA';outVd31.textContent=n31(Vd)+' V';outSt31.textContent=on?'מוליכה':'חסומה';
+ capA31.textContent=on?'הדיודה מוליכה: המתח עליה כ-0.7 V והנגד קובע את הזרם':(S31.V<0?'מתח אחורי: הדיודה חסומה ואין זרם':'מתחת ל-0.7 V כמעט לא עובר זרם');
+ const vo=Math.max(0,S31.Vp-0.7);
+ outIn31.textContent=S31.Vp+' V';outOut31.textContent=n31(vo)+' V';outVdr31.textContent=n31(Math.min(S31.Vp,0.7))+' V';
+ capB31.textContent='רק החצי החיובי עובר, ושיא היציאה קטן ב-0.7 V משיא הכניסה';
+}
+function draw31(){
+ const ink=cssv('--fg'),deep=cssv('--accent2'),line=cssv('--line');
+ let cv=document.getElementById('cvA31'),c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ const x0=40,y0=128,w=290,h=100,vmin=-5,vmax=10,X=v=>x0+(v-vmin)/(vmax-vmin)*w,Imax=(vmax-0.7)/S31.R*1000,Y=i=>y0-i/Imax*h;
+ c.strokeStyle=line;c.lineWidth=1.2;c.beginPath();c.moveTo(X(vmin),y0);c.lineTo(X(vmax),y0);c.moveTo(X(0),y0+8);c.lineTo(X(0),y0-h-4);c.stroke();
+ c.strokeStyle=line;c.setLineDash([3,4]);c.beginPath();c.moveTo(X(0.7),y0);c.lineTo(X(0.7),y0-h);c.stroke();c.setLineDash([]);
+ c.strokeStyle=deep;c.lineWidth=3;c.lineJoin='round';c.beginPath();c.moveTo(X(vmin),y0);c.lineTo(X(0.7),y0);c.lineTo(X(vmax),Y(Imax));c.stroke();
+ const on=S31.V>0.7,I=on?(S31.V-0.7)/S31.R*1000:0;
+ c.fillStyle='#d9604a';c.beginPath();c.arc(X(S31.V),Y(I),6,0,7);c.fill();
+ vctxt(c,'0.7 V',X(0.7)+16,y0+16,{sz:12});vctxt(c,'V',X(vmax)-4,y0+16,{sz:12});vctxt(c,'I (mA)',X(0)+34,y0-h-6,{sz:12});
+ vctxt(c,'חסימה',X(-2.5),y0-14,{sz:12});vctxt(c,'הולכה',X(5.5),y0-h*.35,{sz:12});
+ c.restore();
+ cv=document.getElementById('cvB31');c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ const xx=30,ww=300,hh=40,vp=S31.Vp,sc=hh/Math.max(10,vp),vk=0.7,ph=S31.tt*2;
+ const ax=(y)=>{c.strokeStyle=line;c.lineWidth=1;c.beginPath();c.moveTo(xx,y);c.lineTo(xx+ww,y);c.stroke()};
+ vctxt(c,'V_in',xx+16,62-hh-8,{sz:12});ax(62);
+ trace31(c,x=>vp*Math.sin(x*3*2*Math.PI-ph)*sc/hh,xx,62,ww,hh,200,ink,2.2);
+ vctxt(c,'V_out',xx+18,166-hh-8,{sz:12});ax(166);
+ trace31(c,x=>Math.max(0,vp<vk?0:vp*Math.sin(x*3*2*Math.PI-ph)-vk)*sc/hh,xx,166,ww,hh,200,deep,3);
+ c.restore();
+}
+function trace31(c,fn,x0,y0,w,hh,n,color,lw){c.strokeStyle=color;c.lineWidth=lw;c.lineJoin='round';c.beginPath();for(let i=0;i<=n;i++){const x=i/n,y=y0-fn(x)*hh;i?c.lineTo(x0+x*w,y):c.moveTo(x0,y)}c.stroke()}
+[v31S,r31S,vp31S].forEach(e=>e.oninput=refresh31);
+const INV31=[
+ {q:'מתחת לברך',goal:'קבע V = 0.5 V. מה הזרם והמצב של הדיודה?',a:'מתחת ל-0.7 V כמעט לא עובר זרם, והדיודה חסומה',apply:()=>{v31S.value=0.5;r31S.value=1000;refresh31()}},
+ {q:'הולכה קדמית',goal:'קבע V = 3 V ו-R = 1000 Ω. חשב לפי <span class="m">I = (V − 0.7)/R</span> ובדוק מול הקריאה. מה המתח על הדיודה?',a:'<span class="m">I = (3 − 0.7)/1000 = 2.3 mA</span>, והמתח על הדיודה כ-0.7 V',apply:()=>{v31S.value=3;r31S.value=1000;refresh31()}},
+ {q:'שינוי הנגד',goal:'השאר V = 3 V והקטן את R ל-500 Ω. מה קורה לזרם ולמתח על הדיודה?',a:'הזרם גדל ל-4.6 mA, ואילו המתח על הדיודה נשאר כ-0.7 V',apply:()=>{v31S.value=3;r31S.value=500;refresh31()}},
+ {q:'מתח אחורי',goal:'קבע V שלילי, למשל −3 V. מה הזרם?',a:'במתח אחורי הדיודה חסומה ואין זרם',apply:()=>{v31S.value=-3;r31S.value=1000;refresh31()}},
+ {q:'מיישר חצי גל',goal:'בפאנל המיישר קבע משרעת 5 V. מה שיא היציאה, ומה קורה לחצי השלילי?',a:'<span class="m">V_out = 5 − 0.7 = 4.3 V</span>. החצי השלילי נחסם',apply:()=>{vp31S.value=5;refresh31()}}
+];
+renderINV(INV31);
+refresh31();
+requestAnimationFrame(loop31);
+
+/* ---------- practice: seeded exam generator, catmath style ---------- */
+const QUIZ_N=10;
+const qList=document.getElementById('qList'),sumCard=document.getElementById('sumCard'),qSubmit=document.getElementById('qSubmit');
+function m32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const xr=(R,a,b)=>a+Math.floor(R()*(b-a+1));
+const rpick=(R,arr)=>arr[Math.floor(R()*arr.length)];
+function nOpts(R,ans,unit,cands){
+ const seen=new Set([fmt(ans)]);const wrongs=[];
+ const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4,ans+1,ans-1];
+ for(const w of pool){if(wrongs.length>=3)break;if(!isFinite(w)||w<=0)continue;const s=fmt(w);
+  if(!seen.has(s)){seen.add(s);wrongs.push(s+' '+unit)}}
+ const out=[{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+const shuf30=(R,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L10=x=>Math.log10(x);
+const sOpts=(R,ans,unit,cands)=>{const seen=new Set([fmt(ans)]);const w=[];for(const x of [...cands,-ans,ans*2,ans/2,ans+1,ans-1,ans*10]){if(w.length>=3)break;if(!isFinite(x))continue;const s=fmt(x);if(!seen.has(s)){seen.add(s);w.push(s+(unit?' '+unit:''))}}
+ return shuf30(R,[{t:fmt(ans)+(unit?' '+unit:''),ok:true},...w.map(t=>({t,ok:false}))])};
+const BANK=[
+ R=>{const V=rpick(R,[3,5,6,9,12]),Rr=rpick(R,[330,470,1000,2200]),I=(V-0.7)/Rr*1000;
+  return{tag:'dI',q:`דיודת צורן מקדמת בטור לנגד ${B(fmt(Rr)+' Ω')} ממקור ${B(fmt(V)+' V')}.\nמה הזרם, במילי-אמפר?`,
+   opts:sOpts(R,I,'mA',[V/Rr*1000,(V+0.7)/Rr*1000,I*10]),
+   expl:`<span class="m">I = ${FR('V − 0.7','R')} = ${FR(fmt(V)+' − 0.7',fmt(Rr))} = ${fmt(I)} mA</span>`}},
+ R=>{const V=rpick(R,[3,5,6,9,12]),Rr=rpick(R,[330,470,1000,2200]);
+  return{tag:'dVd',q:`דיודת צורן מוליכה בטור לנגד ${B(fmt(Rr)+' Ω')} ממקור ${B(fmt(V)+' V')}.\nמה המתח על הדיודה?`,
+   opts:sOpts(R,0.7,'V',[V,V-0.7,0.3]),
+   expl:`דיודת צורן מוליכה משאירה על עצמה בערך <span class="m">0.7 V</span>, כל עוד המתח גבוה מ-0.7 V`}},
+ R=>{const V=rpick(R,[3,5,6,9,12]),vr=V-0.7;
+  return{tag:'dVr',q:`דיודת צורן מוליכה בטור לנגד ממקור ${B(fmt(V)+' V')}.\nמה המתח על הנגד?`,
+   opts:sOpts(R,vr,'V',[V,V+0.7,0.7]),
+   expl:`המתח על הדיודה כ-0.7 V, ולכן על הנגד: <span class="m">${fmt(V)} − 0.7 = ${fmt(vr)} V</span>`}},
+ R=>{const Vp=rpick(R,[2,3,5,9,12]),vo=Vp-0.7;
+  return{tag:'dRect',q:`מיישר חצי גל עם דיודת צורן. משרעת הכניסה ${B(fmt(Vp)+' V')}.\nמה שיא היציאה?`,
+   opts:sOpts(R,vo,'V',[Vp,Vp+0.7,vo/2]),
+   expl:`<span class="m">V_out = V_in − 0.7 = ${fmt(Vp)} − 0.7 = ${fmt(vo)} V</span>`}},
+ R=>{const V=rpick(R,[5,9,12]),I=rpick(R,[2,5,10,20]),Rr=(V-0.7)/I*1000;
+  return{tag:'dR',q:`דיודת צורן מוליכה ממקור ${B(fmt(V)+' V')}. רוצים זרם ${B(fmt(I)+' mA')}.\nמה הנגד הטורי, באוהם?`,
+   opts:sOpts(R,Rr,'Ω',[V/I*1000,(V+0.7)/I*1000,Rr/10]),
+   expl:`<span class="m">R = ${FR('V − 0.7','I')} = ${FR(fmt(V)+' − 0.7',fmt(I)+' mA')} = ${fmt(Rr)} Ω</span>`}},
+ R=>{const V=rpick(R,[3,5,9,12]),Rr=rpick(R,[330,470,1000]),I=(V-0.7)/Rr*1000,P=0.7*I;
+  return{tag:'dP',q:`דיודת צורן מוליכה בטור לנגד ${B(fmt(Rr)+' Ω')} ממקור ${B(fmt(V)+' V')}.\nמה ההספק בדיודה, במילי-ואט?`,
+   opts:sOpts(R,P,'mW',[V*I,I*I*Rr,P*10]),
+   expl:`הזרם <span class="m">${fmt(I)} mA</span>, והמתח על הדיודה 0.7 V: <span class="m">P = 0.7 ⋅ ${fmt(I)} = ${fmt(P)} mW</span>`}},
+ R=>{const opts=shuf30(R,[{t:'אין זרם, הדיודה חסומה',ok:true},{t:'זרם גדול מאוד',ok:false},{t:'זרם של 0.7 mA',ok:false},{t:'המתח על הדיודה אפס',ok:false}]);
+  return{tag:'dRev',q:'מה קורה בדיודה כשמחברים אותה במתח אחורי?',opts,
+   expl:'במתח אחורי (האנודה שלילית יותר מהקתודה) הדיודה חסומה ואין זרם'}},
+ R=>{const opts=shuf30(R,[{t:'כשהאנודה חיובית יותר מהקתודה',ok:true},{t:'כשהקתודה חיובית יותר מהאנודה',ok:false},{t:'רק בזרם חילופין',ok:false},{t:'בשני הכיוונים באותה מידה',ok:false}]);
+  return{tag:'dDir',q:'מתי דיודה מוליכה?',opts,
+   expl:'דיודה מוליכה בכיוון אחד: כשהאנודה חיובית יותר מהקתודה (הולכה קדמית)'}},
+ R=>{const opts=shuf30(R,[{t:'כמעט לא עובר זרם',ok:true},{t:'עובר זרם גדול',ok:false},{t:'הדיודה נשרפת',ok:false},{t:'המתח על הדיודה אפס',ok:false}]);
+  return{tag:'dKnee',q:'מה קורה בדיודת צורן במתח קדמי של 0.4 וולט?',opts,
+   expl:'מתחת ל-0.7 V הדיודה עוד לא מוליכה, ולכן כמעט לא עובר זרם'}},
+ R=>{const opts=shuf30(R,[{t:'רק החצי החיובי של האות',ok:true},{t:'שני החצאים',ok:false},{t:'רק החצי השלילי',ok:false},{t:'אות ישר קבוע לגמרי',ok:false}]);
+  return{tag:'dHalf',q:'מה עובר במיישר חצי גל עם דיודה אחת?',opts,
+   expl:'הדיודה מוליכה רק כשהכניסה חיובית, ולכן עובר רק החצי החיובי (פחות 0.7 V)'}},
+ R=>{const opts=shuf30(R,[{t:'הקו האנכי הוא הקתודה, והמשולש מצביע בכיוון הזרם',ok:true},{t:'הקו האנכי הוא האנודה',ok:false},{t:'המשולש מצביע נגד כיוון הזרם',ok:false},{t:'אין הבדל בין הדקים',ok:false}]);
+  return{tag:'dSym',q:'מה נכון על סמל הדיודה?',opts,
+   expl:'בסמל המשולש מצביע בכיוון הזרם הרגיל, והקו האנכי מסמן את הקתודה'}},
+ R=>{const opts=shuf30(R,[{t:'המרת אות חילופין לזרם בכיוון אחד',ok:true},{t:'הגברת אות',ok:false},{t:'הכפלת הזרם',ok:false},{t:'הפיכת הפאזה ב-180°',ok:false}]);
+  return{tag:'dUse',q:'לאיזה שימוש מתאימה דיודה?',opts,
+   expl:'דיודה מעבירה זרם בכיוון אחד, ולכן משמשת למיישר שהופך חילופין לזרם בכיוון אחד'}},
+];
+
+let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
+function genExam(){
+ const R=m32(examSeed);
+ const bank=BANK.slice();
+ const qs=[];
+ for(let i=0;i<QUIZ_N;i++)qs.push(bank.splice(Math.floor(R()*bank.length),1)[0](R));
+ for(let i=qs.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+ return qs;
+}
+function renderExam(){
+ submitted=false;sumCard.hidden=true;qList.innerHTML='';qSubmit.parentElement.hidden=false;
+ document.getElementById('exVer').textContent=examVer;
+ exam=genExam();
+ exam.forEach((it,qi)=>{
+  it.sel=-1;
+  const d=document.createElement('div');d.className='qcard qitem';
+  d.innerHTML=`<div class="qnum">שאלה ${qi+1} מתוך ${QUIZ_N}</div><div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>`;
+  d.querySelector('.qtext').textContent=it.q;
+  const box=d.querySelector('.opts');
+  it.opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
+   b.onclick=()=>{if(submitted)return;[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.sel=oi};
+   box.appendChild(b)});
+  it.card=d;qList.appendChild(d)});
+}
+qSubmit.onclick=()=>{
+ submitted=true;qSubmit.parentElement.hidden=true;
+ let score=0;
+ exam.forEach(it=>{
+  const box=it.card.querySelector('.opts');
+  [...box.children].forEach((b,i)=>{b.classList.remove('sel');if(it.opts[i].ok)b.classList.add('right');else if(i===it.sel)b.classList.add('wrong')});
+  const ok=it.sel>=0&&it.opts[it.sel].ok;if(ok)score++;
+  const fb=it.card.querySelector('.fb');fb.hidden=false;fb.className='fb sol';
+  fb.innerHTML=(ok?'✅ <b>נכון.</b> ':it.sel<0?'⚪ <b>לא נענתה.</b> ':'❌ <b>לא נכון.</b> ')+it.expl;
+ });
+ sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=score;
+ document.getElementById('sumFb').textContent=
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
+  score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
+  score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
+ sumCard.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('sumNew').onclick=()=>{examVer++;examSeed=1+Math.floor(Math.random()*1e9);renderExam();scrollTo({top:0,behavior:'smooth'})};
+window.__ready=true;
+refresh();renderExam();
+{const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
+</script>
+</body>
+</html>
