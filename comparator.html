@@ -63,9 +63,9 @@ table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent);min-width:0}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
-.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .read .v.hidden-val{color:var(--amber)}
 .shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
   padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
@@ -391,7 +391,7 @@ function refresh41(){
  vr41Val.textContent=S41.Vr+' V';a41Val.textContent=S41.A+' V';h41Val.textContent=S41.h+' V';vi41Val.textContent=S41.Vi+' V';vf41Val.textContent=S41.Vf+' V';
  const t=th41();outHi41.textContent=n41(t.vh)+' V';outLo41.textContent=n41(t.vl)+' V';outDu41.textContent=n41(duty41())+' %';
  capA41.textContent=S41.h>0?'היסטרזיס: היציאה עולה מעל הסף העליון ויורדת מתחת לסף התחתון':(S41.Vr===0?'מתח ייחוס אפס: גלאי אפס':'היציאה גבוהה כל עוד הכניסה מעל V_ref');
- const hi=S41.Vi>S41.Vf;outQ41.textContent=hi?'גבוהה (+V_sat)':'נמוכה (\u2212V_sat)';outDf41.textContent=n41(S41.Vi-S41.Vf)+' V';
+ const hi=S41.Vi>S41.Vf;outQ41.textContent=hi?'גבוהה':'נמוכה';outDf41.textContent=n41(S41.Vi-S41.Vf)+' V';
  capB41.textContent=hi?'V_in גדול מ-V_ref, ולכן היציאה גבוהה':'V_in קטן מ-V_ref (או שווה לו), ולכן היציאה נמוכה';
 }
 function tri41(c,x,y,w,h,pm){const ink=cssv('--fg');c.fillStyle=cssv('--card');c.strokeStyle=ink;c.lineWidth=2.4;c.lineJoin='round';c.beginPath();c.moveTo(x,y);c.lineTo(x,y+h);c.lineTo(x+w,y+h/2);c.closePath();c.fill();c.stroke();vctxt(c,pm[0],x+9,y+h*.3,{sz:13,b:1});vctxt(c,pm[1],x+9,y+h*.7,{sz:13,b:1})}
