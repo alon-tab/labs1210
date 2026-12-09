@@ -254,7 +254,7 @@ html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#05
       <div class="body">
         <p>אם ההתנגדות החיצונית יורדת לאפס (<b>קצר חשמלי</b>), הנוסחה <span class="m">I = <span class="frac"><span>V</span><span>R</span></span></span> הייתה נותנת זרם אינסופי — ובמציאות זה לא קורה.</p>
         <p>לכל סוללה אמיתית יש <b>התנגדות פנימית</b> קטנה, <span class="m">r</span>, והזרם בפועל הוא <span class="m">I = <span class="frac"><span>V</span><span>R + r</span></span></span>. בקצר, הזרם מוגבל ל-<span class="m"><span class="frac"><span>V</span><span>r</span></span></span> והסוללה עצמה מתחממת.</p>
-        <p class="muted">במצב הרגיל של המעבדה הסוללה כוללת התנגדות פנימית <span class="m">r = 1 Ω</span> — הורד את <span class="m">R</span> לאפס בלשונית פרמטרים וראה מה קורה. במצב «נתונים אמיתיים» הנגדים הם מסדרת E12 עם סבילות ±5%, כמו נגדים במעבדה אמיתית. בתרגילים בלשונית תרגול מניחים סוללה אידאלית.</p>
+        <p class="muted">במצב הרגיל של המעבדה הסוללה כוללת התנגדות פנימית <span class="m">r = 1 Ω</span> — הורד את <span class="m">R</span> לאפס בלשונית פרמטרים וראה מה קורה. במצב «נתונים אמיתיים» הנגדים הם מסדרת E12 עם סבילות ±5%, כמו נגדים במעבדה אמיתית.</p>
       </div>
     </details>
   </section>
@@ -331,7 +331,7 @@ html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#05
   <!-- תרגול -->
   <section id="tab-practice" hidden>
     <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
-      <p class="muted">עשר שאלות חישוב אמריקאיות מסוגים שונים — חוק אוהם, הספק, טור ומקביל. סמן תשובה בכל שאלה, ובסוף לחץ «הגש» — תקבל את הציון, סימון של התשובה הנכונה בכל שאלה וחישוב מלא של הפתרון. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים — גרסה מספר <b id="exVer">1</b>. בתרגילים מניחים סוללה אידאלית.</p></div>
+      <p class="muted">עשר שאלות חישוב אמריקאיות מסוגים שונים — כולן על חוק אוהם והיחס בין זרם למתח, בדיוק הנושאים שמוסברים בלשונית הסבר. סמן תשובה בכל שאלה, ובסוף לחץ «הגש» — תקבל את הציון, סימון של התשובה הנכונה בכל שאלה וחישוב מלא של הפתרון. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים — גרסה מספר <b id="exVer">1</b>. בשאלות שיש בהן התנגדות פנימית היא נתונה במפורש; בכל השאר מניחים סוללה אידאלית.</p></div>
     <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
       <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
       <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
@@ -530,61 +530,76 @@ function nOpts(R,ans,unit,cands){
  for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
  return out;
 }
-const RLIST=[2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,100,120,150,200,240];
-const ILIST=[0.5,1,1.5,2,3,4];
 const B=s=>'\u2066'+s+'\u2069';
-/* 12 calculation question types; each exam draws 10 different types with fresh numbers */
+const TRIPLES=[];for(const V of [3,4.5,6,9,12,24])for(const I of [0.5,1,1.5,2,3,4]){const Rr=V/I;if(Rr>=1&&Rr<=600&&Math.abs(Rr*10-Math.round(Rr*10))<1e-9)TRIPLES.push({V,I,R:Math.round(Rr*10)/10})}
+const trip=(R,f)=>{const p=f?TRIPLES.filter(f):TRIPLES;return rpick(R,p)};
 const OHM_BANK=[
- R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr;
-  return{q:`במעגל מחובר נגד של R = ${fmt(Rr)} Ω לסוללה של V = ${fmt(V)} V.\nמהו הזרם I במעגל?`,
+ R=>{const{V,I,R:Rr}=trip(R);
+  return{tag:'gI',q:`במעגל מחובר נגד של R = ${fmt(Rr)} Ω לסוללה של V = ${fmt(V)} V.\nמהו הזרם I במעגל?`,
    opts:nOpts(R,I,'A',[Rr/V,V/(2*Rr)]),
    expl:`<span class="m">I = ${FR('V','R')} = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>`}},
- R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr;
-  return{q:`דרך נגד זורם זרם של I = ${fmt(I)} A כשמחובר אליו מתח של V = ${fmt(V)} V.\nמהי ההתנגדות R?`,
+ R=>{const{V,I,R:Rr}=trip(R);
+  return{tag:'gR',q:`דרך נגד זורם זרם של I = ${fmt(I)} A כשמחובר אליו מתח של V = ${fmt(V)} V.\nמהי ההתנגדות R?`,
    opts:nOpts(R,Rr,'Ω',[I/V,2*Rr]),
    expl:`<span class="m">R = ${FR('V','I')} = ${FR(fmt(V),fmt(I))} = ${fmt(Rr)} Ω</span>`}},
- R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr;
-  return{q:`זרם של I = ${fmt(I)} A זורם דרך נגד של R = ${fmt(Rr)} Ω.\nמהו המתח V על הנגד?`,
+ R=>{const{V,I,R:Rr}=trip(R);
+  return{tag:'gV',q:`זרם של I = ${fmt(I)} A זורם דרך נגד של R = ${fmt(Rr)} Ω.\nמהו המתח V על הנגד?`,
    opts:nOpts(R,V,'V',[I/Rr,Rr/I]),
    expl:`<span class="m">V = I⋅R = ${fmt(I)}⋅${fmt(Rr)} = ${fmt(V)} V</span>`}},
- R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr,P=V*I;
-  return{q:`נגד של R = ${fmt(Rr)} Ω מחובר למתח של V = ${fmt(V)} V.\nמהו ההספק P שמתבזבז בנגד?`,
-   opts:nOpts(R,P,'W',[I,V*Rr]),
-   expl:`קודם הזרם: <span class="m">I = ${FR('V','R')} = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>, ואז: <span class="m">P = V⋅I = ${fmt(V)}⋅${fmt(I)} = ${fmt(P)} W</span>`}},
- R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr,V2=2*V;
-  return{q:`נגד של R = ${fmt(Rr)} Ω מחובר למתח ${fmt(V)} V.\nמכפילים את המתח ל-${B(fmt(V2)+' V')}. מה יהיה הזרם החדש?`,
-   opts:nOpts(R,2*I,'A',[I,4*I]),
-   expl:`הזרם היה <span class="m">I = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>. המתח הוכפל וההתנגדות לא השתנתה, ולכן גם הזרם מוכפל: <span class="m">${fmt(2*I)} A</span>`}},
- R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr;
-  return{q:`במדידות על נגד לא ידוע נמדד זרם ${B(fmt(I/2)+' A')} במתח ${B(fmt(V/2)+' V')}.\nמה יהיה הזרם כשהמתח יוגבר ל-${B(fmt(V)+' V')}?`,
+ R=>{const{V,I,R:Rr}=trip(R,t=>t.V<=12),k=rpick(R,[2,2,3,4]);
+  return{tag:'gScaleV',q:`נגד של R = ${fmt(Rr)} Ω מחובר למתח ${fmt(V)} V.\nמגדילים את המתח פי ${k}, ל-${B(fmt(V*k)+' V')}. מה יהיה הזרם החדש?`,
+   opts:nOpts(R,I*k,'A',[I,I*(k+1)]),
+   expl:`הזרם היה <span class="m">I = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>. המתח גדל פי ${k} וההתנגדות לא השתנתה — זרם ומתח ביחס ישר, ולכן גם הזרם גדל פי ${k}: <span class="m">${fmt(I*k)} A</span>`}},
+ R=>{const{V,I,R:Rr}=trip(R,t=>t.V%2===0);
+  return{tag:'gHalfV',q:`נגד של R = ${fmt(Rr)} Ω מחובר למתח ${fmt(V)} V.\nמחלישים את המתח לחצי, ל-${B(fmt(V/2)+' V')}. מה יהיה הזרם החדש?`,
+   opts:nOpts(R,I/2,'A',[I,2*I]),
+   expl:`הזרם היה <span class="m">I = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>. המתח ירד לחצי וההתנגדות לא השתנתה — יחס ישר, ולכן גם הזרם יורד לחצי: <span class="m">${fmt(I/2)} A</span>`}},
+ R=>{const{V,I,R:Rr}=trip(R),k=rpick(R,[2,3]);
+  return{tag:'gScaleR',q:`נגד של R = ${fmt(Rr)} Ω מחובר למתח ${fmt(V)} V, והזרם במעגל ${B(fmt(I)+' A')}.\nמחליפים את הנגד בנגד גדול פי ${k}, ${B(fmt(k*Rr)+' Ω')}, באותו מתח. מה יהיה הזרם?`,
+   opts:nOpts(R,I/k,'A',[k*I,I]),
+   expl:`זרם והתנגדות ביחס הפוך: ההתנגדות גדלה פי ${k} באותו מתח, ולכן הזרם קטן פי ${k}: <span class="m">I = ${FR(fmt(V),fmt(k*Rr))} = ${fmt(I/k)} A</span>`}},
+ R=>{const{V,I,R:Rr}=trip(R,t=>t.V%2===0);
+  return{tag:'gMeasure',q:`במדידות על נגד לא ידוע נמדד זרם ${B(fmt(I/2)+' A')} במתח ${B(fmt(V/2)+' V')}.\nמה יהיה הזרם כשהמתח יוגבר ל-${B(fmt(V)+' V')}?`,
    opts:nOpts(R,I,'A',[I/2,I*4,I/4]),
    expl:`מוצאים את ההתנגדות: <span class="m">R = ${FR('V','I')} = ${FR(fmt(V/2),fmt(I/2))} = ${fmt(Rr)} Ω</span>, ואז: <span class="m">I = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>`}},
- R=>{const R1=rpick(R,[4,6,8,10,12,20,30,40,60]),R2=rpick(R,[4,6,8,10,12,20,30,40,60]),Rt=R1+R2,I=rpick(R,[0.5,1,2,3]),V=I*Rt;
-  return{q:`שני נגדים, R₁ = ${fmt(R1)} Ω ו-R₂ = ${fmt(R2)} Ω, מחוברים בטור לסוללה של V = ${fmt(V)} V.\nמהו הזרם במעגל?`,
-   opts:nOpts(R,I,'A',[V/R1,V/R2]),
-   expl:`בטור ההתנגדויות מצטברות: <span class="m">R = R₁ + R₂ = ${fmt(R1)} + ${fmt(R2)} = ${fmt(Rt)} Ω</span>, ואז: <span class="m">I = ${FR('V','R')} = ${FR(fmt(V),fmt(Rt))} = ${fmt(I)} A</span>`}},
- R=>{const Vv=rpick(R,[12,24,60,120]);const divs={12:[2,3,4,6,12],24:[2,3,4,6,8,12,24],60:[4,5,6,10,12,15,20,30,60],120:[8,10,12,15,20,24,30,40,60]}[Vv];
-  const R1=rpick(R,divs);let R2=R1;while(R2===R1)R2=rpick(R,divs);
-  const i1=Vv/R1,i2=Vv/R2,It=i1+i2;
-  return{q:`שני נגדים, R₁ = ${fmt(R1)} Ω ו-R₂ = ${fmt(R2)} Ω, מחוברים במקביל למתח של V = ${fmt(Vv)} V.\nמהו הזרם הכולל מהסוללה?`,
-   opts:nOpts(R,It,'A',[Math.abs(i1-i2),Vv/(R1+R2)]),
-   expl:`במקביל על כל נגד אותו מתח: <span class="m">I₁ = ${FR(fmt(Vv),fmt(R1))} = ${fmt(i1)} A</span> ו-<span class="m">I₂ = ${FR(fmt(Vv),fmt(R2))} = ${fmt(i2)} A</span>. הזרם הכולל: <span class="m">I = I₁ + I₂ = ${fmt(It)} A</span>`}},
- R=>{const R1=rpick(R,[4,6,8,10,12,20,30,40,60]),R2=rpick(R,[4,6,8,10,12,20,30,40,60]),Rt=R1+R2,I=rpick(R,[0.5,1,2,3]),V=I*Rt,V2=I*R2;
-  return{q:`שני נגדים בטור, R₁ = ${fmt(R1)} Ω ו-R₂ = ${fmt(R2)} Ω, מחוברים לסוללה של V = ${fmt(V)} V.\nמהו המתח על הנגד R₂?`,
-   opts:nOpts(R,V2,'V',[I*R1,V]),
-   expl:`הזרם במעגל הטורי: <span class="m">I = ${FR(fmt(V),fmt(Rt))} = ${fmt(I)} A</span>. על R₂: <span class="m">V₂ = I⋅R₂ = ${fmt(I)}⋅${fmt(R2)} = ${fmt(V2)} V</span>`}},
- R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),P=I*I*Rr;
-  return{q:`זרם של I = ${fmt(I)} A זורם דרך נגד של R = ${fmt(Rr)} Ω.\nמהו ההספק P שמתבזבז בנגד?`,
-   opts:nOpts(R,P,'W',[I*Rr,I*Rr*I/2]),
-   expl:`<span class="m">P = I²⋅R = ${fmt(I)}²⋅${fmt(Rr)} = ${fmt(I*I)}⋅${fmt(Rr)} = ${fmt(P)} W</span>`}},
- R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr,P=V*I,t=rpick(R,[0.5,1,2,3]),W=P*t;
-  return{q:`מכשיר חשמלי מחובר למתח V = ${fmt(V)} V וצורך זרם I = ${fmt(I)} A.\nכמה אנרגיה הוא צורך במשך ${t===0.5?'חצי שעה':fmt(t)+' שעות'}? (בוואט-שעה)`,
-   opts:nOpts(R,W,'Wh',[P*t*60,P/t]),
-   expl:`ההספק: <span class="m">P = V⋅I = ${fmt(V)}⋅${fmt(I)} = ${fmt(P)} W</span>. האנרגיה: <span class="m">W = P⋅t = ${fmt(P)}⋅${fmt(t)} = ${fmt(W)} Wh</span>`}},
- R=>{const I=rpick(R,[0.5,1,2,3]),t=xr(R,2,10),Q=I*t*60;
-  return{q:`דרך מוליך זורם זרם קבוע של I = ${fmt(I)} A במשך ${t} דקות.\nכמה מטען חשמלי עובר דרך המוליך? (בקולון)`,
-   opts:nOpts(R,Q,'C',[I*t,I*t*3600]),
-   expl:`הזמן בשניות: <span class="m">t = ${t}⋅60 = ${t*60} s</span>. המטען: <span class="m">Q = I⋅t = ${fmt(I)}⋅${t*60} = ${fmt(Q)} C</span>`}}
+ R=>{const{V,I,R:Rr}=trip(R);
+  return{tag:'gGraph',q:`בגרף I–V של נגד מסוים הקו עובר דרך הנקודה ${B(`V = ${fmt(V)} V, I = ${fmt(I)} A`)}.\nמהי התנגדות הנגד?`,
+   opts:nOpts(R,Rr,'Ω',[I/V,2*Rr]),
+   expl:`כל נקודה על הקו נותנת את אותו יחס: <span class="m">R = ${FR('V','I')} = ${FR(fmt(V),fmt(I))} = ${fmt(Rr)} Ω</span>`}},
+ R=>{const k=rpick(R,[2,3]),I1=rpick(R,[1,2]),V=rpick(R,[12,24]),R1=V/(I1*k),R2=V/I1;
+  return{tag:'gCmp',q:`נגד א׳ מחובר למתח ${fmt(V)} V ונמדד בו זרם ${B(fmt(I1*k)+' A')}. נגד ב׳, באותו מתח בדיוק, נמדד בו זרם ${B(fmt(I1)+' A')}.\nפי כמה ההתנגדות של ב׳ גדולה מזו של א׳?`,
+   opts:nOpts(R,k,'',[k+1,k*k,1]),
+   expl:`באותו מתח: <span class="m">R = ${FR('V','I')}</span>, ולכן ההתנגדות ביחס הפוך לזרם: <span class="m">R₁ = ${FR(fmt(V),fmt(I1*k))} = ${fmt(R1)} Ω</span> מול <span class="m">R₂ = ${FR(fmt(V),fmt(I1))} = ${fmt(R2)} Ω</span>, ו-${B(`${fmt(R2)} : ${fmt(R1)} = ${k}`)}. הזרם של א׳ גדול פי ${k}, כלומר ההתנגדות של ב׳ גדולה פי ${k}`}},
+ R=>{const V=rpick(R,[6,12,24]),r=rpick(R,[0.5,1,2]),I=V/r;
+  return{tag:'gShort',q:`סוללה של V = ${fmt(V)} V עם התנגדות פנימית ${B(`r = ${fmt(r)} Ω`)} מקוצרת — קצר חשמלי.\nמהו הזרם בקצר?`,
+   opts:nOpts(R,I,'A',[V*r,V/(r+1)]),
+   expl:`בקצר ההתנגדות הפנימית לבדה מגבילה את הזרם: <span class="m">I = ${FR('V','r')} = ${FR(fmt(V),fmt(r))} = ${fmt(I)} A</span>`}},
+ R=>{const r=rpick(R,[1,2]),Rt=rpick(R,[6,10,12]),I=rpick(R,[0.5,1,2,3]),V=I*Rt,Rr=Rt-r;
+  return{tag:'gIntR',q:`סוללה של V = ${fmt(V)} V עם התנגדות פנימית ${B(`r = ${fmt(r)} Ω`)} מחוברת לנגד של ${B(fmt(Rr)+' Ω')}.\nמהו הזרם במעגל?`,
+   opts:nOpts(R,I,'A',[V/Rr,V/(Rr+2*r)]),
+   expl:`ההתנגדות הכוללת כוללת את הפנימית: <span class="m">I = ${FR('V','R + r')} = ${FR(fmt(V),fmt(Rr)+' + '+fmt(r))} = ${FR(fmt(V),fmt(Rt))} = ${fmt(I)} A</span>`}},
+ R=>{const opts=[{t:'יורד לחצי',ok:true},{t:'מוכפל',ok:false},{t:'לא משתנה',ok:false},{t:'יורד לרבע',ok:false}];
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  return{tag:'gConcR',q:`מכפילים את ההתנגדות באותו מתח.\nמה קורה לזרם?`,
+   opts,
+   expl:`<span class="m">I = ${FR('V','R')}</span> — באותו מתח, התנגדות כפולה נותנת חצי זרם`}},
+ R=>{const opts=[{t:'מוכפל',ok:true},{t:'יורד לחצי',ok:false},{t:'לא משתנה',ok:false},{t:'גדל פי 4',ok:false}];
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  return{tag:'gConcV',q:`מכפילים את המתח על נגד קבוע.\nמה קורה לזרם?`,
+   opts,
+   expl:`<span class="m">I = ${FR('V','R')}</span> — באותה התנגדות, זרם ומתח ביחס ישר: מתח כפול נותן זרם כפול`}},
+ R=>{const{V,I,R:Rr}=trip(R);
+  const dev=rpick(R,['מחמם חשמלי','מנוע חשמלי קטן','נורת לד עם נגד הגנה','מאוורר קטן']);
+  const kind=rpick(R,['I','R','V']);
+  if(kind==='I')return{tag:'gStory',q:`${dev} עם התנגדות של ${B(fmt(Rr)+' Ω')} מחובר למתח של ${B(fmt(V)+' V')}.\nאיזה זרם יזרום דרכו?`,
+   opts:nOpts(R,I,'A',[Rr/V,V/(2*Rr)]),
+   expl:`<span class="m">I = ${FR('V','R')} = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>`};
+  if(kind==='R')return{tag:'gStory',q:`${dev} מחובר למתח של ${B(fmt(V)+' V')} וזורם דרכו זרם של ${B(fmt(I)+' A')}.\nמהי התנגדותו?`,
+   opts:nOpts(R,Rr,'Ω',[I/V,2*Rr]),
+   expl:`<span class="m">R = ${FR('V','I')} = ${FR(fmt(V),fmt(I))} = ${fmt(Rr)} Ω</span>`};
+  return{tag:'gStory',q:`דרך ${dev} צריך לזרום זרם של ${B(fmt(I)+' A')}, והתנגדותו ${B(fmt(Rr)+' Ω')}.\nלאיזה מתח יש לחבר אותו?`,
+   opts:nOpts(R,V,'V',[I/Rr,Rr/I]),
+   expl:`<span class="m">V = I⋅R = ${fmt(I)}⋅${fmt(Rr)} = ${fmt(V)} V</span>`}}
 ];
 let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
 function genExam(){
