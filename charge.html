@@ -350,7 +350,7 @@ function renderINV(list){const invList=document.getElementById('invList');list.f
 const S7={q1:5,q2:5,r:1};
 const K=9e9;
 const F7=()=>K*S7.q1*1e-6*S7.q2*1e-6/(S7.r*S7.r);
-function refresh7(){
+function refresh(){
  S7.q1=+q1S.value;S7.q2=+q2S.value;S7.r=+rS.value;
  const qc=q=>q===0?'0':fmt(Math.abs(q))+'⋅10⁻⁶ C '+(q>0?'(+)':q<0?'(−)':'');
  q1Val.textContent=qc(S7.q1);q2Val.textContent=qc(S7.q2);
@@ -421,30 +421,30 @@ function drawGraph(){
   c.strokeStyle=ink;c.lineWidth=2;c.stroke();
  }else{c.fillStyle=mut;c.textAlign='center';c.font='15px system-ui';c.fillText('אחד המטענים הוא 0 — אין כוח',padL+pw/2,padT+ph/2)}
 }
-[q1S,q2S,rS].forEach(s=>s.oninput=refresh7);
-document.getElementById('themeBtn').addEventListener('click',()=>setTimeout(refresh7,60));
+[q1S,q2S,rS].forEach(s=>s.oninput=refresh);
+document.getElementById('themeBtn').addEventListener('click',()=>setTimeout(refresh,60));
 const INV7=[
  {q:'מרחק כפול: מה קורה לכוח?',goal:'קבע q₁ = q₂ = 5⋅10⁻⁶ C ומרחק 1 m. רשום את F, ואז הגדל את r ל-2 m ובדוק שוב',
   a:'הכוח ירד מ-<span class="m">0.225 N</span> ל-<span class="m">0.056 N</span> — בערך <b>פי 4</b> קטן, כי הכוח ביחס הפוך ל<b>ריבוע</b> המרחק: <span class="m">2² = 4</span>',
-  apply:()=>{q1S.value=5;q2S.value=5;rS.value=1;refresh7()}},
+  apply:()=>{q1S.value=5;q2S.value=5;rS.value=1;refresh()}},
  {q:'הכפלת מטען אחד: מה קורה לכוח?',goal:'קבע q₁ = 5, q₂ = 5, r = 1. רשום F. כפל את q₁ ל-10 ובדוק',
   a:'הכוח הוכפל בדיוק: מ-<span class="m">0.225 N</span> ל-<span class="m">0.45 N</span>. הכוח ביחס ישר לכל אחד מהמטענים',
-  apply:()=>{q1S.value=5;q2S.value=5;rS.value=1;refresh7()}},
+  apply:()=>{q1S.value=5;q2S.value=5;rS.value=1;refresh()}},
  {q:'דחייה או משיכה?',goal:'קבע q₁ = 5 ו-q₂ = −5 ושים לב לכיוון החצים. ואז החתם את q₂ ל-+5',
   a:'מטענים מנוגדים — החצים פונים <b>פנימה</b> (משיכה). מטענים זהים — החצים פונים <b>החוצה</b> (דחייה). גודל הכוח לא השתנה, רק הכיוון',
-  apply:()=>{q1S.value=5;q2S.value=-5;rS.value=1;refresh7()}},
+  apply:()=>{q1S.value=5;q2S.value=-5;rS.value=1;refresh()}},
  {q:'מה קורה כשאחד המטענים הוא 0?',goal:'אפס את q₂ ושים לב לחצים ולקריאות',
   a:'אין כוח בכלל: <span class="m">F = 0</span>. בלי מטען בצד השני אין על מה להפעיל כוח — והשדה אצלו אפס',
-  apply:()=>{q1S.value=5;q2S.value=0;rS.value=1;refresh7()}},
+  apply:()=>{q1S.value=5;q2S.value=0;rS.value=1;refresh()}},
  {q:'אתגר: מצא את המרחק לכוח של 0.36 N',goal:'קבע q₁ = q₂ = 10⋅10⁻⁶ C. חשב קודם, ואז מצא את r בסליידר ובדוק בגרף',
   a:'מהנוסחה: <span class="m">r² = k⋅<span class="frac"><span>q₁⋅q₂</span><span>F</span></span> = <span class="frac"><span>0.9</span><span>0.36</span></span> = 2.5</span>, ולכן <span class="m">r ≈ 1.6 m</span>',
-  apply:()=>{q1S.value=10;q2S.value=10;rS.value=1.6;refresh7()}},
+  apply:()=>{q1S.value=10;q2S.value=10;rS.value=1.6;refresh()}},
  {q:'קריאת גרף: באיזה מרחק הכוח 0.1 N?',goal:'קבע q₁ = q₂ = 10⋅10⁻⁶ C. עקוב על עקומת הגרף ומצא איפה F = 0.1 N, ואז אמת בסליידר',
   a:'<span class="m">r = 3 m</span> (מחוץ לסליידר — אבל רואים בעקומה שהכוח שואף לאפס). בטווח שלנו: ב-<span class="m">r = 2 m</span> הכוח <span class="m">0.225 N</span>, וב-<span class="m">r = 0.5 m</span> כבר <span class="m">3.6 N</span>',
-  apply:()=>{q1S.value=10;q2S.value=10;rS.value=0.5;refresh7()}}
+  apply:()=>{q1S.value=10;q2S.value=10;rS.value=0.5;refresh()}}
 ];
 renderINV(INV7);
-refresh7();
+refresh();
 
 /* ---------- practice: seeded exam generator, catmath style ---------- */
 const QUIZ_N=10;
@@ -560,7 +560,7 @@ qSubmit.onclick=()=>{
  sumCard.hidden=false;
  document.getElementById('sumScore').textContent=score;
  document.getElementById('sumFb').textContent=
-  score>=9?'מצוין! שליטה מלאה בחוק אוהם ⚡':
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
   score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
   score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
   'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
