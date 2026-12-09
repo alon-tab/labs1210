@@ -469,7 +469,7 @@ const BANK=[
   return{tag:'gPS',q:`זרם של ${B(fmt(I)+' A')} זורם בתיל.\nכמה אלקטרונים בערך חוצים את החתך בכל שנייה?`,
    opts,expl:`בכל שנייה עובר מטען של <span class="m">${fmt(I)} C</span>, ולכן <span class="m">n = ${FR(fmt(I),'1.6⋅10⁻¹⁹')} ≈ ${fmt(n)}⋅10¹⁸</span> אלקטרונים בשנייה`}},
  R=>{const Q1=rpick(R,QT8),t1=rpick(R,TT8),k=rpick(R,[2,3]),I1=Q1/t1;
-  return{tag:'gCmp',q:`בתיל א׳ עברו ${B(fmt(Q1)+' C')} ב-${B(fmt(t1)+' s')}. בתיל ב׳ עברו ${B(fmt(Q1)+' C')} ב-${B(fmt(t1/k)+' s')}.\nפי כמה הזרם בב׳ גדול?`,
+  return{tag:'gCmp',q:`בתיל א׳ עברה כמות מטען ${B(fmt(Q1)+' C')} במשך ${B(fmt(t1)+' s')}, ובתיל ב׳ עברה אותה כמות במשך ${B(fmt(t1/k)+' s')}.\nפי כמה הזרם בב׳ גדול?`,
    opts:nOpts(R,k,'',[k+1,1,k*k]),
    expl:`אותו מטען בזמן קטן פי ${k}: <span class="m">I₁ = ${FR(fmt(Q1),fmt(t1))} = ${fmt(I1)} A</span> מול <span class="m">I₂ = ${FR(fmt(Q1),fmt(t1/k))} = ${fmt(I1*k)} A</span> — פי ${k}`}},
  R=>{const opts=shuf(R,[{t:'מהפלוס למינוס, הפוך מתנועת האלקטרונים',ok:true},{t:'מהמינוס לפלוס, כמו האלקטרונים',ok:false},{t:'תמיד לכיוון תנועת האלקטרונים',ok:false},{t:'תלוי בסוג המוליך',ok:false}]);
