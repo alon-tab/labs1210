@@ -394,6 +394,7 @@ function fmtVal12(val){
  const e=Math.floor(Math.log10(val)),m=val/Math.pow(10,e);
  return fmt(m,2)+'⋅'+sci12(e);
 }
+function drawGraph(){}
 function refresh(){
  S12.v=+vS.value;
  pVal.textContent=fmt(S12.v,0);
