@@ -63,9 +63,9 @@ table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent);min-width:0}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
-.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .read .v.hidden-val{color:var(--amber)}
 .shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
   padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
@@ -370,7 +370,7 @@ function drawGraph(){}
 let last57=0;
 function loop57(ts){const dt=last57?Math.min(0.1,(ts-last57)/1000):0;last57=ts;S57.tt+=dt;draw57();requestAnimationFrame(loop57)}
 
-const MT57=[{id:'RAM',vol:1,w:'yes',e:'yes',ew:'מוחקים בכתיבה מחדש',ex:'זכרון עבודה'},{id:'ROM',vol:0,w:'no',e:'no',ew:'אי אפשר',ex:'נכתב במפעל'},{id:'PROM',vol:0,w:'once',e:'no',ew:'אי אפשר',ex:'נכתב פעם אחת על ידי המשתמש'},{id:'EPROM',vol:0,w:'yes',e:'uv',ew:'כל השבב באור UV',ex:'נמחק באור אולטרה סגול'},{id:'EEPROM',vol:0,w:'yes',e:'byte',ew:'בית אחד בחשמל',ex:'מוחקים בית בודד'},{id:'FLASH',vol:0,w:'yes',e:'block',ew:'גוש בחשמל',ex:'כונן נייד, כרטיס זכרון'}];
+const MT57=[{id:'RAM',vol:1,w:'yes',e:'yes',ew:'מוחקים בכתיבה מחדש',ex:'זכרון עבודה'},{id:'ROM',vol:0,w:'no',e:'no',ew:'אי אפשר',ex:'נכתב במפעל'},{id:'PROM',vol:0,w:'once',e:'no',ew:'אי אפשר',ex:'נכתב פעם אחת על ידי המשתמש',exS:'נכתב פעם אחת'},{id:'EPROM',vol:0,w:'yes',e:'uv',ew:'כל השבב באור UV',ex:'נמחק באור אולטרה סגול'},{id:'EEPROM',vol:0,w:'yes',e:'byte',ew:'בית אחד בחשמל',ex:'מוחקים בית בודד'},{id:'FLASH',vol:0,w:'yes',e:'block',ew:'גוש בחשמל',ex:'כונן נייד, כרטיס זכרון',exS:'כונן נייד'}];
 const ACT57=['קריאה','כיבוי חשמל','כתיבה','מחיקה'];
 function calc57(){
  const m=MT57[S57.t],a=S57.a;let cont='10110010',ok=true,msg;
@@ -387,7 +387,7 @@ function refresh57(){
  outV57.textContent=m.vol?'נדיף':'לא נדיף';
  outW57.textContent=m.w==='yes'?'כן':m.w==='once'?'פעם אחת':'לא';
  outE57.textContent=m.e==='no'?'לא':m.e==='yes'?'כן':m.e.toUpperCase();
- outN57.textContent=m.id;outU57.textContent=m.ex;
+ outN57.textContent=m.id;outU57.textContent=m.exS||m.ex;
  capA57.textContent=ACT57[r.a]+': '+(r.ok?'\u2713 ':'\u2717 ')+r.msg;
  capB57.textContent='רק RAM נדיף ברשימה; כל השאר שומרים בלי חשמל';
 }
