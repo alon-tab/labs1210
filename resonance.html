@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>היגב, עכבה ותדר תהודה | מעבדות 1210</title>
+<meta name="description" content="מעבדה וירטואלית לשיעור 19 — היגב, עכבה ותדר תהודה: היגב קבל וסליל, עכבה במעגל RLC טורי, תדר תהודה, ומבחן עצמי.">
+<style>
+:root{
+  --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
+  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.78);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --art:#28457e;--artop:.06;
+}
+html.dark{
+  --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
+  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.78);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --art:#7ea6f8;--artop:.075;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
+.bar .title .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
+.ibtn:active{transform:scale(.93)}
+.tabs{display:flex;gap:6px;margin:14px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:700;
+  padding:10px 2px;cursor:pointer;transition:background .2s,color .2s}
+.tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.card p{margin:0 0 10px}
+.muted{color:var(--muted)}
+/* collapsible */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0;font-size:16.5px}
+details.card summary .chev{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .25s;font-size:13px}
+details.card[open] summary .chev{transform:rotate(180deg)}
+details.card .body{padding:0 16px 16px}
+.eq{direction:ltr;text-align:center;font-size:22px;font-weight:800;margin:10px 0;letter-spacing:1px}
+.eq small{font-size:13px;font-weight:400;color:var(--muted)}
+.tri{display:flex;justify-content:center;margin:12px 0}
+table.units{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sl{margin:16px 0 4px}
+.sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
+input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v.hidden-val{color:var(--amber)}
+.shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
+  padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
+.shortwarn.show{display:block}
+.shortwarn small{display:block;font-weight:400;color:var(--fg);margin-top:5px}
+.hiderow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hiderow button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;font:inherit;font-size:13.5px;
+  font-weight:700;padding:7px 14px;cursor:pointer}
+.hiderow button.on{background:color-mix(in srgb,var(--amber) 22%,transparent);border-color:var(--amber);color:var(--amber)}
+.guess{display:flex;gap:8px;align-items:center;margin-top:10px}
+.guess input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:17px;padding:10px 12px;direction:ltr;text-align:center}
+.guess button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.7}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.sol{background:var(--bg);border:1px solid var(--line);color:var(--fg);font-weight:400}
+.qitem{margin-bottom:14px}
+.qitem .qnum{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.opts button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+.inv-q{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.inv-q .q{font-weight:700;font-size:15.5px}
+.inv-q .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.inv-q .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+.inv-q .ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:14.5px}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.lvl button{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;
+  font-size:14px;padding:12px 4px;cursor:pointer}
+.lvl button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.lvl button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lvlnote{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.qcard{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px}
+.qtext{font-size:16.5px;font-weight:700;line-height:1.6;margin-bottom:14px;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:15.5px;
+  padding:12px 14px;cursor:pointer;text-align:right}
+.opts button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.numrow{display:flex;gap:8px;align-items:center}
+.numrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:18px;padding:11px 12px;direction:ltr;text-align:center}
+.numrow .unit{font-weight:700;color:var(--muted);flex:none}
+.qbtns{display:flex;gap:8px;margin-top:14px}
+.qbtns .primary{flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:15.5px;padding:12px;cursor:pointer}
+.qbtns .ghost{border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer}
+.score{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.score b{color:var(--ok)}
+[hidden]{display:none!important}
+svg text{user-select:none}
+/* math notation (offline, no CDN) */
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+.m .u{font-style:normal}
+.eqm{display:block;text-align:center;font-size:23px;margin:12px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;font-style:italic}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em;line-height:1.25}
+.frac>span:last-child{padding:0 .3em;line-height:1.25}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.sqrt{display:inline-flex;align-items:stretch;font-style:italic}
+.sqrt .rad{font-size:1.05em;align-self:flex-end}
+.sqrt .radc{border-top:1.6px solid currentColor;padding:0 .2em;margin-top:.1em}
+/* prominent back button */
+.backbtn{flex:none;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  border-radius:99px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:var(--shadow);transition:transform .1s}
+.backbtn:active{transform:scale(.94)}
+.backbtn .arw{font-size:17px;line-height:1}
+/* real data toggle */
+.realrow{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;margin:14px 0 4px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.realrow .tx b{font-size:14.5px}
+.realrow .tx div{font-size:12.5px;color:var(--muted);margin-top:1px}
+.switch{position:relative;flex:none;width:52px;height:30px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .knob{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.switch .knob:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked+.knob{background:var(--ok)}
+.switch input:checked+.knob:before{transform:translateX(-22px)}
+.batt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.batt button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer}
+.batt button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.batt button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+/* investigation steps */
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+.step .num{flex:none;width:36px;height:36px;border-radius:12px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.step:nth-child(3n+1) .num{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.step:nth-child(3n+2) .num{background:linear-gradient(135deg,#d97706,#b45309)}
+.step:nth-child(3n) .num{background:linear-gradient(135deg,#059669,#047857)}
+html.dark .step:nth-child(3n+1) .num{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+html.dark .step:nth-child(3n+2) .num{background:linear-gradient(135deg,#f59e0b,#d97706)}
+html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#059669)}
+.step .sbody{flex:1;min-width:0}
+.step .q{font-weight:800;font-size:15.5px;line-height:1.5}
+.step .goal{font-size:13.5px;color:var(--muted);margin-top:3px}
+.step .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.step .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:8px 15px;cursor:pointer}
+.step .btns button.do{border-color:var(--accent);color:var(--accent)}
+.step .ans{margin-top:10px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14.5px;line-height:1.65}
+/* cat mascot */
+.cat{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.cat.big{width:110px;height:110px}
+/* desktop layout */
+@media(min-width:920px){
+  .wrap{max-width:1060px}
+  .labgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .labgrid .card{margin-bottom:0}
+  .tabs{max-width:560px;margin:16px auto}
+  #tab-explain{max-width:760px;margin:0 auto}
+  #tab-investigate{max-width:760px;margin:0 auto}
+  #tab-practice{max-width:760px;margin:0 auto}
+  .eq{font-size:24px}
+}
+.altbtn{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 16px;cursor:pointer}
+.altbtn.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><a class="backbtn" href="index.html"><span class="arw">→</span> דף הבית</a><span class="n">שיעור 19 · היגב, עכבה ותדר תהודה</span></div>
+    <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="explain" class="on">הסבר</button>
+    <button data-tab="lab">פרמטרים</button>
+    <button data-tab="investigate">חקירה</button>
+    <button data-tab="practice">תרגול</button>
+  </div>
+
+  <!-- הסבר -->
+  <section id="tab-explain">
+    <details class="card" open>
+      <summary><h3>היגב של קבל וסליל</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>היגב הוא ה"התנגדות" של קבל וסליל לזרם חילופין, ונמדד באום.</p>
+        <p>היגב הקבל: <span class="m">X_C = 1 / (2πfC)</span>. הוא קטן ככל שהתדר עולה. היגב הסליל: <span class="m">X_L = 2πfL</span>. הוא גדל ככל שהתדר עולה.</p>
+        <p class="muted">בתדר מסוים הקווים נחתכים: שם X_L שווה ל-X_C.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>עכבה במעגל RLC טורי</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>העכבה <span class="m">Z</span> היא ההתנגדות הכוללת לזרם חילופין. ההיגב הנקי הוא <span class="m">X = X_L − X_C</span>, והם מצטרפים לנגד כמו משולש ישר-זווית:</p>
+        <p><span class="m">Z = √(R² + X²)</span> וזווית הפאזה <span class="m">φ = arctan(X/R)</span>.</p>
+        <p>כש-X חיובי המעגל אינדוקטיבי (הזרם מאחר אחרי המתח); כש-X שלילי הוא קיבולי (הזרם מקדים). בתהודה <span class="m">X = 0</span>, ולכן <span class="m">Z = R</span>: העכבה הנמוכה ביותר והזרם הגדול ביותר.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>תדר תהודה</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>במעגל RLC טורי יש תדר שבו היגב הסליל שווה להיגב הקבל והם מבטלים זה את זה. זה תדר התהודה:</p>
+        <p><span class="m">f₀ = 1 / (2π√(LC))</span></p>
+        <p>שם הזרם מרבי. גורם האיכות <span class="m">Q = 2πf₀L / R</span> מודד כמה השיא חד: R קטן נותן Q גדול, שיא חד וגבוה. שינוי L או C מזיז את השיא בתדר.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- פרמטרים (המעבדה) -->
+  <section id="tab-lab" hidden>
+    <div class="labgrid">
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>היגב קבל וסליל</h3>
+          <canvas id="cvX19" width="640" height="302" style="width:100%;display:block"></canvas>
+          <div class="caption">X_C (כחול) יורד עם התדר ו-X_L (כתום) עולה. הקווים נחתכים בתדר התהודה</div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>תדר f</span><span class="val" id="fVal19"></span></div>
+            <input type="range" id="fS19" min="50" max="5000" step="10" value="1000"></div>
+          <div class="sl"><div class="row"><span>קיבול C</span><span class="val" id="cVal19"></span></div>
+            <input type="range" id="cS19" min="0.1" max="10" step="0.1" value="1"></div>
+          <div class="sl"><div class="row"><span>השראות L</span><span class="val" id="lVal19"></span></div>
+            <input type="range" id="lS19" min="1" max="200" step="1" value="50"></div>
+          <div class="reads">
+            <div class="read"><div class="k">היגב קבל X_C</div><div class="v" id="outXC19"></div></div>
+            <div class="read"><div class="k">היגב סליל X_L</div><div class="v" id="outXL19"></div></div>
+            <div class="read"><div class="k">תהודה f₀</div><div class="v" id="outF019"></div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>עכבה במעגל RLC טורי</h3>
+          <canvas id="cvZ19" width="640" height="302" style="width:100%;display:block"></canvas>
+          <div class="caption">R אופקי, X = X_L − X_C אנכי, והאלכסון הוא Z</div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>התנגדות R</span><span class="val" id="rVal19"></span></div>
+            <input type="range" id="rS19" min="10" max="500" step="10" value="100"></div>
+          <div class="sl"><div class="row"><span>תדר f</span><span class="val" id="zfVal19"></span></div>
+            <input type="range" id="zfS19" min="50" max="3000" step="10" value="500"></div>
+          <div class="reads">
+            <div class="read"><div class="k">עכבה Z</div><div class="v" id="outZ19"></div></div>
+            <div class="read"><div class="k">זווית φ</div><div class="v" id="outPhi19"></div></div>
+            <div class="read"><div class="k">זרם ב-10 V</div><div class="v" id="outIz19"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>תדר תהודה</h3>
+          <canvas id="cvF19" width="640" height="302" style="width:100%;display:block"></canvas>
+          <div class="caption">הזרם (במקור 10 V) מרבי בתדר התהודה. R קטן נותן שיא חד וגבוה</div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>התנגדות R</span><span class="val" id="frVal19"></span></div>
+            <input type="range" id="frS19" min="1" max="200" step="1" value="30"></div>
+          <div class="sl"><div class="row"><span>השראות L</span><span class="val" id="flVal19"></span></div>
+            <input type="range" id="flS19" min="1" max="200" step="1" value="50"></div>
+          <div class="sl"><div class="row"><span>קיבול C</span><span class="val" id="fcVal19"></span></div>
+            <input type="range" id="fcS19" min="0.1" max="10" step="0.1" value="1"></div>
+          <div class="reads">
+            <div class="read"><div class="k">תדר תהודה f₀</div><div class="v" id="outF019b"></div></div>
+            <div class="read"><div class="k">גורם איכות Q</div><div class="v" id="outQ19"></div></div>
+            <div class="read"><div class="k">זרם מרבי</div><div class="v" id="outImax19"></div></div>
+          </div>
+        </div>
+        <div class="card" style="text-align:center">
+          <img class="cat big" data-cat alt="חתול המעבדה" style="margin:0 auto">
+          <div class="muted" style="font-size:13px;margin-top:4px">המדריך של המעבדה. כשתענה נכון בתרגול, הוא יחכה לך בכרטיס הציון</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- חקירה -->
+  <section id="tab-investigate" hidden>
+    <div class="card"><h3>חקירה מודרכת</h3>
+      <p class="muted">שישה צעדים מסודרים. בכל צעד: הוראה, כפתור שמכין את המעבדה בשבילך, ותשובה להשוואה.</p></div>
+    <div id="invList"></div>
+  </section>
+
+  <!-- תרגול -->
+  <section id="tab-practice" hidden>
+    <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
+      <p class="muted">עשר שאלות אמריקאיות מסוגים שונים, כולן על היגב, עכבה ותהודה: חישוב X_C ו-X_L, מגמת ההיגב מול התדר, חישוב עכבה Z במעגל RLC טורי, זווית פאזה, תדר תהודה וגורם איכות. אלה הנושאים שמוסברים בלשונית הסבר. סמן תשובה בכל שאלה, ובסוף לחץ «הגש»: תקבל את הציון, סימון של התשובה הנכונה וחישוב מלא. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים. גרסה מספר <b id="exVer">1</b>.</p></div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
+      <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
+      <div style="font-size:52px;font-weight:800;margin:2px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
+      <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
+      <div class="qbtns">
+        <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:10px">גלול מטה לראות את הסימונים והחישובים של כל שאלה</div>
+    </div>
+    <div id="qList"></div>
+    <div class="qbtns" style="margin-top:4px">
+      <button class="primary" id="qSubmit">הגש ✅</button>
+    </div>
+  </section>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+(()=>{const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y,m){if(/[\u0590-\u05FF]/.test(t))return f.call(this,t,x,y,m);const d=this.direction;this.direction='ltr';f.call(this,t,x,y,m);this.direction=d}})(); /* latin/number-only canvas text: force LTR so '150 W' is not reversed in RTL pages */
+
+if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
+else document.querySelectorAll('img[data-cat]').forEach(i=>i.style.display='none');
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}if(window.__ready)drawGraph()}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+function showTab(name){
+ tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+ ['explain','lab','investigate','practice'].forEach(t=>{document.getElementById('tab-'+t).hidden=t!==name});
+ if(name==='lab')drawGraph();
+}
+tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- shared helpers ---------- */
+const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
+const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const B=s=>'\u2066'+s+'\u2069';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderINV(list){const invList=document.getElementById('invList');list.forEach((it,i)=>{
+ const d=document.createElement('div');d.className='step';
+ d.innerHTML=`<div class="num">${i+1}</div><div class="sbody">
+  <div class="q">${it.q}</div><div class="goal">${it.goal}</div>
+  <div class="btns"><button class="do" data-a="show">בצע במעבדה ←</button><button data-a="ans">הצג תשובה</button></div>
+  <div class="ans" hidden>${it.a}</div></div>`;
+ d.querySelector('[data-a=show]').onclick=()=>{it.apply();showTab('lab');scrollTo({top:0,behavior:'smooth'})};
+ d.querySelector('[data-a=ans]').onclick=e=>{const an=d.querySelector('.ans');an.hidden=!an.hidden;e.target.textContent=an.hidden?'הצג תשובה':'הסתר תשובה'};
+ invList.appendChild(d)})}
+/* ---------- voltcat drawing helpers (ported from yaakov3h.neocities.org/voltcat with Yaakov's approval) ---------- */
+const VCPI=Math.PI;
+function vctxt(c,s,x,y,o){o=o||{};s=String(s);const sz=o.sz||12,wt=o.b?'bold ':'',fam='px Arial,sans-serif';c.fillStyle=o.col||cssv('--fg');c.textBaseline=o.bl||'middle';
+ if(!/_[A-Za-z0-9]|\^-?\d/.test(s)){c.font=wt+sz+fam;c.textAlign=o.al||'center';c.fillText(s,x,y);return}
+ const segs=[];s.replace(/_([A-Za-z0-9]+)|\^(-?\d+)|([^_^]+|[_^])/g,(m,a,b,t)=>{segs.push(a?{t:a,k:1}:b?{t:b,k:2}:{t:t,k:0})});
+ const f=k=>wt+(k?Math.round(sz*.7):sz)+fam;let w=0;segs.forEach(g=>{c.font=f(g.k);g.w=c.measureText(g.t).width;w+=g.w});
+ const al=o.al||'center';let cx=al==='center'?x-w/2:al==='right'||al==='end'?x-w:x;c.textAlign='left';
+ segs.forEach(g=>{c.font=f(g.k);c.fillText(g.t,cx,y+(g.k===1?sz*.28:g.k===2?-sz*.38:0));cx+=g.w})}
+function vcwire(c,pts,w){c.strokeStyle=cssv('--fg');c.lineWidth=w||2.5;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function vcflow(c,pts,n,speed,t,dir){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}
+ c.fillStyle=cssv('--amber');c.strokeStyle=cssv('--fg');c.lineWidth=1;
+ for(let k=0;k<n;k++){let u=((k/n)+(dir||1)*t*speed)%1;if(u<0)u+=1;let d=u*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}
+  const f=seg[i]?d/seg[i]:0,x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;c.beginPath();c.arc(x,y,3.4,0,7);c.fill();c.stroke()}}
+function vcres(c,x,y,w,h,label){c.fillStyle=cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2.5;c.beginPath();c.roundRect?c.roundRect(x,y,w,h,6):c.rect(x,y,w,h);c.fill();c.stroke();if(label)vctxt(c,label,x+w/2,y+h/2,{sz:11,b:1})}
+function vcbatt(c,x,y,h,label){c.fillStyle=cssv('--accent');c.beginPath();c.roundRect?c.roundRect(x-15,y,30,h,7):c.rect(x-15,y,30,h);c.fill();vctxt(c,'+',x,y+11,{col:'#fff',b:1,sz:14});vctxt(c,'−',x,y+h-10,{col:'#fff',b:1,sz:14});if(label)vctxt(c,label,x,y+h/2,{col:'#fff',b:1,sz:12})}
+function vcgraph(c,X,Y,W,H,series,o){c.save();c.strokeStyle=cssv('--muted');c.lineWidth=1.4;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y+H);c.lineTo(X+W,Y+H);c.stroke();
+ const sx=x=>X+(x-o.x0)/(o.x1-o.x0)*W,sy=y=>Y+H-(y-o.y0)/(o.y1-o.y0)*H;
+ c.globalAlpha=.18;c.beginPath();for(let i=1;i<4;i++){c.moveTo(X,Y+H*i/4);c.lineTo(X+W,Y+H*i/4)}c.stroke();c.globalAlpha=1;
+ series.forEach(s=>{c.strokeStyle=s.col||cssv('--accent');c.lineWidth=s.w||2.6;c.setLineDash(s.dash||[]);c.beginPath();let st=false;s.pts.forEach(p=>{const px=sx(p[0]),py=Math.max(Y-4,Math.min(Y+H+2,sy(p[1])));if(!st){c.moveTo(px,py);st=true}else c.lineTo(px,py)});c.stroke();c.setLineDash([])});
+ if(o.mark){c.fillStyle=cssv('--fg');c.beginPath();c.arc(sx(o.mark[0]),Math.max(Y,Math.min(Y+H,sy(o.mark[1]))),4.5,0,7);c.fill()}
+ if(o.xl)vctxt(c,o.xl,X+W,Y+H+16,{al:'right',sz:11});
+ if(o.yl)vctxt(c,o.yl,X+2,Y-5,{al:'left',sz:11});
+ c.restore()}
+const vcsx=(o,W,X)=>x=>X+(x-o.x0)/(o.x1-o.x0)*W;
+function vcarrow(c,x1,y1,x2,y2,w,color){c.strokeStyle=color||cssv('--fg');c.fillStyle=color||cssv('--fg');c.lineWidth=w||2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1),h=6+w;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45));c.lineTo(x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45));c.closePath();c.fill()}
+function vcbulb(c,x,y,glow,r){r=r||18;if(glow>0){const g=c.createRadialGradient(x,y,2,x,y,r*2.2);g.addColorStop(0,'rgba(255,230,80,'+Math.min(.9,glow)+')');g.addColorStop(1,'rgba(255,230,80,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.2,0,7);c.fill()}
+ c.fillStyle=glow>0.05?'rgba(255,240,150,'+(.35+.6*Math.min(1,glow))+')':cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+ c.beginPath();c.moveTo(x-6,y+r*.6);c.lineTo(x-4,y-2);c.lineTo(x,y+4);c.lineTo(x+4,y-2);c.lineTo(x+6,y+r*.6);c.stroke();
+ c.fillStyle=cssv('--fg');c.fillRect(x-6,y+r,12,7)}
+const loopPts=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+const VCK=640/360;
+
+/* ---------- lab 19: reactance, impedance, resonance (voltcat react / rlc / reso ports) ---------- */
+const S19={f:1000,C:1,L:50,R:100,zf:500,fR:30,fL:50,fC:1,tt:0};
+const n19=v=>String(+v.toPrecision(3));
+const eng19=(v,u)=>{const a=Math.abs(v),P=[[1e-12,'p'],[1e-9,'n'],[1e-6,'µ'],[1e-3,'m'],[1,''],[1e3,'k']];let p=P[4];if(a>0)for(const q of P)if(a>=q[0])p=q;return String(+(v/p[0]).toPrecision(3))+' '+p[1]+u};
+const XC19=(f,Cu)=>1/(2*Math.PI*f*Cu*1e-6);
+const XL19=(f,Lm)=>2*Math.PI*f*Lm*1e-3;
+function refresh(){refresh19()}
+function drawGraph(){}
+function refresh19(){
+ S19.f=+fS19.value;S19.C=+cS19.value;S19.L=+lS19.value;S19.R=+rS19.value;S19.zf=+zfS19.value;S19.fR=+frS19.value;S19.fL=+flS19.value;S19.fC=+fcS19.value;
+ fVal19.textContent=S19.f+' Hz';cVal19.textContent=S19.C+' µF';lVal19.textContent=S19.L+' mH';
+ outXC19.textContent=eng19(XC19(S19.f,S19.C),'Ω');outXL19.textContent=eng19(XL19(S19.f,S19.L),'Ω');
+ outF019.textContent=eng19(1/(2*Math.PI*Math.sqrt(S19.L*1e-3*S19.C*1e-6)),'Hz');
+ rVal19.textContent=S19.R+' Ω';zfVal19.textContent=S19.zf+' Hz';
+ const xl=XL19(S19.zf,S19.L),xc=XC19(S19.zf,S19.C),X=xl-xc,Z=Math.hypot(S19.R,X);
+ outZ19.textContent=eng19(Z,'Ω');outPhi19.textContent=n19(Math.atan2(X,S19.R)*180/Math.PI)+'°';outIz19.textContent=eng19(10/Z,'A');
+ frVal19.textContent=S19.fR+' Ω';flVal19.textContent=S19.fL+' mH';fcVal19.textContent=S19.fC+' µF';
+ const f0=1/(2*Math.PI*Math.sqrt(S19.fL*1e-3*S19.fC*1e-6));
+ outF019b.textContent=eng19(f0,'Hz');outQ19.textContent=n19(2*Math.PI*f0*S19.fL*1e-3/S19.fR);outImax19.textContent=eng19(10/S19.fR,'A');
+}
+function draw19(){
+ const ink=cssv('--fg'),deep=cssv('--accent2');
+ /* panel 1: X_C and X_L vs f */
+ let cv=document.getElementById('cvX19'),c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ let a=[],b=[];for(let f=50;f<=5000;f+=50){a.push([f,XC19(f,S19.C)]);b.push([f,XL19(f,S19.L)])}
+ const ym=Math.min(Math.max(XL19(5000,S19.L),50),1000);
+ vcgraph(c,40,26,300,150,[{pts:a,col:'#3b7dd8'},{pts:b,col:'#d9604a'}],{x0:50,x1:5000,y0:0,y1:ym,xl:'f (Hz)',yl:'Ω'});
+ const sx19=x=>40+(x-50)/(5000-50)*300,sy19=y=>26+150-Math.min(y/ym,1.05)*150;
+ c.fillStyle='#3b7dd8';c.beginPath();c.arc(sx19(S19.f),sy19(XC19(S19.f,S19.C)),4.5,0,7);c.fill();
+ c.fillStyle='#d9604a';c.beginPath();c.arc(sx19(S19.f),sy19(XL19(S19.f,S19.L)),4.5,0,7);c.fill();
+ c.strokeStyle=deep;c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(sx19(S19.f),26);c.lineTo(sx19(S19.f),176);c.stroke();c.setLineDash([]);
+ vctxt(c,'X_C',330,34,{sz:10,col:'#3b7dd8',b:1});vctxt(c,'X_L',330,52,{sz:10,col:'#d9604a',b:1});
+ vctxt(c,eng19(S19.f,'Hz'),320,16,{b:1,sz:13,col:deep});c.restore();
+ /* panel 2: impedance triangle */
+ cv=document.getElementById('cvZ19');c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ const xl=XL19(S19.zf,S19.L),xc=XC19(S19.zf,S19.C),X=xl-xc,Z=Math.hypot(S19.R,X);
+ const ox=80,oy=115,k=Math.min(1.1,90/Math.max(S19.R,Math.abs(X),1));
+ vcarrow(c,ox,oy,ox+S19.R*k,oy,3,'#6B7A2F');
+ vcarrow(c,ox+S19.R*k,oy,ox+S19.R*k,oy-X*k,3,X>=0?'#d9604a':'#3b7dd8');
+ vcarrow(c,ox,oy,ox+S19.R*k,oy-X*k,3.5,deep);
+ vctxt(c,'R = '+eng19(S19.R,'Ω'),ox+S19.R*k/2,oy+13,{sz:11,b:1});
+ vctxt(c,'X = '+n19(X),ox+S19.R*k+8,oy-X*k/2,{sz:10,al:'left',col:X>=0?'#d9604a':'#3b7dd8',b:1});
+ vctxt(c,'Z',ox+S19.R*k/2-14,oy-X*k/2-8,{sz:12,b:1});
+ c.strokeStyle=deep;c.lineWidth=1;c.beginPath();c.arc(ox,oy,20,0,Math.atan2(-X,S19.R),X>0);c.stroke();vctxt(c,'φ',ox+28,oy-6,{sz:11});
+ vctxt(c,'X_L = '+eng19(xl,'Ω'),270,40,{sz:11,col:'#d9604a'});
+ vctxt(c,'X_C = '+eng19(xc,'Ω'),270,62,{sz:11,col:'#3b7dd8'});
+ vctxt(c,'Z = '+eng19(Z,'Ω'),270,92,{sz:14,b:1,col:deep});
+ vctxt(c,X>0?'אינדוקטיבי':X<0?'קיבולי':'תהודה',270,116,{sz:12});
+ vctxt(c,'f₀ = '+eng19(1/(2*Math.PI*Math.sqrt(S19.L*1e-3*S19.C*1e-6)),'Hz'),270,148,{sz:11});c.restore();
+ /* panel 3: current vs frequency, resonance peak */
+ cv=document.getElementById('cvF19');c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
+ const L=S19.fL*1e-3,C=S19.fC*1e-6,Rr=S19.fR,f0=1/(2*Math.PI*Math.sqrt(L*C)),fm=Math.max(2*f0,500);
+ const pts=[];for(let kk=1;kk<=200;kk++){const f=kk/200*fm,xx=XL19(f,S19.fL)-XC19(f,S19.fC);pts.push([f,10/Math.hypot(Rr,xx)])}
+ vcgraph(c,40,26,300,150,[{pts}],{x0:0,x1:fm,y0:0,y1:10/Rr*1.1,xl:'f (Hz)',yl:'I (A)',mark:[f0,10/Rr]});
+ const sx2=x=>40+x/fm*300;
+ c.strokeStyle=deep;c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(sx2(f0),26);c.lineTo(sx2(f0),176);c.stroke();c.setLineDash([]);
+ vctxt(c,'f₀ = '+eng19(f0,'Hz'),sx2(f0)+(f0>fm*.6?-8:8),16,{sz:11,b:1,al:f0>fm*.6?'right':'left',col:deep});
+ const sweep=((S19.tt*.25)%1)*fm,xx2=XL19(sweep,S19.fL)-XC19(sweep,S19.fC);
+ c.fillStyle='#6B7A2F';c.beginPath();c.arc(sx2(sweep),26+150-Math.min(10/Math.hypot(Rr,xx2)/(10/Rr*1.1),1)*150,4,0,7);c.fill();
+ vctxt(c,'Q = '+n19(2*Math.PI*f0*L/Rr),320,40,{sz:12,b:1});c.restore();
+}
+let last19=0;
+function loop19(ts){const dt=last19?Math.min(0.1,(ts-last19)/1000):0;last19=ts;S19.tt+=dt;draw19();requestAnimationFrame(loop19)}
+[fS19,cS19,lS19,rS19,zfS19,frS19,flS19,fcS19].forEach(e=>e.oninput=refresh19);
+const INV19=[
+ {q:'היגב הקבל',goal:'בפאנל היגב קבל וסליל קבע f = 1000 Hz ו-C = 1 µF. מה היגב הקבל? חשב 1/(2πfC) ובדוק מול התצוגה.',
+  a:'<span class="m">X_C = 1/(2π⋅1000⋅1µ) ≈ 159 Ω</span>',
+  apply:()=>{fS19.value=1000;cS19.value=1;lS19.value=50;refresh19()}},
+ {q:'מגמה מול תדר',goal:'הכפל את התדר פי 4 (עד 4000 Hz). מה קורה ל-X_C ול-X_L?',
+  a:'<span class="m">X_C</span> קטן פי 4 (לכ-40 Ω) ו-<span class="m">X_L</span> גדל פי 4. קבל מתנגד פחות בתדר גבוה, וסליל יותר',
+  apply:()=>{fS19.value=1000;cS19.value=1;lS19.value=50;refresh19()}},
+ {q:'החיתוך',goal:'גלול את f עד שהכדור הכחול והכתום נפגשים. באיזה תדר? השווה לתצוגת f₀.',
+  a:'בתדר שבו <span class="m">X_L = X_C</span> נוצרת תהודה: <span class="m">f₀ = 1/(2π√(LC))</span>. ל-50 mH ו-1 µF יוצא כ-712 Hz',
+  apply:()=>{fS19.value=712;cS19.value=1;lS19.value=50;refresh19()}},
+ {q:'עכבה',goal:'בפאנל העכבה קבע R = 100 Ω ו-f = 500 Hz. קרא את Z. חשב Z = √(R² + (X_L − X_C)²).',
+  a:'עם C = 1 µF ו-L = 50 mH: <span class="m">X_L = 157 Ω</span>, <span class="m">X_C = 318 Ω</span>, <span class="m">X = −161 Ω</span>, ו-<span class="m">Z = √(100² + 161²) ≈ 190 Ω</span>',
+  apply:()=>{rS19.value=100;zfS19.value=500;cS19.value=1;lS19.value=50;refresh19()}},
+ {q:'שיא התהודה',goal:'בפאנל התהודה קבע R = 30 Ω. מצא את הזרם המרבי. עכשיו הקטן R ל-5 Ω. מה קורה לשיא ול-Q?',
+  a:'בתהודה <span class="m">I = V/R</span>: ב-30 Ω יוצא 333 mA וב-5 Ω יוצא 2 A. Q קופץ פי 6 והשיא נעשה חד וגבוה',
+  apply:()=>{frS19.value=30;flS19.value=50;fcS19.value=1;refresh19()}}
+];
+renderINV(INV19);
+refresh19();
+requestAnimationFrame(loop19);
+
+/* ---------- practice: seeded exam generator, catmath style ---------- */
+const QUIZ_N=10;
+const qList=document.getElementById('qList'),sumCard=document.getElementById('sumCard'),qSubmit=document.getElementById('qSubmit');
+function m32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const xr=(R,a,b)=>a+Math.floor(R()*(b-a+1));
+const rpick=(R,arr)=>arr[Math.floor(R()*arr.length)];
+function nOpts(R,ans,unit,cands){
+ const seen=new Set([fmt(ans)]);const wrongs=[];
+ const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4,ans+1,ans-1];
+ for(const w of pool){if(wrongs.length>=3)break;if(!isFinite(w)||w<=0)continue;const s=fmt(w);
+  if(!seen.has(s)){seen.add(s);wrongs.push(s+' '+unit)}}
+ const out=[{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+const shuf19=(R,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const XCv=(f,Cu)=>1/(2*Math.PI*f*Cu*1e-6);
+const XLv=(f,Lm)=>2*Math.PI*f*Lm*1e-3;
+const BANK=[
+ R=>{const f=rpick(R,[50,100,500,1000,5000]),C=rpick(R,[0.1,1,10]),x=XCv(f,C);
+  return{tag:'rXC',q:`קבל של ${B(fmt(C)+' µF')} בתדר ${B(fmt(f)+' Hz')}.\nמה ההיגב שלו?`,
+   opts:nOpts(R,x,'Ω',[x*2,x/2,x*10]),
+   expl:`<span class="m">X_C = ${FR('1','2πfC')} = ${FR('1','2π⋅'+fmt(f)+'⋅'+fmt(C)+'µ')} = ${fmt(x)} Ω</span>`}},
+ R=>{const f=rpick(R,[50,100,500,1000,5000]),L=rpick(R,[10,50,100]),x=XLv(f,L);
+  return{tag:'rXL',q:`סליל של ${B(fmt(L)+' mH')} בתדר ${B(fmt(f)+' Hz')}.\nמה ההיגב שלו?`,
+   opts:nOpts(R,x,'Ω',[x*2,x/2,x/10]),
+   expl:`<span class="m">X_L = 2πfL = 2π⋅${fmt(f)}⋅${fmt(L)}m = ${fmt(x)} Ω</span>`}},
+ R=>{const opts=shuf19(R,[{t:'היגב הקבל קטן',ok:true},{t:'היגב הקבל גדל',ok:false},{t:'היגב הקבל לא משתנה',ok:false},{t:'הקיבול גדל',ok:false}]);
+  return{tag:'rXCt',q:'מגדילים את התדר במעגל עם קבל.\nמה קורה להיגב הקבל?',opts,
+   expl:'<span class="m">X_C = 1/(2πfC)</span>: התדר במכנה, לכן ההיגב קטן כשהתדר עולה'}},
+ R=>{const opts=shuf19(R,[{t:'היגב הסליל גדל',ok:true},{t:'היגב הסליל קטן',ok:false},{t:'היגב הסליל לא משתנה',ok:false},{t:'ההשראות קטנה',ok:false}]);
+  return{tag:'rXLt',q:'מגדילים את התדר במעגל עם סליל.\nמה קורה להיגב הסליל?',opts,
+   expl:'<span class="m">X_L = 2πfL</span>: ההיגב גדל יחסית לתדר'}},
+ R=>{const opts=shuf19(R,[{t:'X_L שווה ל-X_C',ok:true},{t:'העכבה מקסימלית',ok:false},{t:'הזרם מינימלי',ok:false},{t:'התנגדות מתאפסת',ok:false}]);
+  return{tag:'rCross',q:'מה קורה בתדר שבו עקומות ההיגב של הקבל והסליל נחתכות?',opts,
+   expl:'בחיתוך <span class="m">X_L = X_C</span>, וזה תדר התהודה'}},
+ R=>{const Rr=rpick(R,[30,40,60,100]),xl=rpick(R,[50,70,100,130]),xc=rpick(R,[20,30,60,100,130]);
+  const X=xl-xc,Z=Math.hypot(Rr,X);
+  return{tag:'rZ',q:`במעגל RLC טורי R = ${B(fmt(Rr)+' Ω')}, X_L = ${B(fmt(xl)+' Ω')}, X_C = ${B(fmt(xc)+' Ω')}.\nמה העכבה Z?`,
+   opts:nOpts(R,Z,'Ω',[Rr+Math.abs(X),Math.abs(Rr-Math.abs(X)),Math.hypot(Rr,xl+xc)]),
+   expl:`<span class="m">X = X_L − X_C = ${fmt(X)} Ω</span> ולכן <span class="m">Z = √(R² + X²) = √(${fmt(Rr)}² + ${fmt(X)}²) = ${fmt(Z)} Ω</span>`}},
+ R=>{const opts=shuf19(R,[{t:'X_L גדל מ-X_C',ok:true},{t:'X_C גדל מ-X_L',ok:false},{t:'X_L שווה ל-X_C',ok:false},{t:'R שווה לאפס',ok:false}]);
+  return{tag:'rInd',q:'מתי מעגל RLC טורי נקרא אינדוקטיבי?',opts,
+   expl:'אינדוקטיבי פירושו <span class="m">X = X_L − X_C > 0</span>, כלומר X_L גדול. הזרם מאחר אחרי המתח'}},
+ R=>{const Rr=rpick(R,[30,50,80,100]);
+  return{tag:'rZres',q:`מעגל RLC טורי בתדר התהודה.\nההתנגדות היא ${B(fmt(Rr)+' Ω')}.\nמה העכבה Z?`,
+   opts:nOpts(R,Rr,'Ω',[0,Rr*2,Rr/2]),
+   expl:'בתהודה <span class="m">X_L = X_C</span> והם מבטלים זה את זה, ולכן <span class="m">Z = √(R² + 0) = R = '+fmt(Rr)+' Ω</span>'}},
+ R=>{const opts=shuf19(R,[{t:'העכבה מינימלית והזרם מקסימלי',ok:true},{t:'העכבה מקסימלית והזרם מינימלי',ok:false},{t:'הזרם מתאפס',ok:false},{t:'ההתנגדות מתאפסת',ok:false}]);
+  return{tag:'rImax',q:'מה קורה במעגל RLC טורי בתדר התהודה?',opts,
+   expl:'בתהודה <span class="m">Z = R</span> היא העכבה הנמוכה ביותר, ולכן הזרם מרבי'}},
+ R=>{const L=rpick(R,[10,25,50,100]),C=rpick(R,[0.1,0.47,1,2.2,10]);
+  const f=1/(2*Math.PI*Math.sqrt(L*1e-3*C*1e-6));
+  return{tag:'rF0',q:`מעגל עם סליל ${B(fmt(L)+' mH')} וקבל ${B(fmt(C)+' µF')} בטור.\nמה תדר התהודה?`,
+   opts:nOpts(R,f,'Hz',[f*2,f/2,f*10]),
+   expl:`<span class="m">f₀ = ${FR('1','2π√(LC)')} = ${FR('1','2π√('+fmt(L)+'m⋅'+fmt(C)+'µ)')} = ${fmt(f)} Hz</span>`}},
+ R=>{const opts=shuf19(R,[{t:'קטן פי 2',ok:true},{t:'גדל פי 2',ok:false},{t:'קטן פי 4',ok:false},{t:'לא משתנה',ok:false}]);
+  return{tag:'rF0L',q:'מכפילים את השראות הסליל פי 4 (בלי לשנות את C).\nמה קורה לתדר התהודה?',opts,
+   expl:'<span class="m">f₀ = 1/(2π√(LC))</span>: L במכנה בתוך שורש, לכן פי 4 ב-L מוריד את f₀ פי 2'}},
+ R=>{const opts=shuf19(R,[{t:'השיא נעשה חד וגבוה',ok:true},{t:'השיא נעשה שטוח ונמוך',ok:false},{t:'תדר התהודה קופץ',ok:false},{t:'הזרם המרבי קטן',ok:false}]);
+  return{tag:'rQ',q:'מקטינים את R במעגל התהודה (בלי לשנות L ו-C).\nמה קורה?',opts,
+   expl:'<span class="m">Q = 2πf₀L/R</span>: R קטן נותן Q גדול, שיא חד וגבוה, כי הזרם המרבי V/R גדל'}},
+ R=>{const L=rpick(R,[10,50,100]),Rr=rpick(R,[10,30,100]);
+  const f0=1/(2*Math.PI*Math.sqrt(L*1e-3*1e-6)),Q=2*Math.PI*f0*L*1e-3/Rr;
+  return{tag:'rQv',q:`מעגל תהודה עם סליל ${B(fmt(L)+' mH')}, קבל ${B('1 µF')} ונגד ${B(fmt(Rr)+' Ω')}.\nמהו גורם האיכות Q?`,
+   opts:nOpts(R,Q,'',[Q*2,Q/2,Q*10]),
+   expl:`<span class="m">f₀ = 1/(2π√(${fmt(L)}m⋅1µ)) = ${fmt(f0)} Hz</span> ולכן <span class="m">Q = 2πf₀L/R = ${fmt(Q)}</span>`}},
+ R=>{const V=rpick(R,[10,12,24]),Rr=rpick(R,[20,50,100]),i=V/Rr*1000;
+  return{tag:'rIres',q:`בתדר התהודה מחובר מקור של ${B(fmt(V)+' V')} למעגל RLC טורי עם R = ${B(fmt(Rr)+' Ω')}.\nמה הזרם, במילי-אמפר?`,
+   opts:nOpts(R,i,'mA',[i*2,i/2,i/10]),
+   expl:`בתהודה Z = R, ולכן <span class="m">I = V/R = ${FR(fmt(V),fmt(Rr))} = ${fmt(i/1000)} A = ${fmt(i)} mA</span>`}},
+];
+
+let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
+function genExam(){
+ const R=m32(examSeed);
+ const bank=BANK.slice();
+ const qs=[];
+ for(let i=0;i<QUIZ_N;i++)qs.push(bank.splice(Math.floor(R()*bank.length),1)[0](R));
+ for(let i=qs.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+ return qs;
+}
+function renderExam(){
+ submitted=false;sumCard.hidden=true;qList.innerHTML='';qSubmit.parentElement.hidden=false;
+ document.getElementById('exVer').textContent=examVer;
+ exam=genExam();
+ exam.forEach((it,qi)=>{
+  it.sel=-1;
+  const d=document.createElement('div');d.className='qcard qitem';
+  d.innerHTML=`<div class="qnum">שאלה ${qi+1} מתוך ${QUIZ_N}</div><div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>`;
+  d.querySelector('.qtext').textContent=it.q;
+  const box=d.querySelector('.opts');
+  it.opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
+   b.onclick=()=>{if(submitted)return;[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.sel=oi};
+   box.appendChild(b)});
+  it.card=d;qList.appendChild(d)});
+}
+qSubmit.onclick=()=>{
+ submitted=true;qSubmit.parentElement.hidden=true;
+ let score=0;
+ exam.forEach(it=>{
+  const box=it.card.querySelector('.opts');
+  [...box.children].forEach((b,i)=>{b.classList.remove('sel');if(it.opts[i].ok)b.classList.add('right');else if(i===it.sel)b.classList.add('wrong')});
+  const ok=it.sel>=0&&it.opts[it.sel].ok;if(ok)score++;
+  const fb=it.card.querySelector('.fb');fb.hidden=false;fb.className='fb sol';
+  fb.innerHTML=(ok?'✅ <b>נכון.</b> ':it.sel<0?'⚪ <b>לא נענתה.</b> ':'❌ <b>לא נכון.</b> ')+it.expl;
+ });
+ sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=score;
+ document.getElementById('sumFb').textContent=
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
+  score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
+  score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
+ sumCard.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('sumNew').onclick=()=>{examVer++;examSeed=1+Math.floor(Math.random()*1e9);renderExam();scrollTo({top:0,behavior:'smooth'})};
+window.__ready=true;
+refresh();renderExam();
+{const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
+</script>
+</body>
+</html>
