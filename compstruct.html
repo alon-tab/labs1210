@@ -63,9 +63,9 @@ table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent);min-width:0}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
-.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .read .v.hidden-val{color:var(--amber)}
 .shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
   padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
@@ -370,7 +370,7 @@ function drawGraph(){}
 let last56=0;
 function loop56(ts){const dt=last56?Math.min(0.1,(ts-last56)/1000):0;last56=ts;S56.tt+=dt;draw56();requestAnimationFrame(loop56)}
 
-const INS56=[{id:'LOAD',src:'mem',dst:'alu',d:'טוען ערך מהזכרון אל היחידה החשבונית'},{id:'ADD',src:'mem',dst:'alu',d:'מוסיף ערך מהזכרון לערך ביחידה החשבונית'},{id:'STORE',src:'alu',dst:'mem',d:'שומר את התוצאה בזכרון'},{id:'INPUT',src:'io',dst:'alu',d:'קורא ערך מהתקן קלט'},{id:'OUTPUT',src:'alu',dst:'io',d:'שולח את התוצאה להתקן פלט'}];
+const INS56=[{id:'LOAD',src:'mem',dst:'alu',d:'טוען מהזכרון'},{id:'ADD',src:'mem',dst:'alu',d:'מוסיף מהזכרון'},{id:'STORE',src:'alu',dst:'mem',d:'שומר לזכרון'},{id:'INPUT',src:'io',dst:'alu',d:'קורא מקלט'},{id:'OUTPUT',src:'alu',dst:'io',d:'שולח לפלט'}];
 const STEPN56=['מנוחה','שליפה','פענוח','ביצוע','סיום'];
 function refresh56(){
  S56.i=+i56S.value;S56.s=+s56S.value;
@@ -380,7 +380,7 @@ function refresh56(){
  const fetch=S56.s===1,dec=S56.s===2,ex=S56.s===3;
  let act=fetch?'CU, זכרון':dec?'CU':ex?(i.dst==='alu'?(i.src==='mem'?'זכרון, ALU':'IN/OUT, ALU'):(i.dst==='mem'?'ALU, זכרון':'ALU, IN/OUT')):'אף אחת';
  outA56.textContent=S56.s===0?'אף אחת':S56.s===4?'סיום':act;
- outD56.textContent=fetch?'מהזכרון אל CU':ex?(i.dst==='alu'?'אל ALU':'מ-ALU'):dec?'אין זרימה':S56.s===4?'הסתיים':'בחרו שלב';
+ outD56.textContent=fetch?'זכרון→CU':ex?(i.dst==='alu'?'אל ALU':'מ-ALU'):dec?'אין זרימה':S56.s===4?'הסתיים':'בחרו שלב';
  capA56.textContent=fetch?'CU שולפת את הפקודה מהזכרון':dec?'CU מפענחת מה הפקודה אומרת':ex?i.d:S56.s===4?'הפקודה הסתיימה':'בחרו שלב';
  capB56.textContent='כל פקודה: שליפה, פענוח, ביצוע';
 }
