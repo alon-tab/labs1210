@@ -387,6 +387,8 @@ function calc14(){const R=[S14.r1,S14.r2,S14.r3],V=S14.V,k=S14.mode;let T,I1,I2,
  const It=k==='p'?I1+I2+I3:I1;
  return{R,T,I1,I2,I3,V1,V2,V3,It}}
 const CAP14={s:'מעגל טורי: אותו זרם דרך כל הנגדים, המתח מתחלק ביניהם',p:'מעגל מקבילי: אותו מתח על כל ענף, הזרם מתחלק בין הענפים',m:'מעגל מעורב: R₁ בטור עם R₂ ∥ R₃ — מפשטים שלב אחד בכל פעם'};
+function refresh(){refresh14()}
+function drawGraph(){}
 function refresh14(){
  S14.V=+vS14.value;S14.r1=+r1S14.value;S14.r2=+r2S14.value;S14.r3=+r3S14.value;
  vVal14.textContent=fmt(S14.V)+' V';r1Val14.textContent=fmt(S14.r1)+' Ω';r2Val14.textContent=fmt(S14.r2)+' Ω';r3Val14.textContent=fmt(S14.r3)+' Ω';
