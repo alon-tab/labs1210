@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מסננים | מעבדות 1210</title>
+<meta name="description" content="מעבדה וירטואלית לשיעור 29 — מסננים: LPF, HPF, BPF ו-BSF, תדר חיתוך ומסנן RC, ומבחן עצמי.">
+<style>
+:root{
+  --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
+  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.78);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --art:#28457e;--artop:.06;
+}
+html.dark{
+  --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
+  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.78);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --art:#7ea6f8;--artop:.075;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
+.bar .title .n{white-space:normal;line-height:1.25}
+.ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
+.ibtn:active{transform:scale(.93)}
+.tabs{display:flex;gap:6px;margin:14px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:700;
+  padding:10px 2px;cursor:pointer;transition:background .2s,color .2s}
+.tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.card p{margin:0 0 10px}
+.muted{color:var(--muted)}
+/* collapsible */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0;font-size:16.5px}
+details.card summary .chev{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .25s;font-size:13px}
+details.card[open] summary .chev{transform:rotate(180deg)}
+details.card .body{padding:0 16px 16px}
+.eq{direction:ltr;text-align:center;font-size:22px;font-weight:800;margin:10px 0;letter-spacing:1px}
+.eq small{font-size:13px;font-weight:400;color:var(--muted)}
+.tri{display:flex;justify-content:center;margin:12px 0}
+table.units{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sl{margin:16px 0 4px}
+.sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
+input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .v.hidden-val{color:var(--amber)}
+.shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
+  padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
+.shortwarn.show{display:block}
+.shortwarn small{display:block;font-weight:400;color:var(--fg);margin-top:5px}
+.hiderow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hiderow button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;font:inherit;font-size:13.5px;
+  font-weight:700;padding:7px 14px;cursor:pointer}
+.hiderow button.on{background:color-mix(in srgb,var(--amber) 22%,transparent);border-color:var(--amber);color:var(--amber)}
+.guess{display:flex;gap:8px;align-items:center;margin-top:10px}
+.guess input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:17px;padding:10px 12px;direction:ltr;text-align:center}
+.guess button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.7}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.sol{background:var(--bg);border:1px solid var(--line);color:var(--fg);font-weight:400}
+.qitem{margin-bottom:14px}
+.qitem .qnum{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.opts button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+.inv-q{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.inv-q .q{font-weight:700;font-size:15.5px}
+.inv-q .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.inv-q .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+.inv-q .ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:14.5px}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.lvl button{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;
+  font-size:14px;padding:12px 4px;cursor:pointer}
+.lvl button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.lvl button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lvlnote{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.qcard{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px}
+.qtext{font-size:16.5px;font-weight:700;line-height:1.6;margin-bottom:14px;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:15.5px;
+  padding:12px 14px;cursor:pointer;text-align:right}
+.opts button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.numrow{display:flex;gap:8px;align-items:center}
+.numrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:18px;padding:11px 12px;direction:ltr;text-align:center}
+.numrow .unit{font-weight:700;color:var(--muted);flex:none}
+.qbtns{display:flex;gap:8px;margin-top:14px}
+.qbtns .primary{flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:15.5px;padding:12px;cursor:pointer}
+.qbtns .ghost{border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer}
+.score{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.score b{color:var(--ok)}
+[hidden]{display:none!important}
+svg text{user-select:none}
+/* math notation (offline, no CDN) */
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+.m .u{font-style:normal}
+.eqm{display:block;text-align:center;font-size:23px;margin:12px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;font-style:italic}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em;line-height:1.25}
+.frac>span:last-child{padding:0 .3em;line-height:1.25}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.sqrt{display:inline-flex;align-items:stretch;font-style:italic}
+.sqrt .rad{font-size:1.05em;align-self:flex-end}
+.sqrt .radc{border-top:1.6px solid currentColor;padding:0 .2em;margin-top:.1em}
+/* prominent back button */
+.backbtn{flex:none;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  border-radius:99px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:var(--shadow);transition:transform .1s}
+.backbtn:active{transform:scale(.94)}
+.backbtn .arw{font-size:17px;line-height:1}
+/* real data toggle */
+.realrow{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;margin:14px 0 4px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.realrow .tx b{font-size:14.5px}
+.realrow .tx div{font-size:12.5px;color:var(--muted);margin-top:1px}
+.switch{position:relative;flex:none;width:52px;height:30px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .knob{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.switch .knob:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked+.knob{background:var(--ok)}
+.switch input:checked+.knob:before{transform:translateX(-22px)}
+.batt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.batt button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer}
+.batt button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.batt button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+/* investigation steps */
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+.step .num{flex:none;width:36px;height:36px;border-radius:12px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.step:nth-child(3n+1) .num{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.step:nth-child(3n+2) .num{background:linear-gradient(135deg,#d97706,#b45309)}
+.step:nth-child(3n) .num{background:linear-gradient(135deg,#059669,#047857)}
+html.dark .step:nth-child(3n+1) .num{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+html.dark .step:nth-child(3n+2) .num{background:linear-gradient(135deg,#f59e0b,#d97706)}
+html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#059669)}
+.step .sbody{flex:1;min-width:0}
+.step .q{font-weight:800;font-size:15.5px;line-height:1.5}
+.step .goal{font-size:13.5px;color:var(--muted);margin-top:3px}
+.step .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.step .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:8px 15px;cursor:pointer}
+.step .btns button.do{border-color:var(--accent);color:var(--accent)}
+.step .ans{margin-top:10px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14.5px;line-height:1.65}
+/* cat mascot */
+.cat{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.cat.big{width:110px;height:110px}
+/* desktop layout */
+@media(min-width:920px){
+  .wrap{max-width:1060px}
+  .labgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .labgrid .card{margin-bottom:0}
+  .tabs{max-width:560px;margin:16px auto}
+  #tab-explain{max-width:760px;margin:0 auto}
+  #tab-investigate{max-width:760px;margin:0 auto}
+  #tab-practice{max-width:760px;margin:0 auto}
+  .eq{font-size:24px}
+}
+.altbtn{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 16px;cursor:pointer}
+.altbtn.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><a class="backbtn" href="index.html"><span class="arw">→</span> דף הבית</a><span class="n">שיעור 29 · מסננים</span></div>
+    <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="explain" class="on">הסבר</button>
+    <button data-tab="lab">פרמטרים</button>
+    <button data-tab="investigate">חקירה</button>
+    <button data-tab="practice">תרגול</button>
+  </div>
+
+  <!-- הסבר -->
+  <section id="tab-explain">
+    <details class="card" open>
+      <summary><h3>הצורך בסינון</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p><b>מסנן</b> מעביר תדרים מסוימים וחוסם אחרים. באות כאן יש שלושה תדרים: 100 הרץ, 1 קילו-הרץ ו-10 קילו-הרץ, והמסנן קובע אילו מהם עוברים.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>סוגי מסננים</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p><b>מעביר נמוכים LPF</b> משאיר את התדרים הנמוכים. <b>מעביר גבוהים HPF</b> משאיר את הגבוהים. <b>מעביר פס BPF</b> משאיר רק תחום באמצע, ו<b>חוסם פס BSF</b> מוריד תחום באמצע.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>תדר חיתוך</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p><b>תדר החיתוך f_c</b> הוא התדר שבו האות יורד ל-70 אחוז (בדיוק 70.7%). במסנן RC: <span class="m">f_c = 1 / (2πRC)</span>.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- פרמטרים (המעבדה) -->
+  <section id="tab-lab" hidden>
+    <div class="labgrid">
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>מסננים</h3>
+          <canvas id="cvA29" width="640" height="400" style="width:100%;display:block"></canvas>
+          <div class="caption" id="capA29"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>סוג מסנן</span><span class="val" id="ty29Val"></span></div>
+            <input type="range" id="ty29S" min="0" max="3" step="1" value="0"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>תדר חיתוך</span><span class="val" id="fc29Val"></span></div>
+            <input type="range" id="fc29S" min="100" max="5000" step="50" value="1000"></div>
+          <div class="reads">
+            <div class="read"><div class="k">ב-100 Hz</div><div class="v" id="outG1"></div></div>
+            <div class="read"><div class="k">ב-1 kHz</div><div class="v" id="outG2"></div></div>
+            <div class="read"><div class="k">ב-10 kHz</div><div class="v" id="outG3"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <h3>מסנן RC</h3>
+          <canvas id="cvB29" width="640" height="340" style="width:100%;display:block"></canvas>
+          <div class="caption" id="capB29"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>R</span><span class="val" id="r29Val"></span></div>
+            <input type="range" id="r29S" min="1" max="100" step="1" value="10"></div>
+          <div class="sl" style="margin-top:8px"><div class="row"><span>C</span><span class="val" id="c29Val"></span></div>
+            <input type="range" id="c29S" min="1" max="1000" step="1" value="100"></div>
+          <div class="reads">
+            <div class="read"><div class="k">תדר חיתוך</div><div class="v" id="outF29"></div></div>
+            <div class="read"><div class="k">בתדר החיתוך</div><div class="v" id="outP29"></div></div>
+          </div>
+        </div>
+        <div class="card" style="text-align:center">
+          <img class="cat big" data-cat alt="חתול המעבדה" style="margin:0 auto">
+          <div class="muted" style="font-size:13px;margin-top:4px">המדריך של המעבדה. כשתענה נכון בתרגול, הוא יחכה לך בכרטיס הציון</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- חקירה -->
+  <section id="tab-investigate" hidden>
+    <div class="card"><h3>חקירה מודרכת</h3>
+      <p class="muted">שישה צעדים מסודרים. בכל צעד: הוראה, כפתור שמכין את המעבדה בשבילך, ותשובה להשוואה.</p></div>
+    <div id="invList"></div>
+  </section>
+
+  <!-- תרגול -->
+  <section id="tab-practice" hidden>
+    <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
+      <p class="muted">עשר שאלות אמריקאיות מסוגים שונות, כולן על מסננים: ארבעת הסוגים, תדר חיתוך, מסנן RC ובחירת מסנן לבעיה. אלה הנושאים שמוסברים בלשונית הסבר. סמן תשובה בכל שאלה, ובסוף לחץ «הגש»: תקבל את הציון, סימון של התשובה הנכונה וחישוב מלא. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים. גרסה מספר <b id="exVer">1</b>.</p></div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
+      <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
+      <div style="font-size:52px;font-weight:800;margin:2px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
+      <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
+      <div class="qbtns">
+        <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:10px">גלול מטה לראות את הסימונים והחישובים של כל שאלה</div>
+    </div>
+    <div id="qList"></div>
+    <div class="qbtns" style="margin-top:4px">
+      <button class="primary" id="qSubmit">הגש ✅</button>
+    </div>
+  </section>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+/*raf-throttle*/(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=function(cb){const w=function(ts){const lab=document.getElementById('tab-lab');if(document.hidden||(lab&&lab.hidden)){return raf(w)}if(cb.__t&&ts-cb.__t<30){return raf(w)}cb.__t=ts;cb(ts)};return raf(w)}})();
+
+(()=>{const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y,m){if(/[\u0590-\u05FF]/.test(t))return f.call(this,t,x,y,m);const d=this.direction;this.direction='ltr';f.call(this,t,x,y,m);this.direction=d}})(); /* latin/number-only canvas text: force LTR so '150 W' is not reversed in RTL pages */
+
+if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
+else document.querySelectorAll('img[data-cat]').forEach(i=>i.style.display='none');
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}if(window.__ready)drawGraph()}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+function showTab(name){
+ tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+ ['explain','lab','investigate','practice'].forEach(t=>{document.getElementById('tab-'+t).hidden=t!==name});
+ if(name==='lab')drawGraph();
+}
+tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- shared helpers ---------- */
+const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
+const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const B=s=>'\u2066'+s+'\u2069';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderINV(list){const invList=document.getElementById('invList');list.forEach((it,i)=>{
+ const d=document.createElement('div');d.className='step';
+ d.innerHTML=`<div class="num">${i+1}</div><div class="sbody">
+  <div class="q">${it.q}</div><div class="goal">${it.goal}</div>
+  <div class="btns"><button class="do" data-a="show">בצע במעבדה ←</button><button data-a="ans">הצג תשובה</button></div>
+  <div class="ans" hidden>${it.a}</div></div>`;
+ d.querySelector('[data-a=show]').onclick=()=>{it.apply();showTab('lab');scrollTo({top:0,behavior:'smooth'})};
+ d.querySelector('[data-a=ans]').onclick=e=>{const an=d.querySelector('.ans');an.hidden=!an.hidden;e.target.textContent=an.hidden?'הצג תשובה':'הסתר תשובה'};
+ invList.appendChild(d)})}
+/* ---------- voltcat drawing helpers (ported from yaakov3h.neocities.org/voltcat with Yaakov's approval) ---------- */
+const VCPI=Math.PI;
+function vctxt(c,s,x,y,o){o=o||{};s=String(s);const sz=Math.max(o.sz||12,12),wt=o.b?'bold ':'',fam='px Arial,sans-serif';c.fillStyle=o.col||cssv('--fg');c.textBaseline=o.bl||'middle';
+ if(!/_[A-Za-z0-9]|\^-?\d/.test(s)){c.font=wt+sz+fam;c.textAlign=o.al||'center';c.fillText(s,x,y);return}
+ const segs=[];s.replace(/_([A-Za-z0-9]+)|\^(-?\d+)|([^_^]+|[_^])/g,(m,a,b,t)=>{segs.push(a?{t:a,k:1}:b?{t:b,k:2}:{t:t,k:0})});
+ const f=k=>wt+(k?Math.round(sz*.7):sz)+fam;let w=0;segs.forEach(g=>{c.font=f(g.k);g.w=c.measureText(g.t).width;w+=g.w});
+ const al=o.al||'center';let cx=al==='center'?x-w/2:al==='right'||al==='end'?x-w:x;c.textAlign='left';
+ segs.forEach(g=>{c.font=f(g.k);c.fillText(g.t,cx,y+(g.k===1?sz*.28:g.k===2?-sz*.38:0));cx+=g.w})}
+function vcwire(c,pts,w){c.strokeStyle=cssv('--fg');c.lineWidth=w||2.5;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+function vcflow(c,pts,n,speed,t,dir){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}
+ c.fillStyle=cssv('--amber');c.strokeStyle=cssv('--fg');c.lineWidth=1;
+ for(let k=0;k<n;k++){let u=((k/n)+(dir||1)*t*speed)%1;if(u<0)u+=1;let d=u*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}
+  const f=seg[i]?d/seg[i]:0,x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;c.beginPath();c.arc(x,y,3.4,0,7);c.fill();c.stroke()}}
+function vcres(c,x,y,w,h,label){c.fillStyle=cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2.5;c.beginPath();c.roundRect?c.roundRect(x,y,w,h,6):c.rect(x,y,w,h);c.fill();c.stroke();if(label)vctxt(c,label,x+w/2,y+h/2,{sz:11,b:1})}
+function vcbatt(c,x,y,h,label){c.fillStyle=cssv('--accent');c.beginPath();c.roundRect?c.roundRect(x-15,y,30,h,7):c.rect(x-15,y,30,h);c.fill();vctxt(c,'+',x,y+11,{col:'#fff',b:1,sz:14});vctxt(c,'−',x,y+h-10,{col:'#fff',b:1,sz:14});if(label)vctxt(c,label,x,y+h/2,{col:'#fff',b:1,sz:12})}
+function vcgraph(c,X,Y,W,H,series,o){c.save();c.strokeStyle=cssv('--muted');c.lineWidth=1.4;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y+H);c.lineTo(X+W,Y+H);c.stroke();
+ const sx=x=>X+(x-o.x0)/(o.x1-o.x0)*W,sy=y=>Y+H-(y-o.y0)/(o.y1-o.y0)*H;
+ c.globalAlpha=.18;c.beginPath();for(let i=1;i<4;i++){c.moveTo(X,Y+H*i/4);c.lineTo(X+W,Y+H*i/4)}c.stroke();c.globalAlpha=1;
+ series.forEach(s=>{c.strokeStyle=s.col||cssv('--accent');c.lineWidth=s.w||2.6;c.setLineDash(s.dash||[]);c.beginPath();let st=false;s.pts.forEach(p=>{const px=sx(p[0]),py=Math.max(Y-4,Math.min(Y+H+2,sy(p[1])));if(!st){c.moveTo(px,py);st=true}else c.lineTo(px,py)});c.stroke();c.setLineDash([])});
+ if(o.mark){c.fillStyle=cssv('--fg');c.beginPath();c.arc(sx(o.mark[0]),Math.max(Y,Math.min(Y+H,sy(o.mark[1]))),4.5,0,7);c.fill()}
+ if(o.xl)vctxt(c,o.xl,X+W,Y+H+16,{al:'right',sz:11});
+ if(o.yl)vctxt(c,o.yl,X+2,Y-5,{al:'left',sz:11});
+ c.restore()}
+const vcsx=(o,W,X)=>x=>X+(x-o.x0)/(o.x1-o.x0)*W;
+function vcarrow(c,x1,y1,x2,y2,w,color){c.strokeStyle=color||cssv('--fg');c.fillStyle=color||cssv('--fg');c.lineWidth=w||2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1),h=6+w;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45));c.lineTo(x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45));c.closePath();c.fill()}
+function vcbulb(c,x,y,glow,r){r=r||18;if(glow>0){const g=c.createRadialGradient(x,y,2,x,y,r*2.2);g.addColorStop(0,'rgba(255,230,80,'+Math.min(.9,glow)+')');g.addColorStop(1,'rgba(255,230,80,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.2,0,7);c.fill()}
+ c.fillStyle=glow>0.05?'rgba(255,240,150,'+(.35+.6*Math.min(1,glow))+')':cssv('--card');c.strokeStyle=cssv('--fg');c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+ c.beginPath();c.moveTo(x-6,y+r*.6);c.lineTo(x-4,y-2);c.lineTo(x,y+4);c.lineTo(x+4,y-2);c.lineTo(x+6,y+r*.6);c.stroke();
+ c.fillStyle=cssv('--fg');c.fillRect(x-6,y+r,12,7)}
+const loopPts=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+const VCK=640/360;
+
+/* ---------- lab 29: filters (voltcat filters port + RC cutoff) ---------- */
+const S29={ty:0,fc:1000,R:10,C:100,tt:0};
+const n29=v=>String(+v.toPrecision(3));
+function refresh(){refresh29()}
+function drawGraph(){}
+let last29=0;
+function loop29(ts){const dt=last29?Math.min(0.1,(ts-last29)/1000):0;last29=ts;S29.tt+=dt;draw29();requestAnimationFrame(loop29)}
+
+const FT29=['מעביר נמוכים LPF','מעביר גבוהים HPF','מעביר פס BPF','חוסם פס BSF'];
+const FF29=[100,1000,10000];
+function fg29(t,f,fc){const q=1,x=q*(f/fc-fc/f);if(t===0)return 1/Math.sqrt(1+(f/fc)*(f/fc));if(t===1){const a=f/fc;return a/Math.sqrt(1+a*a)}if(t===2)return 1/Math.sqrt(1+x*x);return Math.abs(x)/Math.sqrt(1+x*x)}
+function refresh29(){
+ S29.ty=+ty29S.value;S29.fc=+fc29S.value;S29.R=+r29S.value;S29.C=+c29S.value;
+ ty29Val.textContent=FT29[S29.ty];fc29Val.textContent=S29.fc>=1000?n29(S29.fc/1000)+' kHz':S29.fc+' Hz';r29Val.textContent=S29.R+' k\u03a9';c29Val.textContent=S29.C+' nF';
+ const g=FF29.map(f=>fg29(S29.ty,f,S29.fc));
+ outG1.textContent=Math.round(g[0]*100)+' %';outG2.textContent=Math.round(g[1]*100)+' %';outG3.textContent=Math.round(g[2]*100)+' %';
+ const frc=1/(2*Math.PI*S29.R*1e3*S29.C*1e-9);
+ outF29.textContent=frc>=1000?n29(frc/1000)+' kHz':n29(frc)+' Hz';outP29.textContent='70.7 %';
+ capA29.textContent=FT29[S29.ty]+': העמודות מראות כמה מכל תדר עובר';
+ capB29.textContent="בתדר החיתוך האות יורד ל-70.7 אחוז: 1/√2";
+}
+function draw29(){
+ const ink=cssv('--fg'),deep=cssv('--accent2'),line=cssv('--line'),red='#d9604a';
+ let cv=document.getElementById('cvA29'),c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);c.direction='ltr';
+ const x0=30,y0=130,w=300,h=96,lg=f=>Math.log10(f/10)/4;
+ c.strokeStyle=ink;c.lineWidth=1.2;c.beginPath();c.moveTo(x0,y0-h);c.lineTo(x0,y0);c.lineTo(x0+w,y0);c.stroke();
+ c.strokeStyle=deep;c.lineWidth=2.8;c.beginPath();
+ for(let i=0;i<=200;i++){const x=i/200,f=10*Math.pow(10,x*4),g=fg29(S29.ty,f,S29.fc),px=x0+x*w,py=y0-g*h;i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();
+ c.strokeStyle=line;c.lineWidth=.8;c.setLineDash([3,4]);c.beginPath();c.moveTo(x0+lg(S29.fc)*w,y0);c.lineTo(x0+lg(S29.fc)*w,y0-h);c.stroke();c.setLineDash([]);
+ vctxt(c,'f_c',x0+lg(S29.fc)*w,y0-h-8,{sz:11,col:red});
+ FF29.forEach((f,i)=>{const x=x0+lg(f)*w,g=fg29(S29.ty,f,S29.fc);
+  c.fillStyle=g>.7?deep:g>.3?'#c9a04a':red;c.fillRect(x-9,y0-g*h,18,g*h);c.strokeStyle=line;c.lineWidth=1;c.strokeRect(x-9,y0-h,18,h);
+  vctxt(c,(f>=1000?f/1000+'k':f)+' Hz',x,y0+14,{sz:11});vctxt(c,Math.round(g*100)+'%',x,y0-g*h-8,{sz:11,b:1})});
+ vctxt(c,'f (Hz)',x0+w-6,y0+30,{sz:10});
+ c.restore();
+ cv=document.getElementById('cvB29');c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);c.direction='ltr';
+ const frc=1/(2*Math.PI*S29.R*1e3*S29.C*1e-9),bx=40,bw=280,by=120,bh=90,lg2=f=>Math.log10(f/10)/4;
+ c.strokeStyle=ink;c.lineWidth=1.2;c.beginPath();c.moveTo(bx,by-bh);c.lineTo(bx,by);c.lineTo(bx+bw,by);c.stroke();
+ c.strokeStyle=deep;c.lineWidth=2.6;c.beginPath();
+ for(let i=0;i<=160;i++){const x=i/160,f=10*Math.pow(10,x*4),g=1/Math.sqrt(1+(f/frc)*(f/frc)),px=bx+x*bw,py=by-g*bh;i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();
+ c.strokeStyle=line;c.setLineDash([3,4]);c.lineWidth=.8;c.beginPath();c.moveTo(bx+lg2(frc)*bw,by);c.lineTo(bx+lg2(frc)*bw,by-bh);c.moveTo(bx,by-0.707*bh);c.lineTo(bx+bw,by-0.707*bh);c.stroke();c.setLineDash([]);
+ c.fillStyle=red;c.beginPath();c.arc(bx+lg2(frc)*bw,by-0.707*bh,4,0,7);c.fill();
+ vctxt(c,'70.7%',bx+8,by-0.707*bh-6,{sz:11,col:red});
+ vctxt(c,'f_c = '+(frc>=1000?n29(frc/1000)+' kHz':n29(frc)+' Hz'),bx+lg2(frc)*bw,by+16,{sz:11,b:1,col:deep});
+ vctxt(c,'מסנן RC מעביר נמוכים',180,20,{sz:12,col:deep});
+ c.restore();
+}
+[ty29S,fc29S,r29S,c29S].forEach(e=>e.oninput=refresh29);
+const INV29=[
+ {q:'מעביר נמוכים',goal:'בחר LPF עם חיתוך 1 kHz. אילו תדרים עוברים?',a:'100 Hz עובר כמעט במלואו, 1 kHz ב-70 אחוז, ו-10 kHz כמעט נחסם',apply:()=>{ty29S.value=0;fc29S.value=1000;refresh29()}},
+ {q:'מעביר גבוהים',goal:'עבור ל-HPF. מה משתנה?',a:'מתהפך: 10 kHz עובר ו-100 Hz נחסם',apply:()=>{ty29S.value=1;refresh29()}},
+ {q:'מעביר פס',goal:'בחר BPF עם חיתוך 1 kHz. מה נשאר?',a:'רק התחום סביב 1 kHz עובר; שני הקצוות יורדים',apply:()=>{ty29S.value=2;refresh29()}},
+ {q:'חוסם פס',goal:'בחר BSF. למה הוא מתאים להסרת זמזום?',a:'הוא מוריד רק תחום צר באמצע ומשאיר את השאר, כמו זמזום 50 Hz',apply:()=>{ty29S.value=3;refresh29()}},
+ {q:'תדר חיתוך RC',goal:'בפאנל השני קבע R = 10 k\u03a9 ו-C = 100 nF. מה f_c?',a:'<span class="m">f_c = 1/(2\u03c0\u00b70.01) = 159 Hz</span>, והנקודה האדומה מסמנת 70.7%',apply:()=>{r29S.value=10;c29S.value=100;refresh29()}}
+];
+renderINV(INV29);
+refresh29();
+requestAnimationFrame(loop29);
+
+/* ---------- practice: seeded exam generator, catmath style ---------- */
+const QUIZ_N=10;
+const qList=document.getElementById('qList'),sumCard=document.getElementById('sumCard'),qSubmit=document.getElementById('qSubmit');
+function m32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const xr=(R,a,b)=>a+Math.floor(R()*(b-a+1));
+const rpick=(R,arr)=>arr[Math.floor(R()*arr.length)];
+function nOpts(R,ans,unit,cands){
+ const seen=new Set([fmt(ans)]);const wrongs=[];
+ const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4,ans+1,ans-1];
+ for(const w of pool){if(wrongs.length>=3)break;if(!isFinite(w)||w<=0)continue;const s=fmt(w);
+  if(!seen.has(s)){seen.add(s);wrongs.push(s+' '+unit)}}
+ const out=[{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+const shuf30=(R,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L10=x=>Math.log10(x);
+const sOpts=(R,ans,unit,cands)=>{const seen=new Set([fmt(ans)]);const w=[];for(const x of [...cands,-ans,ans*2,ans/2,ans+1,ans-1,ans*10]){if(w.length>=3)break;if(!isFinite(x))continue;const s=fmt(x);if(!seen.has(s)){seen.add(s);w.push(s+(unit?' '+unit:''))}}
+ return shuf30(R,[{t:fmt(ans)+(unit?' '+unit:''),ok:true},...w.map(t=>({t,ok:false}))])};
+const tOpts=(R,ans,c)=>{const seen=new Set([ans]),w=[];for(const x of c){if(w.length>=3)break;if(!seen.has(x)){seen.add(x);w.push(x)}}return shuf30(R,[{t:ans,ok:true},...w.map(t=>({t,ok:false}))])};
+const b2d=(n,l)=>n.toString(2).padStart(l||1,'0'),h16d=n=>n.toString(16).toUpperCase(),g8d=n=>b2d(n,8).replace(/(\d{4})(\d{4})/,'$1 $2');
+const mcq=(R,a,w)=>shuf30(R,[{t:a,ok:true},...w.map(t=>({t,ok:false}))]);
+const BANK=[
+ R=>{const Rr=rpick(R,[1,2,4.7,10]),C=rpick(R,[10,47,100,220]),f=1/(2*Math.PI*Rr*1e3*C*1e-9);
+  return{tag:'filRC',q:`מסנן RC עם ${B(fmt(Rr)+' k\u03a9')} ו-${B(fmt(C)+' nF')}.\nמה תדר החיתוך, בהרץ?`,
+   opts:sOpts(R,f,'Hz',[f*2,f/2,f*10,1/(2*Math.PI*Rr*C)]),
+   expl:`<span class="m">f_c = ${FR('1','2\u03c0RC')} = ${FR('1',fmt(2*Math.PI*Rr*1e3*C*1e-9))} = ${fmt(f)} Hz</span>`}},
+ R=>{const opts=mcq(R,'70.7%',['50%','100%','0%']);
+  return{tag:'fil707',q:'באיזה אחוז מהמשרעת עובר אות בדיוק בתדר החיתוך?',opts,
+   expl:'<span class="m">1/\u221a2 \u2248 0.707 = 70.7%</span>'}},
+ R=>{const opts=mcq(R,'מעביר נמוכים LPF',['מעביר גבוהים HPF','מעביר פס BPF','חוסם פס BSF']);
+  return{tag:'filLPF',q:'איזה מסנן משאיר את התדרים הנמוכים וחוסם את הגבוהים?',opts,
+   expl:'LPF: Low-Pass, מעביר נמוכים'}},
+ R=>{const opts=mcq(R,'מעביר גבוהים HPF',['מעביר נמוכים LPF','מעביר פס BPF','חוסם פס BSF']);
+  return{tag:'filHPF',q:'איזה מסנן משאיר את התדרים הגבוהים וחוסם את הנמוכים?',opts,
+   expl:'HPF: High-Pass, מעביר גבוהים'}},
+ R=>{const opts=mcq(R,'מעביר פס BPF',['מעביר נמוכים LPF','מעביר גבוהים HPF','חוסם פס BSF']);
+  return{tag:'filBPF',q:'איזה מסנן מעביר רק תחום תדרים באמצע?',opts,
+   expl:'BPF: Band-Pass, מעביר רק פס אחד באמצע'}},
+ R=>{const opts=mcq(R,'חוסם פס BSF',['מעביר נמוכים LPF','מעביר גבוהים HPF','מעביר פס BPF']);
+  return{tag:'filBSF',q:'איזה מסנן מוריד תחום תדרים באמצע ומשאיר את השאר?',opts,
+   expl:'BSF: Band-Stop, חוסם פס אחד באמצע'}},
+ R=>{const opts=mcq(R,'חוסם פס BSF סביב 50 Hz',['מעביר נמוכים עם חיתוך 10 kHz','מעביר גבוהים עם חיתוך 10 Hz','מעביר פס סביב 50 Hz']);
+  return{tag:'filHum',q:'רוצים להסיר זמזום רשת של 50 Hz מאות. איזה מסנן מתאים?',opts,
+   expl:'BSF מוריד תחום צר באמצע ומשאיר את כל השאר'}},
+ R=>{const opts=mcq(R,'מעביר נמוכים LPF',['מעביר גבוהים HPF','חוסם פס BSF','מעביר פס BPF']);
+  return{tag:'filBass',q:'רוצים לשמור על הבס ולהחליש גבוהים. איזה מסנן?',opts,
+   expl:'LPF משאיר תדרים נמוכים ומחליש גבוהים'}},
+ R=>{const opts=mcq(R,'התדר שבו האות יורד ל-70.7%',['התדר הגבוה ביותר','תדר ההזנה','תדר הרעש']);
+  return{tag:'filFcDef',q:'מהו תדר החיתוך f_c?',opts,
+   expl:'בתדר החיתוך המשרעת יורדת ל-<span class="m">1/\u221a2 \u2248 70.7%</span>'}},
+ R=>{const opts=mcq(R,'מתחלש מאוד',['עובר במלואו','מוכפל','לא משתנה']);
+  return{tag:'filFar',q:'במסנן מעביר נמוכים, מה קורה לאות בתדר גבוה הרחק מעל f_c?',opts,
+   expl:'מעל החיתוך המסנן מחליש, ורחוק מעליו האות כמעט נעלם'}},
+ R=>{const Rr=rpick(R,[1,2,10]),C=rpick(R,[10,100,220]);
+  return{tag:'filRCup',q:`מסנן RC עם ${B(fmt(Rr)+' k\u03a9')} ו-${B(fmt(C)+' nF')}. מכפילים את C פי 10.\nמה קורה לתדר החיתוך?`,
+   opts:mcq(R,'יורד פי 10',['עולה פי 10','לא משתנה','יורד פי 100']),
+   expl:'<span class="m">f_c = 1/(2\u03c0RC)</span>: C גדול פי 10 מוריד את f_c פי 10'}},
+ R=>{const opts=mcq(R,'מעביר תדרים מסוימים וחוסם אחרים',['מגביר את כל התדרים','מוסיף רעש','משנה את המשרעת בלבד']);
+  return{tag:'filDef',q:'מה תפקידו של מסנן?',opts,
+   expl:'מסנן מעביר חלק מהתדרים וחוסם אחרים'}},
+];
+
+let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
+function genExam(){
+ const R=m32(examSeed);
+ const bank=BANK.slice();
+ const qs=[];
+ for(let i=0;i<QUIZ_N;i++)qs.push(bank.splice(Math.floor(R()*bank.length),1)[0](R));
+ for(let i=qs.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+ return qs;
+}
+function renderExam(){
+ submitted=false;sumCard.hidden=true;qList.innerHTML='';qSubmit.parentElement.hidden=false;
+ document.getElementById('exVer').textContent=examVer;
+ exam=genExam();
+ exam.forEach((it,qi)=>{
+  it.sel=-1;
+  const d=document.createElement('div');d.className='qcard qitem';
+  d.innerHTML=`<div class="qnum">שאלה ${qi+1} מתוך ${QUIZ_N}</div><div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>`;
+  d.querySelector('.qtext').textContent=it.q;
+  const box=d.querySelector('.opts');
+  it.opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
+   b.onclick=()=>{if(submitted)return;[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.sel=oi};
+   box.appendChild(b)});
+  it.card=d;qList.appendChild(d)});
+}
+qSubmit.onclick=()=>{
+ submitted=true;qSubmit.parentElement.hidden=true;
+ let score=0;
+ exam.forEach(it=>{
+  const box=it.card.querySelector('.opts');
+  [...box.children].forEach((b,i)=>{b.classList.remove('sel');if(it.opts[i].ok)b.classList.add('right');else if(i===it.sel)b.classList.add('wrong')});
+  const ok=it.sel>=0&&it.opts[it.sel].ok;if(ok)score++;
+  const fb=it.card.querySelector('.fb');fb.hidden=false;fb.className='fb sol';
+  fb.innerHTML=(ok?'✅ <b>נכון.</b> ':it.sel<0?'⚪ <b>לא נענתה.</b> ':'❌ <b>לא נכון.</b> ')+it.expl;
+ });
+ sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=score;
+ document.getElementById('sumFb').textContent=
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
+  score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
+  score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
+ sumCard.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('sumNew').onclick=()=>{examVer++;examSeed=1+Math.floor(Math.random()*1e9);renderExam();scrollTo({top:0,behavior:'smooth'})};
+window.__ready=true;
+refresh();renderExam();
+{const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
+</script>
+</body>
+</html>
