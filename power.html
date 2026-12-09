@@ -393,6 +393,8 @@ const VCK=640/360;
 
 /* ---------- lab 15: power, energy, efficiency (voltcat work/power/efficiency ports) ---------- */
 const S15={V:12,R:60,P:800,t:3,Pin:200,eta:75,tt:0};
+function refresh(){refresh15()}
+function drawGraph(){}
 function refresh15(){
  S15.V=+vS15.value;S15.R=+rS15.value;S15.P=+pS15.value;S15.t=+tS15.value;S15.Pin=+pinS15.value;S15.eta=+etaS15.value;
  vVal15.textContent=fmt(S15.V)+' V';rVal15.textContent=fmt(S15.R)+' Ω';pVal15.textContent=fmt(S15.P)+' W';tVal15.textContent=fmt(S15.t)+' h';
