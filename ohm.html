@@ -79,8 +79,12 @@ input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:point
 .guess input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
   font:inherit;font-size:17px;padding:10px 12px;direction:ltr;text-align:center}
 .guess button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer}
-.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.7}
 .fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.sol{background:var(--bg);border:1px solid var(--line);color:var(--fg);font-weight:400}
+.qitem{margin-bottom:14px}
+.qitem .qnum{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.opts button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
 .fb.bad{background:var(--badbg);color:var(--bad)}
 canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
@@ -250,7 +254,7 @@ html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#05
       <div class="body">
         <p>אם ההתנגדות החיצונית יורדת לאפס (<b>קצר חשמלי</b>), הנוסחה <span class="m">I = <span class="frac"><span>V</span><span>R</span></span></span> הייתה נותנת זרם אינסופי — ובמציאות זה לא קורה.</p>
         <p>לכל סוללה אמיתית יש <b>התנגדות פנימית</b> קטנה, <span class="m">r</span>, והזרם בפועל הוא <span class="m">I = <span class="frac"><span>V</span><span>R + r</span></span></span>. בקצר, הזרם מוגבל ל-<span class="m"><span class="frac"><span>V</span><span>r</span></span></span> והסוללה עצמה מתחממת.</p>
-        <p class="muted">במצב הרגיל של המעבדה הסוללה כוללת התנגדות פנימית <span class="m">r = 1 Ω</span> — הורד את <span class="m">R</span> לאפס בלשונית פרמטרים וראה מה קורה. במצב «נתונים אמיתיים» ההתנגדות הפנימית נלקחת מסוללה אמיתית שתבחר. בתרגילים בלשונית תרגול מניחים סוללה אידאלית.</p>
+        <p class="muted">במצב הרגיל של המעבדה הסוללה כוללת התנגדות פנימית <span class="m">r = 1 Ω</span> — הורד את <span class="m">R</span> לאפס בלשונית פרמטרים וראה מה קורה. במצב «נתונים אמיתיים» הנגדים הם מסדרת E12 עם סבילות ±5%, כמו נגדים במעבדה אמיתית. בתרגילים בלשונית תרגול מניחים סוללה אידאלית.</p>
       </div>
     </details>
   </section>
@@ -283,13 +287,12 @@ html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#05
         <div class="card" style="margin-bottom:14px">
           <div class="realrow">
             <label class="switch"><input type="checkbox" id="realToggle"><span class="knob"></span></label>
-            <div class="tx"><b>נתונים אמיתיים</b><div>סוללות ונגדים כמו במעבדה: סדרת E12, סבילות ±5%, התנגדות פנימית אמיתית של כל סוללה</div></div>
+            <div class="tx"><b>נתונים אמיתיים</b><div>נגדים כמו במעבדה: ערכים מסדרת E12 וסבילות ±5%</div></div>
           </div>
           <div class="sl" id="vSlWrap">
             <div class="row"><span>מתח הסוללה V</span><span class="val" id="vVal"></span></div>
             <input type="range" id="vSlider" min="0" max="24" step="0.5" value="12">
           </div>
-          <div class="batt" id="battRow" hidden></div>
           <div class="sl">
             <div class="row"><span>התנגדות הנגד R</span><span class="val" id="rVal"></span></div>
             <input type="range" id="rSlider" min="0" max="1000" step="1" value="100">
@@ -327,30 +330,21 @@ html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#05
 
   <!-- תרגול -->
   <section id="tab-practice" hidden>
-    <div class="lvl" id="lvlRow">
-      <button data-l="1" class="on">רמה 1<small>הכרות</small></button>
-      <button data-l="2">רמה 2<small>חישוב</small></button>
-      <button data-l="3">רמה 3<small>בעיה מורכבת</small></button>
-    </div>
-    <div class="lvlnote">מבחן עצמי של 10 שאלות אמריקאיות עם ציון מסכם · כל גרסה חדשה מייצרת שאלות חדשות · בתרגילים מניחים סוללה אידאלית</div>
-    <div class="score"><span id="qProg">שאלה 1 מתוך 10</span> · נכונות: <b id="scOk">0</b></div>
-    <div class="qcard" id="qCard">
-      <div class="qtext" id="qText"></div>
-      <div class="opts" id="qOpts"></div>
-      <div class="fb" id="qFb" hidden></div>
-      <div class="qbtns">
-        <button class="ghost" id="qNext" hidden>שאלה הבאה ←</button>
-      </div>
-    </div>
-    <div class="qcard" id="sumCard" hidden style="text-align:center">
-      <div style="font-size:15px;color:var(--muted);font-weight:700">סיימת את הגרסה</div>
+    <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
+      <p class="muted">עשר שאלות חישוב אמריקאיות מסוגים שונים — חוק אוהם, הספק, טור ומקביל. סמן תשובה בכל שאלה, ובסוף לחץ «הגש» — תקבל את הציון, סימון של התשובה הנכונה בכל שאלה וחישוב מלא של הפתרון. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים — גרסה מספר <b id="exVer">1</b>. בתרגילים מניחים סוללה אידאלית.</p></div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
       <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
       <div style="font-size:52px;font-weight:800;margin:2px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
       <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
       <div class="qbtns">
         <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
       </div>
-      <div class="muted" style="font-size:13px;margin-top:10px">כל גרסה מייצרת 10 שאלות חדשות במסגרת הקוד</div>
+      <div class="muted" style="font-size:13px;margin-top:10px">גלול מטה לראות את הסימונים והחישובים של כל שאלה</div>
+    </div>
+    <div id="qList"></div>
+    <div class="qbtns" style="margin-top:4px">
+      <button class="primary" id="qSubmit">הגש ✅</button>
     </div>
   </section>
 </div>
@@ -378,20 +372,19 @@ tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 /* ---------- circuit state ---------- */
 const RINT=1; // internal resistance in ideal mode, ohms
 const E12=[0,10,12,15,18,22,27,33,39,47,56,68,82,100,120,150,180,220,270,330,390,470,560,680,820,1000];
-const BATTS=[{n:'AA',sub:'1.5V',V:1.5,r:0.2},{n:'2×AA',sub:'3V',V:3,r:0.4},{n:'שטוחה',sub:'4.5V',V:4.5,r:0.5},{n:'9V',sub:'ריבועית',V:9,r:1.5},{n:'רכב',sub:'12V',V:12,r:0.05}];
-const S={V:12,R:100,real:false,bIdx:0,Rn:100,Ract:100};
+const S={V:12,R:100,real:false,Rn:100,Ract:100};
 const vS=document.getElementById('vSlider'),rS=document.getElementById('rSlider');
 const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
 const fmtI=i=>i>=1?fmt(i)+' A':fmt(i*1000,0)+' mA';
 const fmtR=r=>r>=1000?fmt(r/1000)+' kΩ':fmt(r,0)+' Ω';
 const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
-const rEff=()=>S.real?BATTS[S.bIdx].r:RINT;
+const rEff=()=>RINT;
 const rVal=()=>S.real?S.Ract:S.R;
 const cur=()=>S.V/(rVal()+rEff());
 function rollTol(){S.Ract=S.Rn===0?0:+(S.Rn*(1+(Math.random()*0.1-0.05))).toFixed(1)}
 
 function refresh(){
- if(S.real){S.V=BATTS[S.bIdx].V}else{S.V=+vS.value;S.Rn=+rS.value}
+ S.V=+vS.value;if(!S.real)S.Rn=+rS.value;
  const R=rVal(),rE=rEff(),I=cur(),PR=I*I*R,Pint=I*I*rE;
  document.getElementById('vVal').textContent=fmt(S.V)+' V';
  document.getElementById('rVal').textContent=R===0?'0 Ω — קצר!':fmtR(S.real?S.Rn:S.Rn);
@@ -412,17 +405,9 @@ function refresh(){
  electronSpeed=I;
  drawGraph();
 }
-/* real-data mode */
-const battRow=document.getElementById('battRow');
-BATTS.forEach((b,i)=>{const btn=document.createElement('button');
- btn.innerHTML=b.n+' '+b.sub+'<small>r = '+fmt(b.r)+' Ω</small>';
- btn.onclick=()=>{S.bIdx=i;[...battRow.children].forEach((x,j)=>x.classList.toggle('on',j===i));refresh()};
- battRow.appendChild(btn)});
-battRow.children[0].classList.add('on');
+/* real-data mode: E12 resistor values + ±5% tolerance */
 document.getElementById('realToggle').onchange=e=>{
  S.real=e.target.checked;
- document.getElementById('vSlWrap').hidden=S.real;
- battRow.hidden=!S.real;
  if(S.real){rS.min=0;rS.max=E12.length-1;rS.step=1;rS.value=E12.indexOf(S.Rn)>=0?E12.indexOf(S.Rn):13;S.Rn=E12[+rS.value];rollTol()}
  else{rS.min=0;rS.max=1000;rS.step=1;rS.value=S.Rn||100;if(!S.Rn)S.Rn=100}
  refresh();
@@ -446,8 +431,9 @@ let last=performance.now();
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!document.getElementById('tab-lab').hidden){
-  const speed=Math.min(2.4,electronSpeed)/2.4;
-  ephase+=dt*(8+speed*120);
+  const I=Math.max(0,electronSpeed);
+  const rate=I<=0.001?0:20+480*Math.sqrt(Math.min(I,25)/25);
+  ephase+=dt*rate;
   for(let i=0;i<NE;i++){const[x,y]=posAt(ephase+i*totalLen/NE);dots[i].setAttribute('cx',x);dots[i].setAttribute('cy',y);
    dots[i].setAttribute('opacity',S.V<=0?0.15:0.95)}
  }
@@ -465,7 +451,7 @@ function drawGraph(){
  if(document.getElementById('tab-lab').hidden)return;
  const W=cv.width,H=cv.height,padL=64,padR=26,padT=26,padB=54;
  const R=rVal(),rE=rEff(),slope=1/(R+rE);
- const GXmax=niceMax(Math.max(S.real?BATTS[S.bIdx].V*1.05:24,1));
+ const GXmax=niceMax(24);
  const GYmax=niceMax(Math.max(slope*GXmax*1.08,.01));
  ctx.clearRect(0,0,W,H);
  const px=v=>padL+v/GXmax*(W-padL-padR);
@@ -512,8 +498,8 @@ const INV=[
   a:'מהנוסחה <span class="m">R = '+FR('V','I')+' − r = '+FR('12','0.5')+' − 1 = 23 Ω</span>. ב-R = 23Ω מד הזרם מראה בדיוק 0.5A.'},
  {q:'נקודת האפס: מה קורה כשמורידים את המתח ל-0?',goal:'גרור את סליידר המתח שמאלה עד הסוף ועקוב אחרי הנקודה בגרף והאלקטרונים.',set:{V:0,R:100},
   a:'הזרם יורד ל-0 והנקודה נוחתת על הראשית. בלי מתח אין «דחיפה» — והאלקטרונים באנימציה נעצרים.'},
- {q:'קצר חשמלי: למה הזרם לא אינסופי?',goal:'הורד את R לאפס. ואז הפעל «נתונים אמיתיים» והשווה קצר של סוללת AA מול סוללת רכב.',set:{V:12,R:0},
-  a:'ההתנגדות הפנימית מגבילה: <span class="m">I = '+FR('V','r')+'</span>. במצב הרגיל <span class="m">I = '+FR('12','1')+' = 12 A</span>. בנתונים אמיתיים: AA נותנת 7.5A, אבל סוללת רכב עם <span class="m">r = 0.05 Ω</span> נותנת 240A — בגלל זה קצר שלה מסוכן באמת.'}
+ {q:'קצר חשמלי: למה הזרם לא אינסופי?',goal:'הורד את R לאפס ושים לב למד הזרם ולמהירות האלקטרונים.',set:{V:12,R:0},
+  a:'ההתנגדות הפנימית של הסוללה מגבילה את הזרם: <span class="m">I = '+FR('V','r')+' = '+FR('12','1')+' = 12 A</span>. סוללה אמיתית במצב כזה מתחממת ומתרוקנת מהר — לכן לא מקצרים סוללה.'}
 ];
 const invList=document.getElementById('invList');
 INV.forEach((it,i)=>{
@@ -529,89 +515,122 @@ INV.forEach((it,i)=>{
  d.querySelector('[data-a=ans]').onclick=e=>{const an=d.querySelector('.ans');an.hidden=!an.hidden;e.target.textContent=an.hidden?'הצג תשובה':'הסתר תשובה'};
  invList.appendChild(d);
 });
-/* ---------- practice: 10-question multiple-choice self-test ---------- */
+/* ---------- practice: seeded exam generator, catmath style ---------- */
 const QUIZ_N=10;
-let lvl=1,qIdx=0,qScore=0,answered=false;
-const qText=document.getElementById('qText'),qOpts=document.getElementById('qOpts'),qFb=document.getElementById('qFb'),
- qNext=document.getElementById('qNext'),qCard=document.getElementById('qCard'),sumCard=document.getElementById('sumCard');
-const pick=a=>a[Math.random()*a.length|0];
-const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-
-const MC1=[
- {q:'מהי יחידת הזרם החשמלי?',o:['אמפר (A)','וולט (V)','אוהם (Ω)','וואט (W)']},
- {q:'מהי יחידת ההתנגדות החשמלית?',o:['אוהם (Ω)','אמפר (A)','וולט (V)','קולון (C)']},
- {q:'מהי יחידת המתח החשמלי?',o:['וולט (V)','אמפר (A)','אוהם (Ω)','ג׳אול (J)']},
- {q:'מהי יחידת ההספק החשמלי?',o:['וואט (W)','וולט (V)','אמפר (A)','אוהם (Ω)']},
- {q:'איזו נוסחה נכונה לפי חוק אוהם?',o:['I = V / R','I = V · R','R = I · V','V = R / I']},
- {q:'במשולש אוהם, איך מוצאים את המתח V?',o:['V = I · R','V = I / R','V = R / I','V = I + R']},
- {q:'במשולש אוהם, איך מוצאים את ההתנגדות R?',o:['R = V / I','R = I / V','R = V · I','R = I − V']},
- {q:'אם המתח עולה וההתנגדות קבועה, מה יקרה לזרם?',o:['יעלה','ירד','לא ישתנה','יתאפס תמיד']},
- {q:'אם ההתנגדות עולה והמתח קבוע, מה יקרה לזרם?',o:['ירד','יעלה','לא ישתנה','יכפול את עצמו']},
- {q:'מה מייצג שיפוע הקו בגרף I–V של נגד?',o:['1/R','R','V','ההספק']},
- {q:'מה מגביל את הזרם בקצר חשמלי (R = 0)?',o:['ההתנגדות הפנימית של הסוללה','שום דבר — הזרם אינסופי','המתח מתאפס','הנגד מתחמם']},
- {q:'איזה קו בגרף I–V מתאים לנגד קטן יותר?',o:['קו תלול יותר','קו שטוח יותר','קו שלא עובר בראשית','אין קשר בין הנגד לגרף']}
-];
-const niceVR=[[12,6],[12,4],[12,3],[24,6],[24,8],[24,12],[9,3],[6,2],[12,2],[20,10],[9,30],[24,100],[12,120],[5,25]];
-
-function numOpts(ans,unit,cands){
+const qList=document.getElementById('qList'),sumCard=document.getElementById('sumCard'),qSubmit=document.getElementById('qSubmit');
+function m32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const xr=(R,a,b)=>a+Math.floor(R()*(b-a+1));
+const rpick=(R,arr)=>arr[Math.floor(R()*arr.length)];
+function nOpts(R,ans,unit,cands){
  const seen=new Set([fmt(ans)]);const wrongs=[];
- const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4];
+ const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4,ans+1,ans-1];
  for(const w of pool){if(wrongs.length>=3)break;if(!isFinite(w)||w<=0)continue;const s=fmt(w);
   if(!seen.has(s)){seen.add(s);wrongs.push(s+' '+unit)}}
- return shuffle([{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))]);
+ const out=[{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
 }
-function askMC(text,opts){
- answered=false;qFb.hidden=true;qOpts.innerHTML='';qNext.hidden=true;updProg();
- qText.textContent=text;
- opts.forEach(o=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
-  b.onclick=()=>{if(answered)return;answered=true;if(o.ok)qScore++;
-   [...qOpts.children].forEach((x,i)=>{if(opts[i].ok)x.classList.add('right')});
-   if(!o.ok)b.classList.add('wrong');
-   qFb.hidden=false;qFb.className='fb '+(o.ok?'ok':'bad');
-   qFb.textContent=o.ok?'נכון! ✅':'לא נכון — התשובה הנכונה מסומנת בירוק.';
-   qNext.hidden=false;updProg()};
-  qOpts.appendChild(b)});
+const RLIST=[2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,100,120,150,200,240];
+const ILIST=[0.5,1,1.5,2,3,4];
+/* 12 calculation question types; each exam draws 10 different types with fresh numbers */
+const OHM_BANK=[
+ R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr;
+  return{q:`במעגל מחובר נגד של R = ${fmt(Rr)} Ω לסוללה של V = ${fmt(V)} V.\nמהו הזרם I במעגל?`,
+   opts:nOpts(R,I,'A',[Rr/V,V/(2*Rr)]),
+   expl:`<span class="m">I = ${FR('V','R')} = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>`}},
+ R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr;
+  return{q:`דרך נגד זורם זרם של I = ${fmt(I)} A כשמחובר אליו מתח של V = ${fmt(V)} V.\nמהי ההתנגדות R?`,
+   opts:nOpts(R,Rr,'Ω',[I/V,2*Rr]),
+   expl:`<span class="m">R = ${FR('V','I')} = ${FR(fmt(V),fmt(I))} = ${fmt(Rr)} Ω</span>`}},
+ R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr;
+  return{q:`זרם של I = ${fmt(I)} A זורם דרך נגד של R = ${fmt(Rr)} Ω.\nמהו המתח V על הנגד?`,
+   opts:nOpts(R,V,'V',[I/Rr,Rr/I]),
+   expl:`<span class="m">V = I⋅R = ${fmt(I)}⋅${fmt(Rr)} = ${fmt(V)} V</span>`}},
+ R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr,P=V*I;
+  return{q:`נגד של R = ${fmt(Rr)} Ω מחובר למתח של V = ${fmt(V)} V.\nמהו ההספק P שמתבזבז בנגד?`,
+   opts:nOpts(R,P,'W',[I,V*Rr]),
+   expl:`קודם הזרם: <span class="m">I = ${FR('V','R')} = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>, ואז: <span class="m">P = V⋅I = ${fmt(V)}⋅${fmt(I)} = ${fmt(P)} W</span>`}},
+ R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr,V2=2*V;
+  return{q:`נגד של R = ${fmt(Rr)} Ω מחובר למתח ${fmt(V)} V.\nמכפילים את המתח ל-${fmt(V2)} V. מה יהיה הזרם החדש?`,
+   opts:nOpts(R,2*I,'A',[I,4*I]),
+   expl:`הזרם היה <span class="m">I = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>. המתח הוכפל וההתנגדות לא השתנתה, ולכן גם הזרם מוכפל: <span class="m">${fmt(2*I)} A</span>`}},
+ R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr;
+  return{q:`במדידות על נגד לא ידוע נמדד זרם ${fmt(I/2)} A במתח ${fmt(V/2)} V.\nמה יהיה הזרם כשהמתח יוגבר ל-${fmt(V)} V?`,
+   opts:nOpts(R,I,'A',[I/2,I*4,I/4]),
+   expl:`מוצאים את ההתנגדות: <span class="m">R = ${FR('V','I')} = ${FR(fmt(V/2),fmt(I/2))} = ${fmt(Rr)} Ω</span>, ואז: <span class="m">I = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>`}},
+ R=>{const R1=rpick(R,[4,6,8,10,12,20,30,40,60]),R2=rpick(R,[4,6,8,10,12,20,30,40,60]),Rt=R1+R2,I=rpick(R,[0.5,1,2,3]),V=I*Rt;
+  return{q:`שני נגדים, R₁ = ${fmt(R1)} Ω ו-R₂ = ${fmt(R2)} Ω, מחוברים בטור לסוללה של V = ${fmt(V)} V.\nמהו הזרם במעגל?`,
+   opts:nOpts(R,I,'A',[V/R1,V/R2]),
+   expl:`בטור ההתנגדויות מצטברות: <span class="m">R = R₁ + R₂ = ${fmt(R1)} + ${fmt(R2)} = ${fmt(Rt)} Ω</span>, ואז: <span class="m">I = ${FR('V','R')} = ${FR(fmt(V),fmt(Rt))} = ${fmt(I)} A</span>`}},
+ R=>{const Vv=rpick(R,[12,24,60,120]);const divs={12:[2,3,4,6,12],24:[2,3,4,6,8,12,24],60:[4,5,6,10,12,15,20,30,60],120:[8,10,12,15,20,24,30,40,60]}[Vv];
+  const R1=rpick(R,divs);let R2=R1;while(R2===R1)R2=rpick(R,divs);
+  const i1=Vv/R1,i2=Vv/R2,It=i1+i2;
+  return{q:`שני נגדים, R₁ = ${fmt(R1)} Ω ו-R₂ = ${fmt(R2)} Ω, מחוברים במקביל למתח של V = ${fmt(Vv)} V.\nמהו הזרם הכולל מהסוללה?`,
+   opts:nOpts(R,It,'A',[Math.abs(i1-i2),Vv/(R1+R2)]),
+   expl:`במקביל על כל נגד אותו מתח: <span class="m">I₁ = ${FR(fmt(Vv),fmt(R1))} = ${fmt(i1)} A</span> ו-<span class="m">I₂ = ${FR(fmt(Vv),fmt(R2))} = ${fmt(i2)} A</span>. הזרם הכולל: <span class="m">I = I₁ + I₂ = ${fmt(It)} A</span>`}},
+ R=>{const R1=rpick(R,[4,6,8,10,12,20,30,40,60]),R2=rpick(R,[4,6,8,10,12,20,30,40,60]),Rt=R1+R2,I=rpick(R,[0.5,1,2,3]),V=I*Rt,V2=I*R2;
+  return{q:`שני נגדים בטור, R₁ = ${fmt(R1)} Ω ו-R₂ = ${fmt(R2)} Ω, מחוברים לסוללה של V = ${fmt(V)} V.\nמהו המתח על הנגד R₂?`,
+   opts:nOpts(R,V2,'V',[I*R1,V]),
+   expl:`הזרם במעגל הטורי: <span class="m">I = ${FR(fmt(V),fmt(Rt))} = ${fmt(I)} A</span>. על R₂: <span class="m">V₂ = I⋅R₂ = ${fmt(I)}⋅${fmt(R2)} = ${fmt(V2)} V</span>`}},
+ R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),P=I*I*Rr;
+  return{q:`זרם של I = ${fmt(I)} A זורם דרך נגד של R = ${fmt(Rr)} Ω.\nמהו ההספק P שמתבזבז בנגד?`,
+   opts:nOpts(R,P,'W',[I*Rr,I*Rr*I/2]),
+   expl:`<span class="m">P = I²⋅R = ${fmt(I)}²⋅${fmt(Rr)} = ${fmt(I*I)}⋅${fmt(Rr)} = ${fmt(P)} W</span>`}},
+ R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr,P=V*I,t=rpick(R,[0.5,1,2,3]),W=P*t;
+  return{q:`מכשיר חשמלי מחובר למתח V = ${fmt(V)} V וצורך זרם I = ${fmt(I)} A.\nכמה אנרגיה הוא צורך במשך ${t===0.5?'חצי שעה':fmt(t)+' שעות'}? (בוואט-שעה)`,
+   opts:nOpts(R,W,'Wh',[P*t*60,P/t]),
+   expl:`ההספק: <span class="m">P = V⋅I = ${fmt(V)}⋅${fmt(I)} = ${fmt(P)} W</span>. האנרגיה: <span class="m">W = P⋅t = ${fmt(P)}⋅${fmt(t)} = ${fmt(W)} Wh</span>`}},
+ R=>{const I=rpick(R,[0.5,1,2,3]),t=xr(R,2,10),Q=I*t*60;
+  return{q:`דרך מוליך זורם זרם קבוע של I = ${fmt(I)} A במשך ${t} דקות.\nכמה מטען חשמלי עובר דרך המוליך? (בקולון)`,
+   opts:nOpts(R,Q,'C',[I*t,I*t*3600]),
+   expl:`הזמן בשניות: <span class="m">t = ${t}⋅60 = ${t*60} s</span>. המטען: <span class="m">Q = I⋅t = ${fmt(I)}⋅${t*60} = ${fmt(Q)} C</span>`}}
+];
+let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
+function genExam(){
+ const R=m32(examSeed);
+ const bank=OHM_BANK.slice();
+ const qs=[];
+ for(let i=0;i<QUIZ_N;i++)qs.push(bank.splice(Math.floor(R()*bank.length),1)[0](R));
+ for(let i=qs.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+ return qs;
 }
-function genQ(){
- if(lvl===1){
-  const m=pick(MC1);
-  askMC(m.q,shuffle(m.o.map((t,i)=>({t,ok:i===0}))));
- }else if(lvl===2){
-  const[V,R]=pick(niceVR),I=V/R;const kind=pick(['I','R','V']);
-  if(kind==='I')askMC(`במעגל מחובר נגד של R = ${fmt(R)} Ω לסוללה של V = ${fmt(V)} V.\nמהו הזרם I במעגל?`,numOpts(I,'A',[R/V,V/(2*R)]));
-  else if(kind==='R')askMC(`דרך נגד זורם זרם של I = ${fmt(I)} A כשמחובר אליו מתח של V = ${fmt(V)} V.\nמהי ההתנגדות R?`,numOpts(R,'Ω',[I/V,2*R]));
-  else askMC(`זרם של I = ${fmt(I)} A זורם דרך נגד של R = ${fmt(R)} Ω.\nמהו המתח V על הנגד?`,numOpts(V,'V',[I/R,R/I]));
- }else{
-  const t=pick(['power','twostep','ratio']);
-  if(t==='power'){const[V,R]=pick(niceVR);
-   askMC(`נגד של R = ${fmt(R)} Ω מחובר למתח של V = ${fmt(V)} V.\nמהו ההספק P = V·I שמתבזבז בנגד?`,numOpts(V*(V/R),'W',[V/R,(V/R)*2,V*R/10]));}
-  else if(t==='twostep'){const[V,R]=pick(niceVR);const V2=V*2;
-   askMC(`נגד של R = ${fmt(R)} Ω מחובר למתח ${fmt(V)} V.\nמכפילים את המתח ל-${fmt(V2)} V. מה יהיה הזרם החדש?`,numOpts(V2/R,'A',[V/R,V2/(2*R),V2*R/100]));}
-  else{const[V,R]=pick(niceVR);
-   askMC(`במדידות על נגד לא ידוע נמדד זרם ${fmt(V/R/2)} A במתח ${fmt(V/2)} V.\nמה יהיה הזרם כשהמתח יוגבר ל-${fmt(V)} V?`,numOpts(V/R,'A',[V/R/2,V/R*4,V/R/4]));}
- }
+function renderExam(){
+ submitted=false;sumCard.hidden=true;qList.innerHTML='';qSubmit.parentElement.hidden=false;
+ document.getElementById('exVer').textContent=examVer;
+ exam=genExam();
+ exam.forEach((it,qi)=>{
+  it.sel=-1;
+  const d=document.createElement('div');d.className='qcard qitem';
+  d.innerHTML=`<div class="qnum">שאלה ${qi+1} מתוך ${QUIZ_N}</div><div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>`;
+  d.querySelector('.qtext').textContent=it.q;
+  const box=d.querySelector('.opts');
+  it.opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
+   b.onclick=()=>{if(submitted)return;[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.sel=oi};
+   box.appendChild(b)});
+  it.card=d;qList.appendChild(d)});
 }
-function updProg(){document.getElementById('qProg').textContent=`שאלה ${qIdx+1} מתוך ${QUIZ_N}`;document.getElementById('scOk').textContent=qScore}
-function finishQuiz(){
- qCard.hidden=true;sumCard.hidden=false;
- document.getElementById('sumScore').textContent=qScore;
- const s=qScore;
+qSubmit.onclick=()=>{
+ submitted=true;qSubmit.parentElement.hidden=true;
+ let score=0;
+ exam.forEach(it=>{
+  const box=it.card.querySelector('.opts');
+  [...box.children].forEach((b,i)=>{b.classList.remove('sel');if(it.opts[i].ok)b.classList.add('right');else if(i===it.sel)b.classList.add('wrong')});
+  const ok=it.sel>=0&&it.opts[it.sel].ok;if(ok)score++;
+  const fb=it.card.querySelector('.fb');fb.hidden=false;fb.className='fb sol';
+  fb.innerHTML=(ok?'✅ <b>נכון.</b> ':it.sel<0?'⚪ <b>לא נענתה.</b> ':'❌ <b>לא נכון.</b> ')+it.expl;
+ });
+ sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=score;
  document.getElementById('sumFb').textContent=
-  s>=9?'מצוין! שליטה מלאה בחוק אוהם ⚡':
-  s>=7?'טוב מאוד — כדאי להציץ בשאלות שפספסת':
-  s>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  score>=9?'מצוין! שליטה מלאה בחוק אוהם ⚡':
+  score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
+  score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
   'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
-}
-function startQuiz(){qIdx=0;qScore=0;qCard.hidden=false;sumCard.hidden=true;genQ()}
-qNext.onclick=()=>{qIdx++;if(qIdx>=QUIZ_N)finishQuiz();else genQ()};
-document.getElementById('sumNew').onclick=startQuiz;
-document.getElementById('lvlRow').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));
- lvl=+b.dataset.l;startQuiz();
-});
+ sumCard.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('sumNew').onclick=()=>{examVer++;examSeed=1+Math.floor(Math.random()*1e9);renderExam();scrollTo({top:0,behavior:'smooth'})};
 window.__ready=true;
-refresh();startQuiz();
+refresh();renderExam();
 {const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
 </script>
 </body>
