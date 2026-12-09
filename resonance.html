@@ -31,7 +31,7 @@ body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,v
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
-.bar .title .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .title .n{white-space:normal;line-height:1.25}
 .ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
   font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
 .ibtn:active{transform:scale(.93)}
@@ -329,6 +329,8 @@ html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#05
 
 <script src="mascot.js"></script>
 <script>
+/*raf-throttle*/(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=function(cb){const w=function(ts){const lab=document.getElementById('tab-lab');if(document.hidden||(lab&&lab.hidden)){return raf(w)}if(cb.__t&&ts-cb.__t<30){return raf(w)}cb.__t=ts;cb(ts)};return raf(w)}})();
+
 (()=>{const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y,m){if(/[\u0590-\u05FF]/.test(t))return f.call(this,t,x,y,m);const d=this.direction;this.direction='ltr';f.call(this,t,x,y,m);this.direction=d}})(); /* latin/number-only canvas text: force LTR so '150 W' is not reversed in RTL pages */
 
 if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
@@ -365,7 +367,7 @@ function renderINV(list){const invList=document.getElementById('invList');list.f
  invList.appendChild(d)})}
 /* ---------- voltcat drawing helpers (ported from yaakov3h.neocities.org/voltcat with Yaakov's approval) ---------- */
 const VCPI=Math.PI;
-function vctxt(c,s,x,y,o){o=o||{};s=String(s);const sz=o.sz||12,wt=o.b?'bold ':'',fam='px Arial,sans-serif';c.fillStyle=o.col||cssv('--fg');c.textBaseline=o.bl||'middle';
+function vctxt(c,s,x,y,o){o=o||{};s=String(s);const sz=Math.max(o.sz||12,12),wt=o.b?'bold ':'',fam='px Arial,sans-serif';c.fillStyle=o.col||cssv('--fg');c.textBaseline=o.bl||'middle';
  if(!/_[A-Za-z0-9]|\^-?\d/.test(s)){c.font=wt+sz+fam;c.textAlign=o.al||'center';c.fillText(s,x,y);return}
  const segs=[];s.replace(/_([A-Za-z0-9]+)|\^(-?\d+)|([^_^]+|[_^])/g,(m,a,b,t)=>{segs.push(a?{t:a,k:1}:b?{t:b,k:2}:{t:t,k:0})});
  const f=k=>wt+(k?Math.round(sz*.7):sz)+fam;let w=0;segs.forEach(g=>{c.font=f(g.k);g.w=c.measureText(g.t).width;w+=g.w});
@@ -420,7 +422,7 @@ function draw19(){
  /* panel 1: X_C and X_L vs f */
  let cv=document.getElementById('cvX19'),c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.scale(VCK,VCK);
  let a=[],b=[];for(let f=50;f<=5000;f+=50){a.push([f,XC19(f,S19.C)]);b.push([f,XL19(f,S19.L)])}
- const ym=Math.min(Math.max(XL19(5000,S19.L),50),1000);
+ const ym=Math.max(XL19(5000,S19.L),50);
  vcgraph(c,40,26,300,150,[{pts:a,col:'#3b7dd8'},{pts:b,col:'#d9604a'}],{x0:50,x1:5000,y0:0,y1:ym,xl:'f (Hz)',yl:'Ω'});
  const sx19=x=>40+(x-50)/(5000-50)*300,sy19=y=>26+150-Math.min(y/ym,1.05)*150;
  c.fillStyle='#3b7dd8';c.beginPath();c.arc(sx19(S19.f),sy19(XC19(S19.f,S19.C)),4.5,0,7);c.fill();
