@@ -60,12 +60,12 @@ table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-
 table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .sl{margin:16px 0 4px}
 .sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
-.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
-.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .read .v.hidden-val{color:var(--amber)}
 .shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
   padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
@@ -351,14 +351,19 @@ function renderINV(list){const invList=document.getElementById('invList');list.f
 
 /* ---------- lab 8: current ---------- */
 const S8={I:1,A:2,rev:false,Q:0,t:0};
-const NDOT=26,dots8=[];
-for(let i=0;i<NDOT;i++)dots8.push({x:Math.random(),j:Math.random()*6-3});
-let lastT=0;
+let lastT=0,acc8=0,t8=0;
+/* electron flow ported from Yaakov's voltcat (VC.flow): dot count and speed scale with I, positions from accumulated time */
+function flow8(c,pts,n,speed,t,dir,col1,col2){
+ let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d}
+ c.fillStyle=col1;c.strokeStyle=col2;c.lineWidth=1;
+ for(let k=0;k<n;k++){let u=((k/n)+(dir||1)*t*speed)%1;if(u<0)u+=1;let d=u*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}
+  const f=seg[i]?d/seg[i]:0,x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;c.beginPath();c.arc(x,y,5,0,7);c.fill();c.stroke()}
+}
 function refresh(){
  S8.I=+iS.value;S8.A=+aS.value;
  iVal.textContent=fmt(S8.I)+' A';aVal.textContent=fmt(S8.A)+' mm²';
  outI.textContent=fmt(S8.I)+' A';
- outPS.textContent=fmt(S8.I/1.6e-19,2)+' ≈ '+fmt(S8.I*6.25)+'⋅10¹⁸';
+ outPS.textContent='≈ '+fmt(S8.I*6.25)+'⋅10¹⁸';
 }
 function drawWire(ts){
  const cv=document.getElementById('wire'),c=cv.getContext('2d'),W=cv.width,H=cv.height;
@@ -366,10 +371,11 @@ function drawWire(ts){
  c.clearRect(0,0,W,H);
  const ink=cssv('--fg'),acc=cssv('--accent'),amb=cssv('--amber'),mut=cssv('--muted');
  // accumulate
- S8.Q+=S8.I*dt;S8.t+=dt;
+ S8.Q+=S8.I*dt;S8.t+=dt;acc8+=dt;
+ if(acc8>=0.15){acc8=0;
  outQ.textContent=fmt(S8.Q)+' C';
  outT.textContent=fmt(S8.t,1)+' s';
- outN.textContent=fmt(S8.Q*6.25)+'⋅10¹⁸';
+ outN.textContent=fmt(S8.Q*6.25)+'⋅10¹⁸';}
  // wire tube
  const y0=90,h=60+S8.A*22,y1=y0+h;
  c.strokeStyle=ink;c.lineWidth=3;
@@ -384,15 +390,11 @@ function drawWire(ts){
  c.beginPath();c.moveTo(ax+70*dir,ay);c.lineTo(ax+(70-16)*dir,ay-9);c.lineTo(ax+(70-16)*dir,ay+9);c.closePath();c.fill();
  c.font='700 15px system-ui';c.direction='rtl';c.textAlign='center';
  c.fillText('זרם מקובל I',ax,ay-16);
- // electrons
- const sp=S8.I/S8.A*0.05;
- c.fillStyle=amb;
- for(const d of dots8){
-  d.x-=dir*sp*dt;
-  if(d.x<0)d.x+=1;if(d.x>1)d.x-=1;
-  const x=40+d.x*560,y=y0+14+(d.j+3)/6*(h-28)+Math.sin(ts/300+d.j)*2;
-  c.beginPath();c.arc(x,y,5,0,7);c.fill();
- }
+ // electrons (voltcat model): more dots and faster as I grows; thicker wire slows drift
+ t8+=dt;
+ const n8=Math.max(4,Math.min(24,Math.round(4+S8.I*6)));
+ const sp8=Math.min(.85,.1+S8.I/S8.A*.3);
+ flow8(c,[[600,(y0+y1)/2],[40,(y0+y1)/2]],n8,sp8,t8,dir,amb,ink);
  c.fillStyle=mut;c.font='13px system-ui';c.direction='rtl';
  c.fillText('אלקטרונים',ax,y1+30);
  requestAnimationFrame(drawWire);
