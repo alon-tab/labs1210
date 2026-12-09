@@ -60,12 +60,12 @@ table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-
 table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .sl{margin:16px 0 4px}
 .sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
-.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
-.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .read .v.hidden-val{color:var(--amber)}
 .shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
   padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
@@ -257,6 +257,7 @@ html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#05
 
   <!-- פרמטרים (המעבדה) -->
   <section id="tab-lab" hidden>
+    <style>#pfxBtns .altbtn,#unitBtns .altbtn{padding:7px 2px;font-size:12.5px;min-width:0}</style>
     <div class="labgrid">
       <div>
         <div class="card" style="padding:12px 10px;margin-bottom:14px">
@@ -267,9 +268,9 @@ html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#05
           <div class="sl"><div class="row"><span>ערך</span><span class="val" id="pVal"></span></div>
             <input type="range" id="vS" min="1" max="999" step="1" value="47"></div>
           <div class="sl"><div class="row"><span>מקדם מקור</span><span class="val" id="pfxVal"></span></div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center" id="pfxBtns"></div></div>
+            <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px" id="pfxBtns"></div></div>
           <div class="sl"><div class="row"><span>יחידה</span><span class="val" id="uVal"></span></div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center" id="unitBtns"></div></div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px" id="unitBtns"></div></div>
         </div>
       </div>
       <div>
