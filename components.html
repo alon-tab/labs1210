@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מרכיבי מעגל חשמלי | מעבדות 1210</title>
+<meta name="description" content="מעבדה וירטואלית לשיעור 11 — מרכיבי מעגל חשמלי: לוח בנייה עם סוללה, מפסק, נורה, נגד וחוטים, זיהוי מעגל פתוח/סגור/קצר בזמן אמת ומבחן עצמי.">
+<style>
+:root{
+  --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
+  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.78);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --art:#28457e;--artop:.06;
+}
+html.dark{
+  --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
+  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.78);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --art:#7ea6f8;--artop:.075;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
+.bar .title .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
+.ibtn:active{transform:scale(.93)}
+.tabs{display:flex;gap:6px;margin:14px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:700;
+  padding:10px 2px;cursor:pointer;transition:background .2s,color .2s}
+.tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.card p{margin:0 0 10px}
+.muted{color:var(--muted)}
+/* collapsible */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0;font-size:16.5px}
+details.card summary .chev{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .25s;font-size:13px}
+details.card[open] summary .chev{transform:rotate(180deg)}
+details.card .body{padding:0 16px 16px}
+.eq{direction:ltr;text-align:center;font-size:22px;font-weight:800;margin:10px 0;letter-spacing:1px}
+.eq small{font-size:13px;font-weight:400;color:var(--muted)}
+.tri{display:flex;justify-content:center;margin:12px 0}
+table.units{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sl{margin:16px 0 4px}
+.sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate}
+input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr}
+.read .v.hidden-val{color:var(--amber)}
+.shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
+  padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
+.shortwarn.show{display:block}
+.shortwarn small{display:block;font-weight:400;color:var(--fg);margin-top:5px}
+.hiderow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hiderow button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;font:inherit;font-size:13.5px;
+  font-weight:700;padding:7px 14px;cursor:pointer}
+.hiderow button.on{background:color-mix(in srgb,var(--amber) 22%,transparent);border-color:var(--amber);color:var(--amber)}
+.guess{display:flex;gap:8px;align-items:center;margin-top:10px}
+.guess input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:17px;padding:10px 12px;direction:ltr;text-align:center}
+.guess button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.7}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.sol{background:var(--bg);border:1px solid var(--line);color:var(--fg);font-weight:400}
+.qitem{margin-bottom:14px}
+.qitem .qnum{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.opts button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+.inv-q{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.inv-q .q{font-weight:700;font-size:15.5px}
+.inv-q .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.inv-q .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+.inv-q .ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:14.5px}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.lvl button{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;
+  font-size:14px;padding:12px 4px;cursor:pointer}
+.lvl button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.lvl button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lvlnote{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.qcard{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px}
+.qtext{font-size:16.5px;font-weight:700;line-height:1.6;margin-bottom:14px;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:15.5px;
+  padding:12px 14px;cursor:pointer;text-align:right}
+.opts button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.numrow{display:flex;gap:8px;align-items:center}
+.numrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:18px;padding:11px 12px;direction:ltr;text-align:center}
+.numrow .unit{font-weight:700;color:var(--muted);flex:none}
+.qbtns{display:flex;gap:8px;margin-top:14px}
+.qbtns .primary{flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:15.5px;padding:12px;cursor:pointer}
+.qbtns .ghost{border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer}
+.score{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.score b{color:var(--ok)}
+[hidden]{display:none!important}
+svg text{user-select:none}
+/* math notation (offline, no CDN) */
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+.m .u{font-style:normal}
+.eqm{display:block;text-align:center;font-size:23px;margin:12px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;font-style:italic}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em;line-height:1.25}
+.frac>span:last-child{padding:0 .3em;line-height:1.25}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.sqrt{display:inline-flex;align-items:stretch;font-style:italic}
+.sqrt .rad{font-size:1.05em;align-self:flex-end}
+.sqrt .radc{border-top:1.6px solid currentColor;padding:0 .2em;margin-top:.1em}
+/* prominent back button */
+.backbtn{flex:none;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  border-radius:99px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:var(--shadow);transition:transform .1s}
+.backbtn:active{transform:scale(.94)}
+.backbtn .arw{font-size:17px;line-height:1}
+/* real data toggle */
+.realrow{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;margin:14px 0 4px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.realrow .tx b{font-size:14.5px}
+.realrow .tx div{font-size:12.5px;color:var(--muted);margin-top:1px}
+.switch{position:relative;flex:none;width:52px;height:30px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .knob{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.switch .knob:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked+.knob{background:var(--ok)}
+.switch input:checked+.knob:before{transform:translateX(-22px)}
+.batt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.batt button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer}
+.batt button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.batt button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+/* investigation steps */
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+.step .num{flex:none;width:36px;height:36px;border-radius:12px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.step:nth-child(3n+1) .num{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.step:nth-child(3n+2) .num{background:linear-gradient(135deg,#d97706,#b45309)}
+.step:nth-child(3n) .num{background:linear-gradient(135deg,#059669,#047857)}
+html.dark .step:nth-child(3n+1) .num{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+html.dark .step:nth-child(3n+2) .num{background:linear-gradient(135deg,#f59e0b,#d97706)}
+html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#059669)}
+.step .sbody{flex:1;min-width:0}
+.step .q{font-weight:800;font-size:15.5px;line-height:1.5}
+.step .goal{font-size:13.5px;color:var(--muted);margin-top:3px}
+.step .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.step .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:8px 15px;cursor:pointer}
+.step .btns button.do{border-color:var(--accent);color:var(--accent)}
+.step .ans{margin-top:10px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14.5px;line-height:1.65}
+/* cat mascot */
+.cat{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.cat.big{width:110px;height:110px}
+/* desktop layout */
+@media(min-width:920px){
+  .wrap{max-width:1060px}
+  .labgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .labgrid .card{margin-bottom:0}
+  .tabs{max-width:560px;margin:16px auto}
+  #tab-explain{max-width:760px;margin:0 auto}
+  #tab-investigate{max-width:760px;margin:0 auto}
+  #tab-practice{max-width:760px;margin:0 auto}
+  .eq{font-size:24px}
+}
+.altbtn{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 16px;cursor:pointer}
+.altbtn.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><a class="backbtn" href="index.html"><span class="arw">→</span> דף הבית</a><span class="n">שיעור 11 · מרכיבי מעגל חשמלי</span></div>
+    <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="explain" class="on">הסבר</button>
+    <button data-tab="lab">פרמטרים</button>
+    <button data-tab="investigate">חקירה</button>
+    <button data-tab="practice">תרגול</button>
+  </div>
+
+  <!-- הסבר -->
+  <section id="tab-explain">
+    <details class="card" open>
+      <summary><h3>מרכיבי המעגל ותפקידם</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>מעגל חשמלי פשוט בנוי מארבעה חלקים: <b>מקור מתח</b> (סוללה) שמספק את האנרגיה, <b>צרכן</b> (נורה, נגד) שממיר את האנרגיה לעבודה, <b>חוטי חיבור</b> שמוליכים את הזרם, ו<b>מפסק</b> ששולט בפתיחה ובסגירה של המעגל.</p>
+        <table class="units">
+          <tr><th>רכיב</th><th>סמל</th><th>תפקיד</th></tr>
+          <tr><td>סוללה (מקור מתח)</td><td>זוג קווים מקבילים — ארוך וקצר</td><td>מספקת מתח ואנרגיה למעגל; הקו הארוך הוא הפלוס</td></tr>
+          <tr><td>נורה</td><td>עיגול עם צלב</td><td>צרכן — ממירה חשמל לאור וחום</td></tr>
+          <tr><td>נגד</td><td>מלבן</td><td>צרכן — מגביל את הזרם במעגל</td></tr>
+          <tr><td>מפסק</td><td>קו שבור עם ידית</td><td>פותח וסוגר את המעגל בלי לנתק חוטים</td></tr>
+          <tr><td>חוט</td><td>קו ישר</td><td>מוליך — מחבר את הרכיבים ומעביר את הזרם</td></tr>
+        </table>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>מעגל פתוח, מעגל סגור</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p><b>מעגל סגור</b> — יש מסלול רציף מהפלוס של המקור, דרך הצרכן, חזרה למינוס. זרם זורם והנורה דולקת.</p>
+        <p><b>מעגל פתוח</b> — המסלול נקטע במקום כלשהו: מפסק פתוח, נורה שרופה, חוט מנותק. הזרם נעצר מיד בכל המעגל והנורה כבויה, גם אם רק נקודה אחת מנותקת.</p>
+        <p>זיהוי הפסקה: אם המעגל נראה שלם אבל הנורה לא דולקת — מחפשים רכיב תקול (נורה שרופה) או מגע רופף.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>קצר חשמלי</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p><b>קצר</b> נוצר כשהמעגל נסגר <b>בלי צרכן</b> — למשל אם מחליפים את הנורה בחוט. הזרם זורם בדרך הקלה ומוגבל רק על ידי ההתנגדות הפנימית של הסוללה: <span class="m">I = <span class="frac"><span>V</span><span>r</span></span></span>.</p>
+        <p>במעבדה שלנו הסוללה 12 V עם התנגדות פנימית <span class="m">r = 1 Ω</span>, ולכן בקצר: <span class="m">I = <span class="frac"><span>12</span><span>1</span></span> = 12 A</span> — זרם עצום שמחמם את החוטים, מרוקן את הסוללה ועלול להיות מסוכן.</p>
+        <p>בקצר הנורה נשארת כבויה: הזרם עוקף אותה דרך החוט.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>איך משתמשים בלוח הבנייה?</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>בלשונית פרמטרים מופיע לוח עם ארבעה מקומות במעגל. <b>לוחצים על רכיב כדי להחליף אותו</b>: המפסק עובר בין סגור לפתוח לחוט, הנורה מתחלפת בנגד או בחוט, הסוללה מתחלפת בחוט, ובצד שמאל אפשר נגד או חוט.</p>
+        <p>המעבדה בודקת את המעגל בזמן אמת ומכריזה: <b>פתוח</b>, <b>סגור תקין</b> (עם ערך הזרם) או <b>קצר</b> (עם אזהרה).</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- פרמטרים (המעבדה) -->
+  <section id="tab-lab" hidden>
+    <div class="labgrid">
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <canvas id="board" width="640" height="380" style="width:100%;display:block;touch-action:manipulation"></canvas>
+          <div class="caption">לוח בנייה: לחץ על רכיב כדי להחליף אותו. המעגל נבדק בזמן אמת</div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <h3>מצב המעגל</h3>
+          <div id="cStatus" style="font-size:17px;font-weight:700;margin:6px 0"></div>
+          <div id="cDetail" class="muted" style="font-size:14px;line-height:1.7"></div>
+          <div class="caption" style="margin-top:8px">סוללה 12 V, התנגדות פנימית 1 Ω, נורה 10 Ω, נגד 20 Ω</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <img class="cat big" data-cat alt="חתול המעבדה" style="margin:0 auto">
+          <div class="muted" style="font-size:13px;margin-top:4px">המדריך של המעבדה. כשתענה נכון בתרגול, הוא יחכה לך בכרטיס הציון</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- חקירה -->
+  <section id="tab-investigate" hidden>
+    <div class="card"><h3>חקירה מודרכת</h3>
+      <p class="muted">שישה צעדים מסודרים. בכל צעד: הוראה, כפתור שמכין את המעבדה בשבילך, ותשובה להשוואה.</p></div>
+    <div id="invList"></div>
+  </section>
+
+  <!-- תרגול -->
+  <section id="tab-practice" hidden>
+    <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
+      <p class="muted">עשר שאלות אמריקאיות מסוגים שונים — כולן על מרכיבי מעגל חשמלי: סמלים, תפקידים, מעגל פתוח וסגור וקצר חשמלי, בדיוק הנושאים שמוסברים בלשונית הסבר. סמן תשובה בכל שאלה, ובסוף לחץ «הגש» — תקבל את הציון, סימון של התשובה הנכונה בכל שאלה וחישוב מלא של הפתרון. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים — גרסה מספר <b id="exVer">1</b>.</p></div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
+      <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
+      <div style="font-size:52px;font-weight:800;margin:2px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
+      <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
+      <div class="qbtns">
+        <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:10px">גלול מטה לראות את הסימונים והחישובים של כל שאלה</div>
+    </div>
+    <div id="qList"></div>
+    <div class="qbtns" style="margin-top:4px">
+      <button class="primary" id="qSubmit">הגש ✅</button>
+    </div>
+  </section>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
+else document.querySelectorAll('img[data-cat]').forEach(i=>i.style.display='none');
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}if(window.__ready)drawGraph()}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+function showTab(name){
+ tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+ ['explain','lab','investigate','practice'].forEach(t=>{document.getElementById('tab-'+t).hidden=t!==name});
+ if(name==='lab')drawGraph();
+}
+tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- shared helpers ---------- */
+const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
+const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const B=s=>'\u2066'+s+'\u2069';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderINV(list){const invList=document.getElementById('invList');list.forEach((it,i)=>{
+ const d=document.createElement('div');d.className='step';
+ d.innerHTML=`<div class="num">${i+1}</div><div class="sbody">
+  <div class="q">${it.q}</div><div class="goal">${it.goal}</div>
+  <div class="btns"><button class="do" data-a="show">בצע במעבדה ←</button><button data-a="ans">הצג תשובה</button></div>
+  <div class="ans" hidden>${it.a}</div></div>`;
+ d.querySelector('[data-a=show]').onclick=()=>{it.apply();showTab('lab');scrollTo({top:0,behavior:'smooth'})};
+ d.querySelector('[data-a=ans]').onclick=e=>{const an=d.querySelector('.ans');an.hidden=!an.hidden;e.target.textContent=an.hidden?'הצג תשובה':'הסתר תשובה'};
+ invList.appendChild(d)})}
+
+/* ---------- lab 11: circuit components board ---------- */
+const S11={top:'swclosed',right:'lamp',bottom:'battery',left:'resistor'};
+const OPT11={
+ top:['swclosed','swopen','wire'],
+ right:['lamp','resistor','wire'],
+ bottom:['battery','wire'],
+ left:['resistor','wire']};
+const NM11={swclosed:'מפסק סגור',swopen:'מפסק פתוח',lamp:'נורה',resistor:'נגד',battery:'סוללה',wire:'חוט'};
+const POS11={top:[320,78],right:[520,190],bottom:[320,302],left:[120,190]};
+function state11(){
+ const open=S11.top==='swopen';
+ const hasSrc=S11.bottom==='battery';
+ const loads=(S11.right==='lamp'?1:0)+(S11.right==='resistor'?1:0)+(S11.left==='resistor'?1:0);
+ if(open)return{st:'open',loads,hasSrc};
+ if(!hasSrc)return{st:'nosrc',loads,hasSrc};
+ if(loads===0)return{st:'short',loads,hasSrc};
+ return{st:'ok',loads,hasSrc};
+}
+function drawSym11(c,kind,x,y,ink,acc){
+ c.save();c.translate(x,y);c.strokeStyle=ink;c.lineWidth=2.5;c.lineCap='round';
+ if(kind==='wire'){c.beginPath();c.moveTo(-46,0);c.lineTo(46,0);c.stroke()}
+ else if(kind==='battery'){
+  c.beginPath();c.moveTo(-46,0);c.lineTo(-7,0);c.moveTo(7,0);c.lineTo(46,0);c.stroke();
+  c.beginPath();c.moveTo(-7,-16);c.lineTo(-7,16);c.stroke();
+  c.lineWidth=5;c.beginPath();c.moveTo(7,-7);c.lineTo(7,7);c.stroke();
+  c.fillStyle=ink;c.font='15px system-ui';c.textAlign='center';
+  c.fillText('+',-7,-24);c.fillText('−',7,-22);
+ }
+ else if(kind==='resistor'){
+  c.beginPath();c.moveTo(-46,0);c.lineTo(-24,0);c.moveTo(24,0);c.lineTo(46,0);c.stroke();
+  c.strokeRect(-24,-9,48,18);
+ }
+ else if(kind==='lamp'){
+  c.beginPath();c.moveTo(-46,0);c.lineTo(-17,0);c.moveTo(17,0);c.lineTo(46,0);c.stroke();
+  c.beginPath();c.arc(0,0,17,0,7);c.stroke();
+  c.beginPath();c.moveTo(-12,-12);c.lineTo(12,12);c.moveTo(12,-12);c.lineTo(-12,12);c.stroke();
+ }
+ else if(kind==='swclosed'||kind==='swopen'){
+  c.beginPath();c.moveTo(-46,0);c.lineTo(-18,0);c.moveTo(18,0);c.lineTo(46,0);c.stroke();
+  c.fillStyle=ink;c.beginPath();c.arc(-18,0,3.5,0,7);c.arc(18,0,3.5,0,7);c.fill();
+  c.beginPath();c.moveTo(-18,0);
+  if(kind==='swclosed')c.lineTo(18,0);else c.lineTo(14,-20);
+  c.stroke();
+ }
+ c.restore();
+}
+function drawBoard(){
+ const cv=document.getElementById('board');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+ c.clearRect(0,0,W,H);
+ const ink=cssv('--fg'),mut=cssv('--muted'),acc=cssv('--accent'),amb=cssv('--amber'),bad=cssv('--bad');
+ const x0=120,y0=78,x1=520,y1=302;
+ const s=state11();
+ c.strokeStyle=mut;c.lineWidth=2.5;
+ // frame wires between slots
+ c.beginPath();
+ c.moveTo(x0,y0);c.lineTo(POS11.top[0]-46,y0);c.moveTo(POS11.top[0]+46,y0);c.lineTo(x1,y0);
+ c.moveTo(x1,y0);c.lineTo(x1,POS11.right[1]-46);c.moveTo(x1,POS11.right[1]+46);c.lineTo(x1,y1);
+ c.moveTo(x1,y1);c.lineTo(POS11.bottom[0]+46,y1);c.moveTo(POS11.bottom[0]-46,y1);c.lineTo(x0,y1);
+ c.moveTo(x0,y1);c.lineTo(x0,POS11.left[1]+46);c.moveTo(x0,POS11.left[1]-46);c.lineTo(x0,y0);
+ c.stroke();
+ // vertical slots rotate symbols
+ for(const k of ['top','bottom'])drawSym11(c,S11[k],POS11[k][0],POS11[k][1],ink,acc);
+ for(const k of ['left','right']){
+  c.save();c.translate(POS11[k][0],POS11[k][1]);c.rotate(Math.PI/2);c.translate(-POS11[k][0],-POS11[k][1]);
+  drawSym11(c,S11[k],POS11[k][0],POS11[k][1],ink,acc);c.restore();
+ }
+ // labels
+ c.fillStyle=mut;c.font='14px system-ui';c.textAlign='center';c.direction='rtl';
+ c.fillText(NM11[S11.top],POS11.top[0],POS11.top[1]-42);
+ c.fillText(NM11[S11.bottom],POS11.bottom[0],POS11.bottom[1]+58);
+ c.fillText(NM11[S11.left],POS11.left[0]-58,POS11.left[1]+4);
+ c.fillText(NM11[S11.right],POS11.right[0]+58,POS11.right[1]+4);
+ c.direction='inherit';
+ // lamp glow
+ if(s.st==='ok'&&S11.right==='lamp'){
+  const g=c.createRadialGradient(520,190,4,520,190,52);
+  g.addColorStop(0,'rgba(255,200,60,.85)');g.addColorStop(1,'rgba(255,200,60,0)');
+  c.fillStyle=g;c.beginPath();c.arc(520,190,52,0,7);c.fill();
+ }
+ // status
+ const el=document.getElementById('cStatus'),dt=document.getElementById('cDetail');
+ const R=(S11.right==='lamp'?10:0)+(S11.right==='resistor'?20:0)+(S11.left==='resistor'?20:0);
+ if(s.st==='open'){el.textContent='מעגל פתוח';el.style.color=mut;
+  dt.innerHTML='המפסק פתוח — המסלול נקטע, הזרם נעצר בכל המעגל והנורה כבויה. <span class="m">I = 0</span>'}
+ else if(s.st==='nosrc'){el.textContent='אין מקור מתח';el.style.color=mut;
+  dt.innerHTML='המעגל סגור אבל אין סוללה — אין מי שיספק אנרגיה, והנורה לא תידלק. <span class="m">I = 0</span>'}
+ else if(s.st==='short'){el.textContent='⚠ קצר חשמלי!';el.style.color=bad;
+  dt.innerHTML='המעגל נסגר בלי צרכן — הזרם מוגבל רק על ידי ההתנגדות הפנימית של הסוללה: <span class="m">I = 12 ⁄ 1 = 12 A</span>. החוטים מתחממים והסוללה מתרוקנת במהירות. החזר צרכן למעגל!'}
+ else{el.textContent='מעגל סגור תקין ✔';el.style.color=acc;
+  dt.innerHTML='הזרם זורם מהפלוס דרך הצרכנים חזרה למינוס. <span class="m">R = '+R+' Ω</span>, <span class="m">I = <span class="frac"><span>12</span><span>'+R+'</span></span> = '+fmt(12/R)+' A</span>'+(S11.right==='lamp'?' — והנורה דולקת':'')}
+}
+document.getElementById('board').addEventListener('click',e=>{
+ const cv=e.currentTarget,r=cv.getBoundingClientRect();
+ const x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;
+ for(const k of ['top','right','bottom','left']){
+  const px=POS11[k][0],py=POS11[k][1];
+  if(Math.abs(x-px)<58&&Math.abs(y-py)<58){
+   const opts=OPT11[k];S11[k]=opts[(opts.indexOf(S11[k])+1)%opts.length];
+   drawBoard();return;
+  }
+ }
+});
+document.getElementById('themeBtn').addEventListener('click',()=>setTimeout(drawBoard,60));
+const INV11=[
+ {q:'הדלק את הנורה',goal:'ודא שיש סוללה, נורה ומפסק סגור (לחץ על רכיב כדי להחליפו). מה הזרם במעגל?',
+  a:'<span class="m">I = 12 ⁄ 30 = 0.4 A</span> כשיש נורה ונגד, והנורה דולקת — מעגל סגור תקין',
+  apply:()=>{S11.top='swclosed';S11.right='lamp';S11.bottom='battery';S11.left='resistor';drawBoard()}},
+ {q:'עצור את הזרם בלי לנתק חוט',goal:'לחץ על המפסק פעם אחת. מה קרה לנורה ולזרם?',
+  a:'המפסק נפתח, המעגל פתוח: <span class="m">I = 0</span> והנורה כבת — כך מפסק שולט במעגל בלי לנתק דבר',
+  apply:()=>{S11.top='swopen';S11.right='lamp';S11.bottom='battery';S11.left='resistor';drawBoard()}},
+ {q:'חפש את ההפסקה',goal:'המפסק סגור, אבל הנורה שרופה — היא מתנהגת כמו ניתוק. החלף את הנורה בחוט וראה שהמעגל חוזר לזרום (זהירות — בלי נגד זה קצר)',
+  a:'נורה שרופה = מעגל פתוח. במעגל אמיתי מחפשים הפסקה ברכיב תקול או במגע רופף',
+  apply:()=>{S11.top='swclosed';S11.right='wire';S11.bottom='battery';S11.left='resistor';drawBoard()}},
+ {q:'גרום לקצר',goal:'החלף את הנורה וגם את הנגד השמאלי בחוטים, וסגור את המפסק. איזו אזהרה מופיעה ולמה?',
+  a:'קצר: אין צרכן בדרך, והזרם מוגבל רק על ידי ההתנגדות הפנימית: <span class="m">I = 12 ⁄ 1 = 12 A</span> — מסוכן!',
+  apply:()=>{S11.top='swclosed';S11.right='wire';S11.bottom='battery';S11.left='wire';drawBoard()}},
+ {q:'מעגל סגור בלי סוללה?',goal:'החלף את הסוללה בחוט כשהשאר תקין. האם הנורה תידלק?',
+  a:'לא — מעגל סגור בלי מקור מתח הוא כמו צינור סגור בלי משאבה: אין כוח שיזרים את המטענים',
+  apply:()=>{S11.top='swclosed';S11.right='lamp';S11.bottom='wire';S11.left='resistor';drawBoard()}}
+];
+renderINV(INV11);
+drawBoard();
+
+/* ---------- practice: seeded exam generator, catmath style ---------- */
+const QUIZ_N=10;
+const qList=document.getElementById('qList'),sumCard=document.getElementById('sumCard'),qSubmit=document.getElementById('qSubmit');
+function m32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const xr=(R,a,b)=>a+Math.floor(R()*(b-a+1));
+const rpick=(R,arr)=>arr[Math.floor(R()*arr.length)];
+function nOpts(R,ans,unit,cands){
+ const seen=new Set([fmt(ans)]);const wrongs=[];
+ const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4,ans+1,ans-1];
+ for(const w of pool){if(wrongs.length>=3)break;if(!isFinite(w)||w<=0)continue;const s=fmt(w);
+  if(!seen.has(s)){seen.add(s);wrongs.push(s+' '+unit)}}
+ const out=[{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+const shuf=(R,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BANK=[
+ R=>{const comps=[
+   {d:'זוג קווים מקבילים — אחד ארוך ואחד קצר',n:'סוללה',e:'הקו הארוך הוא הפלוס והקצר הוא המינוס'},
+   {d:'עיגול עם צלב בתוכו',n:'נורה',e:'הצלב מסמן את נימת הנורה'},
+   {d:'מלבן על החוט',n:'נגד',e:'המלבן הוא הסמל התקני של נגד'},
+   {d:'קו שבור עם ידית זויתית בין שתי נקודות',n:'מפסק',e:'הידית נפתחת ונסגרת כמו דלת קטנה על ציר'}];
+  const c=rpick(R,comps);const others=shuf(R,comps.filter(x=>x!==c)).slice(0,3).map(x=>x.n);
+  return{tag:'gSym',q:`בסכמה מופיע הסמל הבא: ${c.d}.\nאיזה רכיב זה?`,
+   opts:shuf(R,[{t:c.n,ok:true},...others.map(t=>({t,ok:false}))]),
+   expl:`${c.d} — זה הסמל של <b>${c.n}</b>. ${c.e}`}},
+ R=>{const roles=[
+   {c:'סוללה',r:'מספקת מתח ואנרגיה למעגל',w:['צורכת את הזרם וממירה אותו לאור','מגבילה את הזרם במעגל','פותחת וסוגרת את המעגל']},
+   {c:'נורה',r:'צרכן — ממירה אנרגיה חשמלית לאור וחום',w:['מספקת מתח למעגל','מוליכה את הזרם בין הרכיבים','פותחת וסוגרת את המעגל']},
+   {c:'נגד',r:'צרכן — מגביל את הזרם במעגל',w:['מספק מתח למעגל','מחבר בין הרכיבים בלי להשפיע','מסמן את הקטע הפתוח במעגל']},
+   {c:'מפסק',r:'פותח וסוגר את המעגל בלי לנתק חוטים',w:['מספק מתח למעגל','מגביל את הזרם','ממיר חשמל לאור']},
+   {c:'חוט חיבור',r:'מוליך את הזרם ומחבר את הרכיבים',w:['מספק אנרגיה למעגל','מגביל את הזרם בכוונה','שולט בפתיחה וסגירה']}];
+  const c=rpick(R,roles);
+  return{tag:'gRole',q:`מה תפקידו של הרכיב: ${c.c}?`,
+   opts:shuf(R,[{t:c.r,ok:true},...c.w.map(t=>({t,ok:false}))]),
+   expl:`${c.c}: ${c.r}`}},
+ R=>{const opts=shuf(R,[{t:'מעגל פתוח — לא יזרום זרם והנורה לא תידלק',ok:true},{t:'מעגל סגור — הנורה תידלק חלש',ok:false},{t:'קצר חשמלי',ok:false},{t:'הנורה תידלק רק אם הסוללה חדשה',ok:false}]);
+  return{tag:'gOpen',q:'במעגל עם סוללה ונורה, המפסק פתוח.\nמה מצב המעגל?',
+   opts,expl:'מפסק פתוח קוטע את המסלול — הזרם נעצר מיד בכל המעגל: <span class="m">I = 0</span>'}},
+ R=>{const opts=shuf(R,[{t:'המסלול רציף מהמקור דרך הצרכן וחזרה, והזרם זורם',ok:true},{t:'יש סוללה בקירוב למעגל',ok:false},{t:'הנורה מחוברת רק בצד אחד',ok:false},{t:'המפסק פתוח אבל הסוללה חזקה',ok:false}]);
+  return{tag:'gClosed',q:'מהו מעגל סגור?',
+   opts,expl:'במעגל סגור יש מסלול רציף מהפלוס, דרך הצרכן, חזרה למינוס — והזרם זורם'}},
+ R=>{const opts=shuf(R,[{t:'קצר — הזרם עובר בלי צרכן ומוגבל רק על ידי ההתנגדות הפנימית של הסוללה',ok:true},{t:'הנורה תידלק חזק יותר',ok:false},{t:'המעגל יהיה פתוח',ok:false},{t:'לא ישתנה דבר',ok:false}]);
+  return{tag:'gShort',q:'מחליפים את הנורה בחוט וסוגרים את המעגל.\nמה קורה?',
+   opts,expl:`בלי צרכן בדרך: <span class="m">I = ${FR('V','r')}</span> — זרם גדול מאוד, חוטים מתחממים, סכנה`}},
+ R=>{const opts=shuf(R,[{t:'הזרם עוקף אותה דרך החוט, שהתנגדותו זניחה',ok:true},{t:'היא מקבלת יותר מתח',ok:false},{t:'הסוללה מפסיקה לעבוד מיד',ok:false},{t:'המפסק נפתח לבד',ok:false}]);
+  return{tag:'gShortLamp',q:'במצב של קצר, למה הנורה נשארת כבויה?',
+   opts,expl:'הזרם בוחר בדרך הקלה — החוט — וכמעט לא עובר דרך הנורה'}},
+ R=>{const opts=shuf(R,[{t:'מקור מתח, צרכן ומסלול סגור ביניהם',ok:true},{t:'נורה וחוטים בלבד',ok:false},{t:'סוללה ומפסק פתוח',ok:false},{t:'שתי סוללות לפחות',ok:false}]);
+  return{tag:'gNeed',q:'מה חייב להיות כדי שנורה תידלק?',
+   opts,expl:'שלושה תנאים: מקור מתח, צרכן (הנורה) ומסלול סגור — חסר אחד והיא לא תידלק'}},
+ R=>{const opts=shuf(R,[{t:'הפלוס',ok:true},{t:'המינוס',ok:false},{t:'ההתנגדות הפנימית',ok:false},{t:'נקודת הקרקע',ok:false}]);
+  return{tag:'gBattPlus',q:'בסמל הסוללה, מה מסמן הקו הארוך?',
+   opts,expl:'הקו הארוך הוא הפלוס (+), הקצר והעבה הוא המינוס (−)'}},
+ R=>{const opts=shuf(R,[{t:'המעגל פתוח בפועל — הנורה השרופה מתנהגת כמו ניתוק, ולא יזרום זרם',ok:true},{t:'המעגל סגור והנורה תידלק חלש',ok:false},{t:'נוצר קצר חשמלי',ok:false},{t:'הזרם יעקוף את הנורה והיא תידלק',ok:false}]);
+  return{tag:'gBreak',q:'במעגל סגור למראה הנורה שרופה (הנימה נותקה).\nמה יקרה?',
+   opts,expl:'נורה שרופה = הפסקה: המסלול נקטע בתוכה והזרם נעצר — כך מאתרים תקלה במעגל'}},
+ R=>{const opts=shuf(R,[{t:'לא יזרום זרם — אין מי שיספק אנרגיה למעגל',ok:true},{t:'הנורה תידלק חלש',ok:false},{t:'יווצר קצר',ok:false},{t:'הזרם יזרום מהמפסק',ok:false}]);
+  return{tag:'gNoSrc',q:'מעגל סגור לגמרי, אבל הוציאו ממנו את הסוללה וחיברו חוט במקומה.\nמה יקרה?',
+   opts,expl:'מקור מתח הוא תנאי הכרחי — בלעדיו אין כוח שיזרים את המטענים, גם במעגל סגור'}},
+ R=>{const opts=shuf(R,[{t:'מוליכים את הזרם ומחברים בין הרכיבים, בהתנגדות זניחה',ok:true},{t:'מספקים מתח למעגל',ok:false},{t:'מגבילים את הזרם',ok:false},{t:'אוגרים מטען',ok:false}]);
+  return{tag:'gWire',q:'מה תפקידם של חוטי החיבור במעגל?',
+   opts,expl:'החוטים הם הכבישים של המעגל — מוליכים טובים שמחברים הכל, והתנגדותם זניחה'}},
+ R=>{const opts=shuf(R,[{t:'הזרם הגדול מחמם את החוטים, מרוקן את הסוללה ועלול לגרום לשריפה',ok:true},{t:'הנורה נשרפת מיד',ok:false},{t:'המתח בסוללה עולה',ok:false},{t:'המפסק נהיה נגד',ok:false}]);
+  return{tag:'gDanger',q:'מדוע קצר חשמלי מסוכן?',
+   opts,expl:`בקצר <span class="m">I = ${FR('V','r')}</span> — ההתנגדות הפנימית קטנה, הזרם עצום, והחום מסוכן`}},
+ R=>{const V=rpick(R,[6,9,12]),r=rpick(R,[1,2]);
+  return{tag:'gShortI',q:`במעבדה נוצר קצר: סוללה של ${B(V+' V')} עם התנגדות פנימית ${B(r+' Ω')}.\nמה הזרם?`,
+   opts:nOpts(R,V/r,'A',[V*r,V/(r+1),V],V/r===V?3:2),
+   expl:`בקצר אין צרכן: <span class="m">I = ${FR(V,r)} = ${fmt(V/r)} A</span>`}},
+ R=>{const Rl=rpick(R,[10,20]),Rr=rpick(R,[10,20,30]),V=rpick(R,[6,12]);
+  const Rtot=Rl+Rr;
+  return{tag:'gOkI',q:`מעגל סגור תקין: סוללה ${B(V+' V')}, נורה ${B(Rl+' Ω')} ונגד ${B(Rr+' Ω')} מחוברים בטור.\nמה הזרם?`,
+   opts:nOpts(R,V/Rtot,'A',[V/Rl,V/Rr,V/(Rtot*2)],3),
+   expl:`ההתנגדויות בטור מצטברות: <span class="m">R = ${Rl} + ${Rr} = ${Rtot} Ω</span>, ולכן <span class="m">I = ${FR(V,Rtot)} = ${fmt(V/Rtot,3)} A</span>`}},
+];
+
+let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
+function genExam(){
+ const R=m32(examSeed);
+ const bank=BANK.slice();
+ const qs=[];
+ for(let i=0;i<QUIZ_N;i++)qs.push(bank.splice(Math.floor(R()*bank.length),1)[0](R));
+ for(let i=qs.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+ return qs;
+}
+function renderExam(){
+ submitted=false;sumCard.hidden=true;qList.innerHTML='';qSubmit.parentElement.hidden=false;
+ document.getElementById('exVer').textContent=examVer;
+ exam=genExam();
+ exam.forEach((it,qi)=>{
+  it.sel=-1;
+  const d=document.createElement('div');d.className='qcard qitem';
+  d.innerHTML=`<div class="qnum">שאלה ${qi+1} מתוך ${QUIZ_N}</div><div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>`;
+  d.querySelector('.qtext').textContent=it.q;
+  const box=d.querySelector('.opts');
+  it.opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
+   b.onclick=()=>{if(submitted)return;[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.sel=oi};
+   box.appendChild(b)});
+  it.card=d;qList.appendChild(d)});
+}
+qSubmit.onclick=()=>{
+ submitted=true;qSubmit.parentElement.hidden=true;
+ let score=0;
+ exam.forEach(it=>{
+  const box=it.card.querySelector('.opts');
+  [...box.children].forEach((b,i)=>{b.classList.remove('sel');if(it.opts[i].ok)b.classList.add('right');else if(i===it.sel)b.classList.add('wrong')});
+  const ok=it.sel>=0&&it.opts[it.sel].ok;if(ok)score++;
+  const fb=it.card.querySelector('.fb');fb.hidden=false;fb.className='fb sol';
+  fb.innerHTML=(ok?'✅ <b>נכון.</b> ':it.sel<0?'⚪ <b>לא נענתה.</b> ':'❌ <b>לא נכון.</b> ')+it.expl;
+ });
+ sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=score;
+ document.getElementById('sumFb').textContent=
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
+  score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
+  score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
+ sumCard.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('sumNew').onclick=()=>{examVer++;examSeed=1+Math.floor(Math.random()*1e9);renderExam();scrollTo({top:0,behavior:'smooth'})};
+window.__ready=true;
+refresh();renderExam();
+{const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
+</script>
+</body>
+</html>
