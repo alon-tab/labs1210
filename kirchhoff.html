@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>חוקי קירכהוף | מעבדות 1210</title>
+<meta name="description" content="מעבדה וירטואלית לשיעור 13 — חוקי קירכהוף: צומת זרמים חיה (KCL) ולולאת מתחים עם מפלי מתח (KVL) ומבחן עצמי.">
+<style>
+:root{
+  --accent:#2563eb;--accent2:#1d4ed8;--amber:#f59e0b;--bg:#f2f5fc;--bg2:#e3eaf9;--fg:#16213a;--card:#ffffff;--line:#d5def0;--muted:#5b6b8c;
+  --ok:#15803d;--okbg:#e5f6ec;--bad:#b91c1c;--badbg:#fdeaea;--glass:rgba(255,255,255,.78);--shadow:0 6px 24px rgba(23,43,99,.10);--wire:#33415e;
+  --art:#28457e;--artop:.06;
+}
+html.dark{
+  --accent:#60a5fa;--accent2:#3b82f6;--amber:#fbbf24;--bg:#0c1322;--bg2:#131c31;--fg:#e8eefc;--card:#182238;--line:#2c3a5c;--muted:#8fa0c4;
+  --ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--glass:rgba(20,29,50,.78);--shadow:0 6px 24px rgba(0,0,0,.4);--wire:#93a5cf;
+  --art:#7ea6f8;--artop:.075;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 160%);color:var(--fg);
+  font:400 16px/1.55 "Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;transition:background .4s,color .4s}
+/* background line-art */
+.bgart{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--art)}
+.bgart svg{position:absolute;opacity:var(--artop)}
+.bgart .jet{width:min(58vw,540px);left:-110px;bottom:-130px;transform:rotate(14deg)}
+.bgart .jet2{width:150px;right:6%;top:110px;transform:rotate(-9deg);opacity:calc(var(--artop)*.7)}
+.bgart .cont{width:330px;top:-90px;right:-90px}
+.bgart .cont2{width:280px;bottom:-70px;right:32%;opacity:calc(var(--artop)*.6)}
+@media(max-width:700px){.bgart .jet{width:88vw;left:-32vw;bottom:-18vw}.bgart .jet2{display:none}.bgart .cont2{display:none}}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 14px 70px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 4px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;min-width:0}
+.bar .title .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{flex:none;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--fg);
+  font:inherit;font-size:14px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:transform .1s}
+.ibtn:active{transform:scale(.93)}
+.tabs{display:flex;gap:6px;margin:14px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:700;
+  padding:10px 2px;cursor:pointer;transition:background .2s,color .2s}
+.tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.card p{margin:0 0 10px}
+.muted{color:var(--muted)}
+/* collapsible */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0;font-size:16.5px}
+details.card summary .chev{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .25s;font-size:13px}
+details.card[open] summary .chev{transform:rotate(180deg)}
+details.card .body{padding:0 16px 16px}
+.eq{direction:ltr;text-align:center;font-size:22px;font-weight:800;margin:10px 0;letter-spacing:1px}
+.eq small{font-size:13px;font-weight:400;color:var(--muted)}
+.tri{display:flex;justify-content:center;margin:12px 0}
+table.units{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sl{margin:16px 0 4px}
+.sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate}
+input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.read .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr}
+.read .v.hidden-val{color:var(--amber)}
+.shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
+  padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
+.shortwarn.show{display:block}
+.shortwarn small{display:block;font-weight:400;color:var(--fg);margin-top:5px}
+.hiderow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hiderow button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;font:inherit;font-size:13.5px;
+  font-weight:700;padding:7px 14px;cursor:pointer}
+.hiderow button.on{background:color-mix(in srgb,var(--amber) 22%,transparent);border-color:var(--amber);color:var(--amber)}
+.guess{display:flex;gap:8px;align-items:center;margin-top:10px}
+.guess input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:17px;padding:10px 12px;direction:ltr;text-align:center}
+.guess button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;cursor:pointer}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.7}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.sol{background:var(--bg);border:1px solid var(--line);color:var(--fg);font-weight:400}
+.qitem{margin-bottom:14px}
+.qitem .qnum{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.opts button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+canvas.graph{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+.inv-q{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.inv-q .q{font-weight:700;font-size:15.5px}
+.inv-q .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.inv-q .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+.inv-q .ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:14.5px}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.lvl button{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-weight:700;
+  font-size:14px;padding:12px 4px;cursor:pointer}
+.lvl button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.lvl button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lvlnote{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.qcard{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:18px 16px}
+.qtext{font-size:16.5px;font-weight:700;line-height:1.6;margin-bottom:14px;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:15.5px;
+  padding:12px 14px;cursor:pointer;text-align:right}
+.opts button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.numrow{display:flex;gap:8px;align-items:center}
+.numrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:18px;padding:11px 12px;direction:ltr;text-align:center}
+.numrow .unit{font-weight:700;color:var(--muted);flex:none}
+.qbtns{display:flex;gap:8px;margin-top:14px}
+.qbtns .primary{flex:1;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:15.5px;padding:12px;cursor:pointer}
+.qbtns .ghost{border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer}
+.score{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:14.5px;font-weight:700;color:var(--muted)}
+.score b{color:var(--ok)}
+[hidden]{display:none!important}
+svg text{user-select:none}
+/* math notation (offline, no CDN) */
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+.m .u{font-style:normal}
+.eqm{display:block;text-align:center;font-size:23px;margin:12px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;font-style:italic}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding:0 .3em;line-height:1.25}
+.frac>span:last-child{padding:0 .3em;line-height:1.25}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.sqrt{display:inline-flex;align-items:stretch;font-style:italic}
+.sqrt .rad{font-size:1.05em;align-self:flex-end}
+.sqrt .radc{border-top:1.6px solid currentColor;padding:0 .2em;margin-top:.1em}
+/* prominent back button */
+.backbtn{flex:none;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  border-radius:99px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:var(--shadow);transition:transform .1s}
+.backbtn:active{transform:scale(.94)}
+.backbtn .arw{font-size:17px;line-height:1}
+/* real data toggle */
+.realrow{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;margin:14px 0 4px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.realrow .tx b{font-size:14.5px}
+.realrow .tx div{font-size:12.5px;color:var(--muted);margin-top:1px}
+.switch{position:relative;flex:none;width:52px;height:30px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .knob{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background .2s}
+.switch .knob:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked+.knob{background:var(--ok)}
+.switch input:checked+.knob:before{transform:translateX(-22px)}
+.batt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.batt button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer}
+.batt button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+.batt button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+/* investigation steps */
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+.step .num{flex:none;width:36px;height:36px;border-radius:12px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.step:nth-child(3n+1) .num{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.step:nth-child(3n+2) .num{background:linear-gradient(135deg,#d97706,#b45309)}
+.step:nth-child(3n) .num{background:linear-gradient(135deg,#059669,#047857)}
+html.dark .step:nth-child(3n+1) .num{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+html.dark .step:nth-child(3n+2) .num{background:linear-gradient(135deg,#f59e0b,#d97706)}
+html.dark .step:nth-child(3n) .num{background:linear-gradient(135deg,#10b981,#059669)}
+.step .sbody{flex:1;min-width:0}
+.step .q{font-weight:800;font-size:15.5px;line-height:1.5}
+.step .goal{font-size:13.5px;color:var(--muted);margin-top:3px}
+.step .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.step .btns button{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:8px 15px;cursor:pointer}
+.step .btns button.do{border-color:var(--accent);color:var(--accent)}
+.step .ans{margin-top:10px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14.5px;line-height:1.65}
+/* cat mascot */
+.cat{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.cat.big{width:110px;height:110px}
+/* desktop layout */
+@media(min-width:920px){
+  .wrap{max-width:1060px}
+  .labgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .labgrid .card{margin-bottom:0}
+  .tabs{max-width:560px;margin:16px auto}
+  #tab-explain{max-width:760px;margin:0 auto}
+  #tab-investigate{max-width:760px;margin:0 auto}
+  #tab-practice{max-width:760px;margin:0 auto}
+  .eq{font-size:24px}
+}
+.altbtn{border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;padding:7px 16px;cursor:pointer}
+.altbtn.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="bgart" aria-hidden="true">
+  <svg class="jet" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+    <path d="M100 34 C95 44 95 58 100 68 C105 58 105 44 100 34 Z"/>
+    <path d="M88 96 L60 132 M112 96 L140 132"/>
+  </svg>
+  <svg class="jet2" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M100 8 C93 28 89 52 88 82 L22 146 L79 134 C81 156 83 172 85 182 L54 206 L89 196 C91 212 95 226 100 234 C105 226 109 212 111 196 L146 206 L115 182 C117 172 119 156 121 134 L178 146 L112 82 C111 52 107 28 100 8 Z"/>
+  </svg>
+  <svg class="cont" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M220 0 A220 220 0 0 0 300 220 M190 0 A190 190 0 0 0 300 190 M160 0 A160 160 0 0 0 300 160 M130 0 A130 130 0 0 0 300 130 M100 0 A100 100 0 0 0 300 100 M70 0 A70 70 0 0 0 300 70"/>
+  </svg>
+  <svg class="cont2" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M250 0 A250 250 0 0 0 300 250 M210 0 A210 210 0 0 0 300 210 M170 0 A170 170 0 0 0 300 170 M130 0 A130 130 0 0 0 300 130 M90 0 A90 90 0 0 0 300 90"/>
+  </svg>
+</div>
+<div class="wrap">
+  <div class="bar">
+    <div class="title"><a class="backbtn" href="index.html"><span class="arw">→</span> דף הבית</a><span class="n">שיעור 13 · חוקי קירכהוף</span></div>
+    <button class="ibtn" id="themeBtn" style="width:40px;padding:0;justify-content:center" aria-label="מצב יום/לילה">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="explain" class="on">הסבר</button>
+    <button data-tab="lab">פרמטרים</button>
+    <button data-tab="investigate">חקירה</button>
+    <button data-tab="practice">תרגול</button>
+  </div>
+
+  <!-- הסבר -->
+  <section id="tab-explain">
+    <details class="card" open>
+      <summary><h3>חוק הזרמים (KCL) — חוק הצמתים</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>בכל צומת במעגל: <b>סכום הזרמים הנכנסים שווה לסכום הזרמים היוצאים</b>. זרם לא נוצר ולא נעלם — כמו מים בצנרת.</p>
+        <p><span class="m">I₁ = I₂ + I₃</span> כש-I₁ נכנס לצומת ו-I₂, I₃ יוצאים ממנה.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>חוק המתחים (KVL) — חוק הלולאות</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>בכל לולאה סגורה במעגל: <b>סכום מפלי המתח שווה לסכום מקורות המתח</b>. הסוללה "מחלקת" את המתח שלה בין הרכיבים בלולאה.</p>
+        <p>במעגל טורי עם שני נגדים: <span class="m">V = V₁ + V₂</span>, וכל מפל מתח: <span class="m">V₁ = I ⋅ R₁</span></p>
+        <p>המתח מתחלק <b>ביחס להתנגדות</b>: נגד גדול יותר "לוקח" חלק גדול יותר מהמתח.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>סימני פלוס ומינוס</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>מקור מתח (סוללה) <b>מעלה</b> את הפוטנציאל, ונגד <b>מוריד</b> אותו. אם מסכמים את כל העליות והירידות בלולאה סגורה — חוזרים בדיוק לנקודת ההתחלה: <span class="m">V − I⋅R₁ − I⋅R₂ = 0</span></p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><h3>איפה זה שימושי?</h3><span class="chev">▼</span></summary>
+      <div class="body">
+        <p>שני החוקים הם הכלי המרכזי לניתוח מעגלים מורכבים: קירכהוף מאפשר למצוא זרם או מתח לא ידועים בכל ענף, גם כשהמעגל לא טורי ולא מקבילי בלבד.</p>
+        <p>דוגמה: שלושה ענפים יוצאים מצומת עם זרמים 2 A ו-3 A. אם נכנס זרם של 6 A — הענף השלישי נושא <span class="m">6 − 2 − 3 = 1 A</span>.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- פרמטרים (המעבדה) -->
+  <section id="tab-lab" hidden>
+    <div class="labgrid">
+      <div>
+        <div class="card" style="padding:12px 10px;margin-bottom:14px">
+          <canvas id="junc" width="640" height="300" style="width:100%;display:block"></canvas>
+          <div class="caption">חוק הצמתים: הזרם הנכנס מתפצל לשני ענפים — I₁ = I₂ + I₃ תמיד</div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="sl"><div class="row"><span>זרם ענף I₂</span><span class="val" id="i2Val"></span></div>
+            <input type="range" id="i2S" min="0.2" max="4" step="0.2" value="1"></div>
+          <div class="sl"><div class="row"><span>זרם ענף I₃</span><span class="val" id="i3Val"></span></div>
+            <input type="range" id="i3S" min="0.2" max="4" step="0.2" value="2"></div>
+          <div class="reads">
+            <div class="read"><div class="k">זרם נכנס I₁</div><div class="v" id="outI1"></div></div>
+            <div class="read"><div class="k">I₂</div><div class="v" id="outI2"></div></div>
+            <div class="read"><div class="k">I₃</div><div class="v" id="outI3"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <h3>חוק הלולאות: מפלי מתח</h3>
+          <canvas id="loop13" width="640" height="330" style="width:100%;display:block"></canvas>
+          <div class="caption">מעגל טורי: V = V₁ + V₂ — המתח מתחלק בין הנגדים ביחס להתנגדותם</div>
+          <div class="sl" style="margin-top:10px"><div class="row"><span>סוללה V</span><span class="val" id="vVal"></span></div>
+            <input type="range" id="vS" min="3" max="24" step="3" value="12"></div>
+          <div class="sl"><div class="row"><span>נגד R₁</span><span class="val" id="r1Val"></span></div>
+            <input type="range" id="r1S" min="2" max="20" step="2" value="4"></div>
+          <div class="sl"><div class="row"><span>נגד R₂</span><span class="val" id="r2Val"></span></div>
+            <input type="range" id="r2S" min="2" max="20" step="2" value="8"></div>
+          <div class="reads">
+            <div class="read"><div class="k">זרם I</div><div class="v" id="outI"></div></div>
+            <div class="read"><div class="k">V₁</div><div class="v" id="outV1"></div></div>
+            <div class="read"><div class="k">V₂</div><div class="v" id="outV2"></div></div>
+          </div>
+        </div>
+        <div class="card" style="text-align:center">
+          <img class="cat big" data-cat alt="חתול המעבדה" style="margin:0 auto">
+          <div class="muted" style="font-size:13px;margin-top:4px">המדריך של המעבדה. כשתענה נכון בתרגול, הוא יחכה לך בכרטיס הציון</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- חקירה -->
+  <section id="tab-investigate" hidden>
+    <div class="card"><h3>חקירה מודרכת</h3>
+      <p class="muted">שישה צעדים מסודרים. בכל צעד: הוראה, כפתור שמכין את המעבדה בשבילך, ותשובה להשוואה.</p></div>
+    <div id="invList"></div>
+  </section>
+
+  <!-- תרגול -->
+  <section id="tab-practice" hidden>
+    <div class="card" style="margin-bottom:14px"><h3>מבחן עצמי</h3>
+      <p class="muted">עשר שאלות אמריקאיות מסוגים שונות — כולן על חוקי קירכהוף: חוק הצמתים (סכום זרמים נכנסים = יוצאים) וחוק הלולאות (סכום מפלי מתח = מתח המקור), בדיוק הנושאים שמוסברים בלשונית הסבר. סמן תשובה בכל שאלה, ובסוף לחץ «הגש» — תקבל את הציון, סימון של התשובה הנכונה בכל שאלה וחישוב מלא של הפתרון. כל גרסה חדשה מייצרת 10 שאלות חדשות עם מספרים אחרים — גרסה מספר <b id="exVer">1</b>.</p></div>
+    <div class="qcard" id="sumCard" hidden style="text-align:center;margin-bottom:14px">
+      <div style="font-size:15px;color:var(--muted);font-weight:700">הציון שלך</div>
+      <img class="cat big" data-cat alt="חתול המעבדה" style="margin:4px auto">
+      <div style="font-size:52px;font-weight:800;margin:2px 0;direction:ltr"><span id="sumScore" style="color:var(--accent)"></span><span style="color:var(--muted);font-size:26px">/10</span></div>
+      <div id="sumFb" style="font-size:16px;font-weight:700;margin-bottom:16px"></div>
+      <div class="qbtns">
+        <button class="primary" id="sumNew">גרסה חדשה 🎲</button>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:10px">גלול מטה לראות את הסימונים והחישובים של כל שאלה</div>
+    </div>
+    <div id="qList"></div>
+    <div class="qbtns" style="margin-top:4px">
+      <button class="primary" id="qSubmit">הגש ✅</button>
+    </div>
+  </section>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+if(window.CAT_IMG)document.querySelectorAll('img[data-cat]').forEach(i=>i.src=window.CAT_IMG);
+else document.querySelectorAll('img[data-cat]').forEach(i=>i.style.display='none');
+const html=document.documentElement;
+function setTheme(d){html.classList.toggle('dark',d);document.getElementById('themeBtn').textContent=d?'☀️':'🌙';try{localStorage.setItem('labs1210-theme',d?'dark':'light')}catch(e){}if(window.__ready)drawGraph()}
+(function(){const p=new URLSearchParams(location.search).get('theme');
+ if(p){setTheme(p==='dark');return}
+ let s=null;try{s=localStorage.getItem('labs1210-theme')}catch(e){}
+ setTheme(s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})();
+document.getElementById('themeBtn').onclick=()=>setTheme(!html.classList.contains('dark'));
+
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+function showTab(name){
+ tabBtns.forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+ ['explain','lab','investigate','practice'].forEach(t=>{document.getElementById('tab-'+t).hidden=t!==name});
+ if(name==='lab')drawGraph();
+}
+tabBtns.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- shared helpers ---------- */
+const fmt=(x,d=2)=>{let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');return s};
+const FR=(n,d)=>'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';
+const B=s=>'\u2066'+s+'\u2069';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderINV(list){const invList=document.getElementById('invList');list.forEach((it,i)=>{
+ const d=document.createElement('div');d.className='step';
+ d.innerHTML=`<div class="num">${i+1}</div><div class="sbody">
+  <div class="q">${it.q}</div><div class="goal">${it.goal}</div>
+  <div class="btns"><button class="do" data-a="show">בצע במעבדה ←</button><button data-a="ans">הצג תשובה</button></div>
+  <div class="ans" hidden>${it.a}</div></div>`;
+ d.querySelector('[data-a=show]').onclick=()=>{it.apply();showTab('lab');scrollTo({top:0,behavior:'smooth'})};
+ d.querySelector('[data-a=ans]').onclick=e=>{const an=d.querySelector('.ans');an.hidden=!an.hidden;e.target.textContent=an.hidden?'הצג תשובה':'הסתר תשובה'};
+ invList.appendChild(d)})}
+
+/* ---------- lab 13: kirchhoff ---------- */
+const S13={i2:1,i3:2,V:12,R1:4,R2:8};
+const dotsA=[],dotsB=[],dotsC=[];
+for(let i=0;i<8;i++){dotsA.push(Math.random());dotsB.push(Math.random());dotsC.push(Math.random())}
+function refresh(){
+ S13.i2=+i2S.value;S13.i3=+i3S.value;S13.V=+vS.value;S13.R1=+r1S.value;S13.R2=+r2S.value;
+ i2Val.textContent=fmt(S13.i2)+' A';i3Val.textContent=fmt(S13.i3)+' A';
+ vVal.textContent=fmt(S13.V)+' V';r1Val.textContent=fmt(S13.R1)+' Ω';r2Val.textContent=fmt(S13.R2)+' Ω';
+ const I1=S13.i2+S13.i3;
+ outI1.textContent=fmt(I1)+' A';outI2.textContent=fmt(S13.i2)+' A';outI3.textContent=fmt(S13.i3)+' A';
+ const I=S13.V/(S13.R1+S13.R2),V1=I*S13.R1,V2=I*S13.R2;
+ outI.textContent=fmt(I)+' A';outV1.textContent=fmt(V1)+' V';outV2.textContent=fmt(V2)+' V';
+ drawLoop();
+}
+function wire13(c,x1,y1,x2,y2,ink){c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+function drawJunc(ts){
+ const cv=document.getElementById('junc');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+ c.clearRect(0,0,W,H);
+ const ink=cssv('--fg'),mut=cssv('--muted'),amb=cssv('--amber'),acc=cssv('--accent');
+ const jx=320,jy=150;
+ // wires: in from left, out up-right and down-right
+ wire13(c,60,jy,jx,jy,ink);wire13(c,jx,jy,W-80,60,ink);wire13(c,jx,jy,W-80,240,ink);
+ // junction dot
+ c.fillStyle=ink;c.beginPath();c.arc(jx,jy,7,0,7);c.fill();
+ // flowing dots, speed proportional to current
+ const flows=[[dotsA,60,jy,jx,jy,S13.i2+S13.i3],[dotsB,jx,jy,W-80,60,S13.i2],[dotsC,jx,jy,W-80,240,S13.i3]];
+ for(const [arr,x1,y1,x2,y2,cur] of flows){
+  const sp=0.002+cur*0.0012;
+  for(let i=0;i<arr.length;i++){
+   arr[i]+=sp;if(arr[i]>1)arr[i]-=1;
+   const x=x1+arr[i]*(x2-x1),y=y1+arr[i]*(y2-y1);
+   c.fillStyle=amb;c.beginPath();c.arc(x,y,4.5,0,7);c.fill();
+  }
+ }
+ // arrows + labels
+ c.fillStyle=acc;c.font='bold 16px system-ui';c.textAlign='center';
+ c.direction='ltr';
+ c.fillText('I₁ = '+fmt(S13.i2+S13.i3)+' A',170,120);
+ c.fillText('I₂ = '+fmt(S13.i2)+' A',455,80);
+ c.fillText('I₃ = '+fmt(S13.i3)+' A',455,235);
+ c.direction='inherit';
+ c.fillStyle=mut;c.font='15px system-ui';c.direction='rtl';
+ c.fillText('צומת',jx+30,jy+28);c.direction='inherit';
+}
+function loopJ(ts){drawJunc(ts);requestAnimationFrame(loopJ)}
+function drawLoop(){
+ const cv=document.getElementById('loop13');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+ c.clearRect(0,0,W,H);
+ const ink=cssv('--fg'),mut=cssv('--muted'),amb=cssv('--amber'),acc=cssv('--accent');
+ const I=S13.V/(S13.R1+S13.R2),V1=I*S13.R1,V2=I*S13.R2;
+ const x0=110,x1=W-110,y0=60,y1=H-70;
+ // rectangle loop
+ wire13(c,x0,y0,x1,y0,ink);wire13(c,x1,y0,x1,y1,ink);wire13(c,x1,y1,x0,y1,ink);wire13(c,x0,y1,x0,y0,ink);
+ // battery on left
+ c.fillStyle=cssv('--card');c.fillRect(x0-24,y1/2-46,48,92);
+ c.strokeStyle=ink;c.lineWidth=3;
+ c.beginPath();c.moveTo(x0-24,y1/2-18);c.lineTo(x0+24,y1/2-18);c.stroke();
+ c.lineWidth=1.5;c.beginPath();c.moveTo(x0-12,y1/2+18);c.lineTo(x0+12,y1/2+18);c.stroke();
+ c.fillStyle=ink;c.font='bold 15px system-ui';c.textAlign='center';c.direction='ltr';
+ c.fillText('+',x0+34,y1/2-22);c.fillText('−',x0+34,y1/2+24);
+ c.fillText(fmt(S13.V)+' V',x0,y1/2+66);c.direction='inherit';
+ // resistors on top
+ const drawR=(cx,label,val)=>{
+  const w=76,h=22;
+  c.strokeStyle=ink;c.lineWidth=2.5;c.beginPath();
+  c.moveTo(cx-w/2-30,y0);c.lineTo(cx-w/2,y0);
+  let xx=cx-w/2;const n=6,seg=w/n;
+  for(let i=0;i<n;i++){c.lineTo(xx+seg/2,y0+(i%2?h/2:-h/2));c.lineTo(xx+seg,y0);xx+=seg}
+  c.lineTo(cx+w/2+30,y0);c.stroke();
+  c.fillStyle=ink;c.font='15px system-ui';c.textAlign='center';c.direction='ltr';
+  c.fillText(label+' = '+fmt(val)+' Ω',cx,y0-26);c.direction='inherit';
+ };
+ drawR(x0+(x1-x0)*0.3,'R₁',S13.R1);
+ drawR(x0+(x1-x0)*0.7,'R₂',S13.R2);
+ // voltage drop bars on right side
+ const tot=S13.V,bh=(y1-y0)-40;
+ const h1=bh*V1/tot,h2=bh*V2/tot;
+ let by=y0+20;
+ c.fillStyle=acc;c.fillRect(x1+34,by,26,h1);
+ c.fillStyle=amb;c.fillRect(x1+34,by+h1,26,h2);
+ c.fillStyle=ink;c.font='14px system-ui';c.textAlign='center';c.direction='ltr';
+ c.fillText('V₁='+fmt(V1)+'V',x1+47,by+h1/2+4);
+ c.fillText('V₂='+fmt(V2)+'V',x1+47,by+h1+h2/2+4);
+ c.fillText(fmt(S13.V)+' V',x1+47,by+bh+18);c.direction='inherit';
+ // current label
+ c.fillStyle=mut;c.font='15px system-ui';c.textAlign='center';c.direction='rtl';
+ c.fillText('זרם בלולאה: I = '+fmt(I)+' A',W/2-40,y1+34);c.direction='inherit';
+}
+i2S.oninput=refresh;i3S.oninput=refresh;vS.oninput=refresh;r1S.oninput=refresh;r2S.oninput=refresh;
+document.getElementById('themeBtn').addEventListener('click',()=>setTimeout(()=>{drawLoop()},60));
+const INV13=[
+ {q:'הזרם הנכנס',goal:'קבע I₂ = 1 A ו-I₃ = 2 A. מהו I₁? שנה את הסליידרים ובדוק שהשוויון תמיד מתקיים',
+  a:'<span class="m">I₁ = 1 + 2 = 3 A</span> — מה שיוצא מהצומת חייב להיכנס אליה',
+  apply:()=>{i2S.value=1;i3S.value=2;refresh()}},
+ {q:'ענף חסר',goal:'קבע I₂ = 0.6 A ו-I₃ = 1.4 A. קרא את I₁, ואז חשב: אם I₁ = 5 A ו-I₂ = 2 A — מהו I₃? אמת בסליידרים',
+  a:'<span class="m">I₃ = 5 − 2 = 3 A</span>. בצומת, סכום היוצאים שווה לנכנס',
+  apply:()=>{i2S.value=0.6;i3S.value=1.4;refresh()}},
+ {q:'חלוקת מתח',goal:'במעגל הטורי קבע V = 12 V, R₁ = 4 Ω, R₂ = 8 Ω. קרא את V₁ ו-V₂ וסכום אותם',
+  a:'<span class="m">V₁ = 4 V, V₂ = 8 V</span>, ויחד בדיוק 12 V — מתח הסוללה. הנגד הגדול לוקח חלק גדול יותר',
+  apply:()=>{vS.value=12;r1S.value=4;r2S.value=8;refresh()}},
+ {q:'נגדים שווים',goal:'קבע R₁ = R₂ = 10 Ω עם V = 12 V. איך מתחלק המתח?',
+  a:'שווה בשווה: <span class="m">V₁ = V₂ = 6 V</span> — נגדים שווים בטור מחלקים את המתח חצי־חצי',
+  apply:()=>{vS.value=12;r1S.value=10;r2S.value=10;refresh()}},
+ {q:'אתגר: למצוא את הסוללה',goal:'קבע R₁ = 2 Ω, R₂ = 4 Ω וסובב את V עד שהזרם יהיה בדיוק 2 A. כמה וולט הסוללה?',
+  a:'<span class="m">V = I ⋅ (R₁+R₂) = 2 ⋅ 6 = 12 V</span> — שילוב של חוק אוהם עם חוק הלולאות',
+  apply:()=>{vS.value=12;r1S.value=2;r2S.value=4;refresh()}}
+];
+renderINV(INV13);
+refresh();
+requestAnimationFrame(loopJ);
+
+/* ---------- practice: seeded exam generator, catmath style ---------- */
+const QUIZ_N=10;
+const qList=document.getElementById('qList'),sumCard=document.getElementById('sumCard'),qSubmit=document.getElementById('qSubmit');
+function m32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const xr=(R,a,b)=>a+Math.floor(R()*(b-a+1));
+const rpick=(R,arr)=>arr[Math.floor(R()*arr.length)];
+function nOpts(R,ans,unit,cands){
+ const seen=new Set([fmt(ans)]);const wrongs=[];
+ const pool=[...cands,ans*2,ans/2,ans*10,ans/10,ans*4,ans/4,ans+1,ans-1];
+ for(const w of pool){if(wrongs.length>=3)break;if(!isFinite(w)||w<=0)continue;const s=fmt(w);
+  if(!seen.has(s)){seen.add(s);wrongs.push(s+' '+unit)}}
+ const out=[{t:fmt(ans)+' '+unit,ok:true},...wrongs.map(t=>({t,ok:false}))];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+const shuf=(R,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const IT=[0.5,1,1.5,2,2.5,3,4],VT=[3,6,9,12,18,24],RT=[2,4,6,8,10,12];
+const BANK=[
+ R=>{const a=rpick(R,IT),b=rpick(R,IT);
+  return{tag:'gKCL1',q:`לצומת נכנס זרם ומתפצל לשני ענפים: ${B(fmt(a)+' A')} ו-${B(fmt(b)+' A')}.\nמהו הזרם הנכנס?`,
+   opts:nOpts(R,a+b,'A',[a*b,Math.abs(a-b),a+2*b],2),
+   expl:`חוק הצמתים: <span class="m">I = ${fmt(a)} + ${fmt(b)} = ${fmt(a+b)} A</span>`}},
+ R=>{const a=rpick(R,[2,3,4,5,6]),b=rpick(R,[1,1.5,2,2.5].filter(x=>x<a));
+  return{tag:'gKCL2',q:`לצומת נכנס זרם של ${B(fmt(a)+' A')}. ענף אחד יוצא עם ${B(fmt(b)+' A')}.\nמהו הזרם בענף השני?`,
+   opts:nOpts(R,a-b,'A',[a+b,a*b,a-b+0.5],2),
+   expl:`חוק הצמתים: <span class="m">I₂ = ${fmt(a)} − ${fmt(b)} = ${fmt(a-b)} A</span>`}},
+ R=>{const a=rpick(R,[1,2,3]),b=rpick(R,[1,2,3]),cc=rpick(R,[1,2,3]);
+  return{tag:'gKCL3',q:`מצומת יוצאים שלושה ענפים: ${B(fmt(a)+' A')}, ${B(fmt(b)+' A')} ו-${B(fmt(cc)+' A')}.\nמהו הזרם הנכנס לצומת?`,
+   opts:nOpts(R,a+b+cc,'A',[a+b,a*b*cc,a+b+cc+1],2),
+   expl:`סכום היוצאים: <span class="m">${fmt(a)} + ${fmt(b)} + ${fmt(cc)} = ${fmt(a+b+cc)} A</span>`}},
+ R=>{const a=rpick(R,[3,4,5,6]),b=rpick(R,[1,2]),cc=rpick(R,[1,2]);
+  return{tag:'gKCL4',q:`לצומת נכנסים שני זרמים: ${B(fmt(a)+' A')} ו-${B(fmt(b)+' A')}. יוצא זרם אחד של ${B(fmt(cc)+' A')} והשאר יוצא בענף נוסף.\nמהו הזרם בענף הנוסף?`,
+   opts:nOpts(R,a+b-cc,'A',[a+b+cc,a-b+cc,cc-a],2),
+   expl:`נכנסים ${fmt(a+b)} A, יוצאים ${fmt(cc)} A בענף הידוע: <span class="m">${fmt(a+b)} − ${fmt(cc)} = ${fmt(a+b-cc)} A</span>`}},
+ R=>{const a=rpick(R,[3,4,5]),b=rpick(R,[1,2,3].filter(x=>x<a&&a-x!==x));
+  return{tag:'gKCL5',q:`בצומת מסוים: I₁ = ${B(fmt(a)+' A')} נכנס, I₂ = ${B(fmt(b)+' A')} יוצא, וגם I₃ יוצא.\nמה נכון לגבי I₃?`,
+   opts:shuf(R,[{t:fmt(a-b)+' A',ok:true},{t:fmt(a+b)+' A',ok:false},{t:fmt(a*b)+' A',ok:false},{t:'אפס',ok:false}]),
+   expl:`<span class="m">I₃ = I₁ − I₂ = ${fmt(a)} − ${fmt(b)} = ${fmt(a-b)} A</span>`}},
+ R=>{const V=rpick(R,VT),r1=rpick(R,RT),r2=rpick(R,RT),I=V/(r1+r2),V1=I*r1,V2=I*r2;
+  return{tag:'gKVL1',q:`במעגל טורי: סוללה ${B(fmt(V)+' V')}, ומפלי מתח על שני נגדים: V₁ = ${B(fmt(V1)+' V')} ו-V₂ = ?\nמהו V₂?`,
+   opts:nOpts(R,V2,'V',[V1,V/2,V+V1],2),
+   expl:`חוק הלולאות: <span class="m">V₂ = ${fmt(V)} − ${fmt(V1)} = ${fmt(V2)} V</span>`}},
+ R=>{const V=rpick(R,VT),r1=rpick(R,RT),r2=rpick(R,RT),I=V/(r1+r2),V1=I*r1,V2=I*r2;
+  return{tag:'gKVL2',q:`בלולאה טורית מדדת מפלי מתח: V₁ = ${B(fmt(V1)+' V')} ו-V₂ = ${B(fmt(V2)+' V')}.\nמהו מתח הסוללה?`,
+   opts:nOpts(R,V,'V',[V1*V2,Math.abs(V1-V2),2*(V1+V2)],2),
+   expl:`חוק הלולאות: <span class="m">V = V₁ + V₂ = ${fmt(V1)} + ${fmt(V2)} = ${fmt(V)} V</span>`}},
+ R=>{const r1=rpick(R,[2,4,6]),r2=r1*rpick(R,[2,3]),V=rpick(R,[12,24]),I=V/(r1+r2),V1=I*r1,V2=I*r2;
+  return{tag:'gKVL3',q:`במעגל טורי עם סוללה ${B(fmt(V)+' V')}: R₁ = ${B(fmt(r1)+' Ω')} ו-R₂ = ${B(fmt(r2)+' Ω')}.\nאיזה נגד יפיל מתח גדול יותר?`,
+   opts:shuf(R,[{t:'R₂ — הנגד הגדול יותר',ok:true},{t:'R₁ — קרוב יותר לסוללה',ok:false},{t:'שווים — אותו זרם',ok:false},{t:'תלוי בכיוון הזרם',ok:false}]),
+   expl:`אותו זרם, ו-<span class="m">V = I ⋅ R</span>: הנגד הגדול מפיל יותר. כאן <span class="m">V₁ = ${fmt(V1)} V</span> מול <span class="m">V₂ = ${fmt(V2)} V</span>`}},
+ R=>{const r1=rpick(R,[4,6,10]),V=rpick(R,[12,24]),I=V/(2*r1),V1=I*r1;
+  return{tag:'gKVL4',q:`שני נגדים שווים (${B(fmt(r1)+' Ω')} כל אחד) בטור עם סוללה ${B(fmt(V)+' V')}.\nמהו מפל המתח על כל נגד?`,
+   opts:nOpts(R,V1,'V',[V,2*V1,V/4],2),
+   expl:`נגדים שווים מחלקים את המתח חצי־חצי: <span class="m">${FR(fmt(V),'2')} = ${fmt(V1)} V</span>`}},
+ R=>{const r1=rpick(R,[2,4]),r2=rpick(R,[4,8]),V=rpick(R,[12,24]),I=V/(r1+r2);
+  return{tag:'gKVL5',q:`במעגל טורי: סוללה ${B(fmt(V)+' V')}, R₁ = ${B(fmt(r1)+' Ω')}, R₂ = ${B(fmt(r2)+' Ω')}.\nמהו הזרם במעגל?`,
+   opts:nOpts(R,I,'A',[V/r1,V/r2,V/(r1*r2)],2),
+   expl:`בטור ההתנגדויות מצטרבות: <span class="m">I = ${FR(fmt(V),fmt(r1)+' + '+fmt(r2))} = ${fmt(I)} A</span>`}},
+ R=>{const opts=shuf(R,[{t:'סכום הזרמים הנכנסים שווה לסכום היוצאים',ok:true},{t:'הזרם הגדול ביותר קובע את השאר',ok:false},{t:'הזרם מתחלק תמיד שווה בשווה',ok:false},{t:'סכום הזרמים בצומת הוא אפס',ok:false}]);
+  return{tag:'gKCLc',q:`מה אומר חוק הצמתים (חוק הזרמים של קירכהוף)?`,
+   opts,expl:`זרם לא נוצר ולא נעלם בצומת — מה שנכנס, יוצא`}},
+ R=>{const opts=shuf(R,[{t:'סכום מפלי המתח בלולאה שווה למתח המקור',ok:true},{t:'המתח זהה על כל רכיב',ok:false},{t:'המתח הגדול ביותר מבטל את הקטנים',ok:false},{t:'סכום המתחים בלולאה הוא תמיד אפס גם עם מקור',ok:false}]);
+  return{tag:'gKVLc',q:`מה אומר חוק הלולאות (חוק המתחים של קירכהוף)?`,
+   opts,expl:`בלולאה סגורה הסוללה מחלקת את כל מתחה בין הרכיבים: <span class="m">V = V₁ + V₂</span>`}},
+ R=>{const a=rpick(R,[2,3,4]),b=rpick(R,[1,2]);
+  const opts=shuf(R,[{t:'הזרם הראשי גדל, כי נוסף ענף שמעביר זרם',ok:true},{t:'הזרם הראשי קטן, כי הוא מתחלק',ok:false},{t:'לא משתנה',ok:false},{t:'מתאפס',ok:false}]);
+  return{tag:'gBranch',q:`לצומת מחובר ענף נוסף במקביל (בנוסף לשניים הקיימים עם ${B(fmt(a)+' A')} ו-${B(fmt(b)+' A')}).\nמה קורה לזרם הראשי הנכנס לצומת?`,
+   opts,expl:`כל ענף שואב זרם משלו, וחוק הצמתים מחייב שהנכנס ישווה לסכום כל היוצאים`}},
+ R=>{const V=rpick(R,[9,12]),r1=rpick(R,[2,4]),r2=rpick(R,[2,4]),I=V/(r1+r2),V1=I*r1;
+  return{tag:'gFindV1',q:`במעגל טורי: סוללה ${B(fmt(V)+' V')}, R₁ = ${B(fmt(r1)+' Ω')}, R₂ = ${B(fmt(r2)+' Ω')}.\nמהו מפל המתח על R₁?`,
+   opts:nOpts(R,V1,'V',[I*r2,V,V/2===V1?V/3:V/2],2),
+   expl:`קודם הזרם: <span class="m">I = ${FR(fmt(V),fmt(r1+r2))} = ${fmt(I)} A</span>, ואז <span class="m">V₁ = ${fmt(I)} ⋅ ${fmt(r1)} = ${fmt(V1)} V</span>`}},
+];
+
+let exam=[],submitted=false,examVer=1,examSeed=1+Math.floor(Math.random()*1e9);
+function genExam(){
+ const R=m32(examSeed);
+ const bank=BANK.slice();
+ const qs=[];
+ for(let i=0;i<QUIZ_N;i++)qs.push(bank.splice(Math.floor(R()*bank.length),1)[0](R));
+ for(let i=qs.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+ return qs;
+}
+function renderExam(){
+ submitted=false;sumCard.hidden=true;qList.innerHTML='';qSubmit.parentElement.hidden=false;
+ document.getElementById('exVer').textContent=examVer;
+ exam=genExam();
+ exam.forEach((it,qi)=>{
+  it.sel=-1;
+  const d=document.createElement('div');d.className='qcard qitem';
+  d.innerHTML=`<div class="qnum">שאלה ${qi+1} מתוך ${QUIZ_N}</div><div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>`;
+  d.querySelector('.qtext').textContent=it.q;
+  const box=d.querySelector('.opts');
+  it.opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o.t;b.dir='auto';
+   b.onclick=()=>{if(submitted)return;[...box.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.sel=oi};
+   box.appendChild(b)});
+  it.card=d;qList.appendChild(d)});
+}
+qSubmit.onclick=()=>{
+ submitted=true;qSubmit.parentElement.hidden=true;
+ let score=0;
+ exam.forEach(it=>{
+  const box=it.card.querySelector('.opts');
+  [...box.children].forEach((b,i)=>{b.classList.remove('sel');if(it.opts[i].ok)b.classList.add('right');else if(i===it.sel)b.classList.add('wrong')});
+  const ok=it.sel>=0&&it.opts[it.sel].ok;if(ok)score++;
+  const fb=it.card.querySelector('.fb');fb.hidden=false;fb.className='fb sol';
+  fb.innerHTML=(ok?'✅ <b>נכון.</b> ':it.sel<0?'⚪ <b>לא נענתה.</b> ':'❌ <b>לא נכון.</b> ')+it.expl;
+ });
+ sumCard.hidden=false;
+ document.getElementById('sumScore').textContent=score;
+ document.getElementById('sumFb').textContent=
+  score>=9?'מצוין! שליטה מלאה בחומר של השיעור ⚡':
+  score>=7?'טוב מאוד — גלול לראות את החישובים של מה שפספסת':
+  score>=5?'בסדר — חזור על ההסבר ועל החקירה ונסה גרסה חדשה':
+  'כדאי לחזור ללשוניות הסבר וחקירה, ואז לנסות גרסה חדשה';
+ sumCard.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('sumNew').onclick=()=>{examVer++;examSeed=1+Math.floor(Math.random()*1e9);renderExam();scrollTo({top:0,behavior:'smooth'})};
+window.__ready=true;
+refresh();renderExam();
+{const t=new URLSearchParams(location.search).get('tab');if(t)showTab(t)}
+</script>
+</body>
+</html>
