@@ -60,12 +60,12 @@ table.units th,table.units td{border:1px solid var(--line);padding:8px 6px;text-
 table.units th{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .sl{margin:16px 0 4px}
 .sl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700}
-.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate}
+.sl .val{color:var(--accent);font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;min-width:5ch;text-align:left}
 input[type=range]{width:100%;height:34px;accent-color:var(--accent);cursor:pointer;margin:2px 0}
 .reads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .read{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .read .k{font-size:12.5px;color:var(--muted);font-weight:700}
-.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr}
+.read .v{font-size:19px;font-weight:800;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .read .v.hidden-val{color:var(--amber)}
 .shortwarn{display:none;border:1.5px solid var(--bad);border-radius:14px;background:var(--badbg);color:var(--bad);
   padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:700}
@@ -373,6 +373,7 @@ function refresh(){
 }
 MATS.forEach((m,i)=>{const b=document.createElement('button');b.className='altbtn'+(i===0?' on':'');b.textContent=m.n;b.onclick=()=>{S9.m=i;refresh()};matBtns.appendChild(b)});
 const dots9=[];for(let i=0;i<18;i++)dots9.push({x:Math.random(),y:Math.random()});
+let last9=0;
 function drawCond(ts){
  const cv=document.getElementById('cond');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
  c.clearRect(0,0,W,H);
@@ -387,10 +388,11 @@ function drawCond(ts){
  // terminals
  c.beginPath();c.moveTo(x0-24,y);c.lineTo(x0,y);c.moveTo(x0+len,y);c.lineTo(x0+len+24,y);c.stroke();
  // electrons: speed and jitter depend on R
- const R=R9(),slow=Math.min(1,40/(Math.log10(R+1)+1)/40*40);
- const sp=S9.m===3?0:0.02/(1+Math.log10(R+1));
+ const dt9=last9?Math.min(0.1,(ts-last9)/1000):0;last9=ts;
+ const R=R9();
+ const sp=S9.m===3?0:0.28/(1+0.35*Math.log10(R+1));
  for(const d of dots9){
-  d.x+=sp;
+  d.x+=sp*dt9;
   if(d.x>1)d.x-=1;
   const jit=(Math.log10(R+1))*0.8;
   const jy=Math.sin(ts/90+d.y*40)*Math.min(th/2-6,jit+1);
