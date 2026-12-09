@@ -532,6 +532,7 @@ function nOpts(R,ans,unit,cands){
 }
 const RLIST=[2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,100,120,150,200,240];
 const ILIST=[0.5,1,1.5,2,3,4];
+const B=s=>'\u2066'+s+'\u2069';
 /* 12 calculation question types; each exam draws 10 different types with fresh numbers */
 const OHM_BANK=[
  R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr;
@@ -551,11 +552,11 @@ const OHM_BANK=[
    opts:nOpts(R,P,'W',[I,V*Rr]),
    expl:`קודם הזרם: <span class="m">I = ${FR('V','R')} = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>, ואז: <span class="m">P = V⋅I = ${fmt(V)}⋅${fmt(I)} = ${fmt(P)} W</span>`}},
  R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr,V2=2*V;
-  return{q:`נגד של R = ${fmt(Rr)} Ω מחובר למתח ${fmt(V)} V.\nמכפילים את המתח ל-${fmt(V2)} V. מה יהיה הזרם החדש?`,
+  return{q:`נגד של R = ${fmt(Rr)} Ω מחובר למתח ${fmt(V)} V.\nמכפילים את המתח ל-${B(fmt(V2)+' V')}. מה יהיה הזרם החדש?`,
    opts:nOpts(R,2*I,'A',[I,4*I]),
    expl:`הזרם היה <span class="m">I = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>. המתח הוכפל וההתנגדות לא השתנתה, ולכן גם הזרם מוכפל: <span class="m">${fmt(2*I)} A</span>`}},
  R=>{const Rr=rpick(R,RLIST),I=rpick(R,ILIST),V=I*Rr;
-  return{q:`במדידות על נגד לא ידוע נמדד זרם ${fmt(I/2)} A במתח ${fmt(V/2)} V.\nמה יהיה הזרם כשהמתח יוגבר ל-${fmt(V)} V?`,
+  return{q:`במדידות על נגד לא ידוע נמדד זרם ${B(fmt(I/2)+' A')} במתח ${B(fmt(V/2)+' V')}.\nמה יהיה הזרם כשהמתח יוגבר ל-${B(fmt(V)+' V')}?`,
    opts:nOpts(R,I,'A',[I/2,I*4,I/4]),
    expl:`מוצאים את ההתנגדות: <span class="m">R = ${FR('V','I')} = ${FR(fmt(V/2),fmt(I/2))} = ${fmt(Rr)} Ω</span>, ואז: <span class="m">I = ${FR(fmt(V),fmt(Rr))} = ${fmt(I)} A</span>`}},
  R=>{const R1=rpick(R,[4,6,8,10,12,20,30,40,60]),R2=rpick(R,[4,6,8,10,12,20,30,40,60]),Rt=R1+R2,I=rpick(R,[0.5,1,2,3]),V=I*Rt;
